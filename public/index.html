@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="theme-color" content="#111111">
+<meta name="theme-color" content="#111111"><meta name="color-scheme" content="light only">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -20,7 +20,7 @@ PICTURE: the note composer at top, then the live feed of note cards grouped by t
 COLOUR and TYPE: Operation Orange #ff6a13 on black/white; phone fonts (condensed headers), no outside font service.
 LAYOUT: one column up to 720px; composer, filters, feed.
 */
-:root{--fb:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--fh:"Roboto Condensed","Arial Narrow","Helvetica Neue",system-ui,sans-serif;color-scheme:light dark;--bg:light-dark(#f4f2ef,#111);--card:light-dark(#fff,#1c1c1c);--ink:light-dark(#141414,#f2f2f2);--mute:light-dark(#666,#a5a5a5);--line:light-dark(#e2ded8,#2e2e2e);--or:#ff6a13;--blue:#1e6fe8;--blueD:light-dark(#1557c0,#7fb0ff);--bon:light-dark(#e6effd,#132440);--orD:light-dark(#c94700,#ff8a45);--on:light-dark(#fff1e8,#3a1f0d)}
+:root{--fb:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--fh:"Roboto Condensed","Arial Narrow","Helvetica Neue",system-ui,sans-serif;color-scheme:light;--bg:#f4f2ef;--card:#fff;--ink:#141414;--mute:#666;--line:#e2ded8;--or:#ff6a13;--blue:#1e6fe8;--blueD:#1557c0;--bon:#e6effd;--orD:#c94700;--on:#fff1e8}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
 [hidden]{display:none!important}
@@ -104,8 +104,8 @@ nav a:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 .tcard.home .tnum2{color:var(--orD)}
 .tmeta{font-size:13px;color:var(--mute);margin:2px 0 6px}
 .chips{display:flex;flex-wrap:wrap;gap:4px}
-.chip.warn{background:light-dark(#fde8e8,#3d1515);color:light-dark(#b42318,#ff8a80)}
-.chip.good{background:light-dark(#e6f6ea,#123220);color:light-dark(#1a7f37,#7ee2a0)}
+.chip.warn{background:#fde8e8;color:#b42318}
+.chip.good{background:#e6f6ea;color:#1a7f37}
 .snip{margin:8px 0 0;font-size:14px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
 .ucard.off{opacity:.7}
 .chip.own{background:var(--or);color:#141414}
@@ -116,7 +116,7 @@ nav a:focus-visible{outline:3px solid var(--or);outline-offset:2px}
 .uname{font:700 22px var(--fh)}
 .uacts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
 .uacts button{min-height:38px;font-size:14px}
-.danger{color:light-dark(#b42318,#ff8a80);border-color:light-dark(#f0b4ae,#5a2320)}
+.danger{color:#b42318;border-color:#f0b4ae}
 .pri{background:var(--or);border-color:var(--or);color:#141414}
 .upanel{display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
 .upanel .f{flex:1 1 200px}
@@ -157,7 +157,7 @@ nav a.dotted::after{content:"";display:inline-block;width:8px;height:8px;border-
 .slotgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
 .sl{border-radius:8px;padding:6px 8px;font-size:14px;min-height:44px}
 .sl small{display:block;font-size:11px;font-weight:700;opacity:.8}
-.sl.r{background:light-dark(#fde8e8,#3d1515)}.sl.b{background:light-dark(#e3ecfb,#14223d)}
+.sl.r{background:#fde8e8}.sl.b{background:#e3ecfb}
 .sl.me{outline:3px solid var(--or)}
 .sl select{min-height:40px;padding:6px;font-size:15px;margin-top:2px}
 .watch{display:flex;gap:6px;align-items:end;margin-top:6px}
@@ -176,6 +176,257 @@ nav a.on{background:linear-gradient(135deg,var(--or),#ff8a3d)}
 .who button{border-color:rgba(255,255,255,.25)}
 .back{display:inline-block;color:var(--orD);font-weight:600;text-decoration:none;padding:6px 0 4px}
 </style>
+<style id="demoPolish">
+@font-face{font-family:"Anton";src:url(fonts/Anton-Regular.woff) format("woff");font-display:swap}
+/* compact header: content starts in the first third of the phone screen */
+header{padding:10px max(4vw,12px) 0;border-bottom-width:4px}
+header::before{display:none}
+header h1{font-size:21px;letter-spacing:.01em}
+.brand{align-items:center;gap:10px}
+.brand .bot{width:26px;height:auto}
+.teams2{display:flex;gap:6px;margin-top:4px}
+.teams2 .tb{font-size:12px;padding:1px 8px 1px 1px}
+.teams2 .tb b{font-size:12px;padding:1px 6px}
+.who{margin-top:8px}
+/* nav: one swipeable row, underline marks where you are */
+nav{flex-wrap:nowrap;overflow-x:auto;gap:0;margin:8px calc(-1*max(4vw,12px)) 0;padding:0 max(4vw,12px);scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav a,nav a.on{background:none!important;border-radius:0!important;margin:0!important;padding:10px 12px 12px!important;font-size:15px;color:#bdbdbd}
+nav a.on{color:#fff;box-shadow:inset 0 -3px 0 var(--or)}
+/* sign-in: robot bumpers on a clipboard */
+.bumpers{display:grid;gap:8px;margin:0 0 18px}
+.bumper{position:relative;display:flex;align-items:center;gap:12px;height:70px;padding:0 18px;border-radius:18px;text-align:left;
+  box-shadow:inset 0 6px 0 rgba(0,0,0,.18),inset 0 -6px 0 rgba(0,0,0,.22)}
+.bumper .num{font:400 50px/1 "Anton",Impact,sans-serif;color:#fff;transform:translateY(2px)}
+.bumper .who2{font-weight:700;font-size:13px;line-height:1.2;letter-spacing:.05em;text-transform:uppercase}
+.bumper.o{background:var(--or)}.bumper.o .who2{color:#141414}
+.bumper.b{background:var(--blue)}.bumper.b .who2{color:#fff}
+.bumper::before,.bumper::after{content:"";position:absolute;top:50%;width:5px;height:36px;margin-top:-18px;background:#b9bec6;border-radius:2px}
+.bumper::before{left:-2px}.bumper::after{right:-2px}
+.gate{position:relative;margin-top:28px}
+.gate::before{content:"";position:absolute;top:-9px;left:50%;width:88px;height:18px;margin-left:-44px;background:#8e949c;border-radius:4px 4px 2px 2px}
+/* scores */
+.tcard{position:relative}
+.score{position:absolute;top:10px;right:12px;text-align:right;line-height:1.1}
+.score b{display:block;font:400 28px/1 "Anton",Impact,sans-serif;color:var(--ink)}
+.score span{font-size:12px;color:var(--mute)}
+.verdict{display:inline-block;font-weight:700;font-size:12px;padding:2px 8px;border-radius:999px;margin-top:4px}
+.verdict.pick{background:#1f7a3a;color:#fff}.verdict.maybe{background:var(--on);color:var(--orD)}.verdict.avoid{background:#b3261e;color:#fff}
+.sortRow{display:flex;gap:8px;align-items:center;margin:0 0 10px;font-size:14px}
+.sortRow select{width:auto;flex:none}
+.scoreSum{display:flex;gap:16px;flex-wrap:wrap;margin:0 0 12px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.scoreSum div{font-size:13px;color:var(--mute)}.scoreSum b{display:block;font:400 26px/1.1 "Anton",Impact,sans-serif;color:var(--ink)}
+
+/* ===== Pit-side theme*/
+header h1{letter-spacing:.03em}
+.chips{gap:5px}
+.verdict{border-radius:2px;text-transform:uppercase;letter-spacing:.04em}
+#crewStats{gap:0!important;background:#15171a;border-radius:6px;overflow:hidden}
+.cstat{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;border-right:1px solid #33363b!important}
+.cstat:last-child{border-right:0!important}
+.cstat b{color:#ffb44d!important;font-family:var(--fh)!important;font-weight:400!important}
+.cstat span{color:#bdb6a6!important}
+/*: clipboards, notepads, bumpers and gaffer tape ===== */
+:root{color-scheme:light;--bg:#fbf9f4;--card:#f6f2e8;--ink:#15171a;--mute:#4a4740;--line:#cfc8b8;--board:#e4ddcd;--fh:"Anton",Impact,"Arial Narrow",sans-serif}
+body{background:var(--board)}
+main{padding-top:6px}
+/* section cards = paper on a clipboard */
+.card{position:relative;background:var(--card);border:0;border-radius:4px;box-shadow:0 1px 0 #c2b9a5,0 0 0 1px rgba(0,0,0,.06);margin-top:18px}
+.card::before{content:"";position:absolute;top:-8px;left:50%;width:84px;height:16px;margin-left:-42px;background:#8e949c;border-radius:3px 3px 2px 2px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.card.gate::before{top:-9px}
+/* inputs: a line to write on */
+input,textarea,select{background:#fffdf8;border:0;border-bottom:2px solid var(--ink);border-radius:0;padding:8px 4px}
+input:focus,textarea:focus,select:focus{outline:none;border-bottom-color:var(--blue);box-shadow:0 2px 0 var(--blue)}
+textarea{background:#fffdf8 repeating-linear-gradient(transparent 0 27px,#d9e3f0 27px 28px);line-height:28px;border:1px solid var(--line);border-bottom:2px solid var(--ink)}
+/* buttons: chunky, like the sign-in button */
+button{border-radius:5px;border:2px solid var(--ink);background:#fffdf8;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
+button:active{box-shadow:none;transform:translateY(1px)}
+.save,.pri{background:var(--or)!important;border-color:var(--ink)!important;color:#141414!important}
+/* tags = strips of gaffer tape */
+.tags button{border-radius:2px;border:0;background:#2b2d31;color:#f3efe6;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;box-shadow:none;min-height:36px;padding:0 12px;
+  clip-path:polygon(0 8%,3% 0,97% 4%,100% 0,99% 92%,100% 100%,2% 96%,0 100%)}
+.tags button[aria-pressed=true]{background:var(--or);color:#141414}
+.chip{border-radius:2px;background:#2b2d31;color:#f3efe6;font-size:12px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;padding:1px 7px}
+.chip.good{background:#1f7a3a;color:#fff}.chip.warn{background:#b3261e;color:#fff}.chip.own{background:var(--or);color:#141414}
+/* robot slots on the Scout tab = a bumper band across the top */
+.slot{border-top:0!important;padding-top:0;overflow:hidden}
+.slot::before{display:none}
+.slot .slothd{background:var(--or);margin:0 -16px 12px;padding:10px 16px;box-shadow:inset 0 5px 0 rgba(0,0,0,.15),inset 0 -5px 0 rgba(0,0,0,.2)}
+.slot .slothd label{color:#141414}
+.slot .slothd input.tnum{background:transparent;border-bottom-color:#141414;font:400 30px/1 var(--fh);color:#fff;padding:2px 0}
+.slot .slothd .rm{background:transparent;border-color:#141414}
+/* team cards = bumper plates */
+.tcard{border:0;border-radius:6px;padding:0 0 12px;overflow:hidden;background:var(--card);box-shadow:0 1px 0 #c2b9a5,0 0 0 1px rgba(0,0,0,.06)}
+.tcard:hover,.tcard:focus-visible{box-shadow:0 0 0 3px var(--or)}
+.tcard .tnum2{background:#2b2d31;color:#fff;font:400 34px/1 var(--fh);padding:12px 14px 10px;margin-bottom:8px;box-shadow:inset 0 5px 0 rgba(0,0,0,.25),inset 0 -5px 0 rgba(0,0,0,.3)}
+.tcard.home .tnum2{background:var(--or);color:#fff}.tcard.t325 .tnum2{background:var(--blue);color:#fff}
+.tcard>:not(.tnum2):not(.score){margin-left:14px;margin-right:14px}
+.tcard .score{top:9px}.tcard .score b{color:#fff;font-size:30px}.tcard .score span{color:#d9d4c8}
+.tcard .tmeta{color:var(--mute)}
+/* notes = ruled notepad sheets */
+.note{position:relative;background:#fffdf8 repeating-linear-gradient(transparent 0 25px,#d9e3f0 25px 26px);border:0;border-left:0;border-radius:2px;padding:10px 12px 10px 46px;box-shadow:0 1px 0 #c2b9a5,0 0 0 1px rgba(0,0,0,.06);line-height:26px}
+.note::before{content:"";position:absolute;top:0;bottom:0;left:34px;width:2px;background:#e8a0a0}
+.note::after{content:"";position:absolute;top:14px;left:11px;width:12px;height:12px;border-radius:50%;background:var(--board);box-shadow:0 26px 0 var(--board),0 52px 0 var(--board),inset 0 1px 2px rgba(0,0,0,.25)}
+.note .meta{line-height:1.6}
+.note .meta b{font:400 18px/1 var(--fh);letter-spacing:.02em}
+/* score strip on a team page = a scoreboard */
+.scoreSum{background:#15171a;border:0;border-radius:6px;color:#f3efe6}
+.scoreSum div{color:#bdb6a6}.scoreSum b{color:#ffb44d;font-size:30px}
+/* member cards on the Team tab = pit badges */
+.mcard{border:0;border-radius:6px;background:var(--card);box-shadow:0 1px 0 #c2b9a5,0 0 0 1px rgba(0,0,0,.06);position:relative;padding-top:18px}
+.mcard::before{content:"";position:absolute;top:6px;left:50%;width:30px;height:5px;margin-left:-15px;border-radius:3px;background:var(--board);box-shadow:inset 0 1px 2px rgba(0,0,0,.3)}
+.mcard.me{box-shadow:0 0 0 3px var(--or)}
+.av{border-radius:4px;font:400 22px var(--fh)}
+.av.o{background:var(--or)}.av.b{background:var(--blue)}
+/* headings in the field-number style */
+h2.tm,.uname{font-family:var(--fh);font-weight:400;letter-spacing:.01em}
+.empty{background:transparent;border:2px dashed #a89f8c;border-radius:4px;color:var(--mute)}
+.scoreSum b,.score b{font-variant-numeric:tabular-nums}
+</style>
+<style id="deAI">
+/* fewer effects: no clips except the sign-in clipboard, no punch holes, no tape */
+.card::before{display:none}.card.gate::before{display:block}
+.card{margin-top:12px;box-shadow:0 0 0 1px #d3cbb9}
+.note{padding-left:14px}.note::before,.note::after{display:none}
+.mcard::before{display:none}.mcard{padding-top:12px}
+/* type: the bumper font only on team numbers */
+:root{--fh:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header h1{font:700 19px/1.1 var(--fb);letter-spacing:0}
+h2.tm,.uname{font-family:var(--fb);font-weight:700;letter-spacing:0}
+.note .meta b{font:700 15px var(--fb)}
+.tcard .tnum2,.slot .slothd input.tnum,.bumper .num,.tcard .score b{font-family:"Anton",Impact,sans-serif}
+/* tags: plain toggle buttons with a clear on state */
+.tags button{clip-path:none;text-transform:none;letter-spacing:0;font-weight:600;font-size:14px;background:#fffdf8;color:var(--ink);border:2px solid #b9b09c;border-radius:5px;min-height:40px}
+.tags button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tags button[aria-pressed=true]::before{content:"✓ "}
+.chip{text-transform:none;letter-spacing:0;font-weight:600;font-size:12.5px;background:#e3dccb;color:var(--ink);border-radius:3px}
+.chip.good{background:#d6ecdc;color:#14522a}.chip.warn{background:#f6d9d6;color:#8a1c15}.chip.own{background:var(--or);color:#141414}
+.verdict{text-transform:none;letter-spacing:0}
+/* scout form: team number is a big plain box, not an orange slab */
+.slot{border-top:4px solid var(--or)!important;padding-top:12px}
+.slot .slothd{background:none;margin:0 0 10px;padding:0;box-shadow:none}
+.slot .slothd input.tnum{font-size:30px;color:var(--ink);background:#fffdf8;border:2px solid var(--ink);border-radius:5px;padding:6px 10px;max-width:160px}
+.slot .slothd{align-items:flex-end}.slot .slothd .rm{background:#fffdf8;margin-bottom:4px}
+/* member rows: no initials squares */
+.av{display:none}
+/* plain add button */
+.addrow button,#eNew{border-style:solid!important;background:#fffdf8}
+/* status: small, not a banner */
+.status{font-size:12px;margin-bottom:6px}.status .dot{width:7px;height:7px}
+/* team page: summary + match table */
+.sumline{margin:0 0 8px;font-size:16px}
+.mtable{width:100%;border-collapse:collapse;margin:0 0 14px;background:#fffdf8;font-size:15px;box-shadow:0 0 0 1px #d3cbb9}
+.mtable th{text-align:left;font-size:12px;color:var(--mute);font-weight:600;padding:6px 10px;border-bottom:2px solid var(--ink)}
+.mtable td{padding:7px 10px;border-bottom:1px solid #e3dccb;font-variant-numeric:tabular-nums}
+/* sign-in: smaller bumpers, one way in */
+.bumper{height:52px;border-radius:14px}.bumper .num{font-size:36px}.bumper .who2{font-size:11px}
+.bumpers{gap:6px;margin-bottom:14px}
+.seg2{display:none}
+.switchMode{display:block;margin:14px auto 0;background:none;border:0;box-shadow:none;color:var(--blueD);text-decoration:underline;font-weight:600;min-height:32px}
+</style>
+<style id="round2">
+.tagline{margin:0 0 4px;font-size:14px;color:var(--mute)}
+.call{font-style:normal;font-weight:700}.score .call.pick{color:#8be0a4}.score .call.avoid{color:#ff9d94}.score .call.maybe{color:#ffd08a}
+/* 2: events: no accent stripe; current event gets a dark band */
+#evList .tcard{padding-top:12px;border-left:0}
+#evList .tcard.home{padding-top:0}
+#evList .tcard.home::before{content:"Current event";display:block;background:#15171a;color:#f3efe6;font-weight:700;font-size:13px;padding:6px 14px;margin-bottom:10px}
+#evList .chip.own{display:none}
+/* 3: roles as plain text, no ring around you */
+#crewList .chip{background:none!important;color:var(--mute)!important;padding:0;font-size:13px}
+#crewList .mcard.me{box-shadow:0 0 0 1px #d3cbb9}
+/* 4: no tiny team pills above the big bumpers on sign-in */
+body:has(#auth:not([hidden])) .teams2{display:none}
+/* 5: tabs wrap instead of being cut off */
+nav{flex-wrap:wrap;overflow:visible}
+nav a,nav a.on{padding:9px 11px 11px!important}
+/* 6: writing lines line up with the text */
+textarea{padding:0 8px!important;line-height:28px;background-attachment:local}
+/* 7: team number uses the same write-on-the-line style, just bigger */
+.slot .slothd input.tnum{border:0;border-bottom:2px solid var(--ink);border-radius:0;background:#fffdf8;padding:4px 6px}
+/* 9: header lines up with the content column on a laptop */
+header .hd,header nav{max-width:720px;margin-left:auto;margin-right:auto}
+@media(min-width:760px){header nav{padding:0}}
+</style>
+<style id="round3">
+/* 1: header team marks = mini bumpers, matching sign-in */
+.teams2 .tb{border-radius:6px;padding:0 8px 0 0;gap:6px;box-shadow:inset 0 2px 0 rgba(0,0,0,.18),inset 0 -2px 0 rgba(0,0,0,.25)!important;position:relative;font-size:11px;text-transform:uppercase;letter-spacing:.04em;font-weight:700}
+.teams2 .tb.o{background:var(--or)!important;color:#141414}.teams2 .tb.b{background:var(--blue)!important;color:#fff}
+.teams2 .tb b{background:none!important;color:#fff;font:400 15px/1 "Anton",Impact,sans-serif;padding:3px 0 3px 8px}
+/* 2: tag counts */
+.mtags{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 6px}
+.mt{font-size:12.5px;font-weight:600;padding:1px 7px;border-radius:3px;background:#fffdf8;border:1px solid #c9c0ac;color:var(--ink)}
+.mt.bad{background:#f6d9d6;color:#8a1c15}
+/* 3: shorter phone header: small account row, one swipeable tab row with a fade at the edge */
+.who{font-size:12px;gap:6px;margin-top:6px}
+.who button{min-height:28px!important;font-size:12px!important;padding:0 9px;box-shadow:none}
+@media(max-width:600px){
+  body:not(:has(#auth:not([hidden]))) .teams2{display:none}
+  .hd{flex-wrap:nowrap;align-items:center}
+  .who #whoName{display:none}
+  nav{flex-wrap:nowrap;overflow-x:auto;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent);padding-right:36px!important}
+}
+.who button{white-space:nowrap}
+@media(max-width:600px){header h1{font-size:16px;white-space:nowrap}.brand{gap:7px;min-width:0}.brand .bot{width:20px}.who{gap:4px}.who button{padding:0 7px}}
+/* 4: tag toggles: good and bad calls look different */
+.tags button[data-tag="Pick them"]{border-color:#e0893f}
+.tags button[data-tag="Avoid"],.tags button[data-tag="Broke down"],.tags button[data-tag="Penalties"]{border-color:#d9a19b}
+.tags button[data-tag="Pick them"][aria-pressed=true]{background:var(--or);border-color:var(--or);color:#141414}
+.tags button[data-tag="Avoid"][aria-pressed=true],.tags button[data-tag="Broke down"][aria-pressed=true],.tags button[data-tag="Penalties"][aria-pressed=true]{background:#b3261e;border-color:#b3261e;color:#fff}
+/* 5: links in the theme's ink with an orange underline */
+.evlink,.switchMode,a.evlink{color:var(--ink)!important;text-decoration:underline;text-decoration-color:var(--or);text-decoration-thickness:2px;text-underline-offset:3px}
+/* 6: calls use the palette: pick = orange, avoid = soft red */
+.score .call.pick{color:#ffb44d}.score .call.maybe{color:#e8e2d4}.score .call.avoid{color:#ff9d94}
+/* 7: remove = a small x lined up with the number box */
+.slot .slothd{align-items:flex-end}
+.slot .slothd .rm{font-size:0;width:40px;min-height:40px;padding:0;margin:0 0 2px}
+.slot .slothd .rm::after{content:"×";font-size:22px;line-height:1}
+</style>
+<style id="round4">
+/* 1: notes are plain sheets, no ruled lines through the header */
+.note{background:#fffdf8!important;line-height:1.5}
+/* 2: phone tabs wrap into two tidy rows instead of being cut off */
+@media(max-width:600px){nav{flex-wrap:wrap!important;overflow:visible!important;-webkit-mask-image:none!important;mask-image:none!important;padding-right:0!important}nav a,nav a.on{padding:8px 10px 10px!important;font-size:14.5px}}
+/* 3: remove is a quiet text link in the card corner */
+.slot{position:relative}
+.slot .slothd .rm{position:absolute;top:8px;right:10px;width:auto;min-height:30px;margin:0;padding:0 4px;border:0;background:none!important;box-shadow:none;font-size:13px;color:var(--mute);text-decoration:underline}
+.slot .slothd .rm::after{content:none}
+/* 6: scouts table */
+.crewt tr.me td{background:#fff3e6}
+.crewt td:nth-child(3){font-variant-numeric:tabular-nums}
+</style>
+<style id="round5">
+/* 1: phone tabs line up with the logo */
+@media(max-width:600px){header{padding-left:0!important;padding-right:0!important}header nav{margin:4px 0 0 2px!important;padding:0!important;max-width:none}}
+/* 4: header and content share one column on a laptop */
+header .hd,header nav{max-width:720px;box-sizing:border-box;padding-left:max(4vw,12px);padding-right:max(4vw,12px)}
+@media(min-width:760px){header{padding-left:0;padding-right:0}header nav{padding-left:calc(max(4vw,12px) - 12px)!important}}
+/* 2: events: counts as plain text, small New event button */
+#evList .chips{gap:0}#evList .chip{background:none!important;padding:0;border:0;font-size:14px;color:var(--mute);font-weight:400}
+#evList .chip+.chip::before{content:", "}#evList .chip.own+.chip::before{content:none}
+#evForm .addrow{display:flex;justify-content:flex-end}#eNew{width:auto!important;min-height:38px;font-size:14px}
+/* 3: team page heading row */
+.thead{display:flex;align-items:center;gap:10px;justify-content:space-between}.thead h2{margin:0}
+.thead #copyTeam{min-height:36px;font-size:14px;flex:none}
+.mtags{margin-bottom:10px}
+/* 5: sort label stacked like the other fields */
+.sortRow{display:block}.sortRow label{display:block;font-size:14px;font-weight:600;color:var(--mute);margin-bottom:2px}
+</style>
+<style id="round6">
+/* team page title = the same bumper plate as the card you tapped */
+.thead{background:#2b2d31;color:#fff;border-radius:6px;padding:10px 12px;margin-bottom:10px;box-shadow:inset 0 5px 0 rgba(0,0,0,.25),inset 0 -5px 0 rgba(0,0,0,.3)}
+.thead h2{font:400 34px/1 "Anton",Impact,sans-serif!important;color:#fff!important}
+.thead h2 small{font:600 14px var(--fb);color:#d9d4c8}
+.thead #copyTeam{background:#fffdf8}
+.thead.home{background:var(--or)}.thead.t325{background:var(--blue)}
+.sortRow{margin-top:14px}
+</style>
+<style id="contrastfix">
+.bumper.o{background:#e05500}
+.thead.home:not(.t325){background:#e05500}.thead.home:not(.t325) h2 small{color:#141414}
+.tcard.home:not(.t325) .tnum2{background:#e05500}
+.back,a.back{color:#9a3600!important}
+</style>
 </head>
 <body>
 <header>
@@ -183,18 +434,19 @@ nav a.on{background:linear-gradient(135deg,var(--or),#ff8a3d)}
     <div class="brand"><svg class="bot" viewBox="0 0 12 14" shape-rendering="crispEdges" aria-hidden="true"><rect x="4" y="0" width="1" height="1" fill="#ff6a13"/><rect x="7" y="0" width="1" height="1" fill="#ff6a13"/><rect x="5" y="1" width="1" height="1" fill="#ff6a13"/><rect x="6" y="1" width="1" height="1" fill="#ff6a13"/><rect x="2" y="2" width="1" height="1" fill="#2a2a2a"/><rect x="3" y="2" width="1" height="1" fill="#2a2a2a"/><rect x="4" y="2" width="1" height="1" fill="#2a2a2a"/><rect x="5" y="2" width="1" height="1" fill="#2a2a2a"/><rect x="6" y="2" width="1" height="1" fill="#2a2a2a"/><rect x="7" y="2" width="1" height="1" fill="#2a2a2a"/><rect x="8" y="2" width="1" height="1" fill="#2a2a2a"/><rect x="9" y="2" width="1" height="1" fill="#2a2a2a"/><rect x="2" y="3" width="1" height="1" fill="#2a2a2a"/><rect x="3" y="3" width="1" height="1" fill="#1e6fe8"/><rect x="4" y="3" width="1" height="1" fill="#1e6fe8"/><rect x="5" y="3" width="1" height="1" fill="#1e6fe8"/><rect x="6" y="3" width="1" height="1" fill="#1e6fe8"/><rect x="7" y="3" width="1" height="1" fill="#1e6fe8"/><rect x="8" y="3" width="1" height="1" fill="#1e6fe8"/><rect x="9" y="3" width="1" height="1" fill="#2a2a2a"/><rect x="2" y="4" width="1" height="1" fill="#2a2a2a"/><rect x="3" y="4" width="1" height="1" fill="#1e6fe8"/><rect x="4" y="4" width="1" height="1" fill="#ffffff"/><rect x="5" y="4" width="1" height="1" fill="#1e6fe8"/><rect x="6" y="4" width="1" height="1" fill="#1e6fe8"/><rect x="7" y="4" width="1" height="1" fill="#ffffff"/><rect x="8" y="4" width="1" height="1" fill="#1e6fe8"/><rect x="9" y="4" width="1" height="1" fill="#2a2a2a"/><rect x="2" y="5" width="1" height="1" fill="#2a2a2a"/><rect x="3" y="5" width="1" height="1" fill="#1e6fe8"/><rect x="4" y="5" width="1" height="1" fill="#1e6fe8"/><rect x="5" y="5" width="1" height="1" fill="#1e6fe8"/><rect x="6" y="5" width="1" height="1" fill="#1e6fe8"/><rect x="7" y="5" width="1" height="1" fill="#1e6fe8"/><rect x="8" y="5" width="1" height="1" fill="#1e6fe8"/><rect x="9" y="5" width="1" height="1" fill="#2a2a2a"/><rect x="2" y="6" width="1" height="1" fill="#2a2a2a"/><rect x="3" y="6" width="1" height="1" fill="#2a2a2a"/><rect x="4" y="6" width="1" height="1" fill="#2a2a2a"/><rect x="5" y="6" width="1" height="1" fill="#2a2a2a"/><rect x="6" y="6" width="1" height="1" fill="#2a2a2a"/><rect x="7" y="6" width="1" height="1" fill="#2a2a2a"/><rect x="8" y="6" width="1" height="1" fill="#2a2a2a"/><rect x="9" y="6" width="1" height="1" fill="#2a2a2a"/><rect x="4" y="7" width="1" height="1" fill="#555"/><rect x="5" y="7" width="1" height="1" fill="#555"/><rect x="6" y="7" width="1" height="1" fill="#555"/><rect x="7" y="7" width="1" height="1" fill="#555"/><rect x="1" y="8" width="1" height="1" fill="#1e6fe8"/><rect x="2" y="8" width="1" height="1" fill="#ff6a13"/><rect x="3" y="8" width="1" height="1" fill="#ff6a13"/><rect x="4" y="8" width="1" height="1" fill="#ff6a13"/><rect x="5" y="8" width="1" height="1" fill="#ff6a13"/><rect x="6" y="8" width="1" height="1" fill="#ff6a13"/><rect x="7" y="8" width="1" height="1" fill="#ff6a13"/><rect x="8" y="8" width="1" height="1" fill="#ff6a13"/><rect x="9" y="8" width="1" height="1" fill="#ff6a13"/><rect x="10" y="8" width="1" height="1" fill="#1e6fe8"/><rect x="0" y="9" width="1" height="1" fill="#1e6fe8"/><rect x="2" y="9" width="1" height="1" fill="#ff6a13"/><rect x="3" y="9" width="1" height="1" fill="#ff6a13"/><rect x="4" y="9" width="1" height="1" fill="#ffd166"/><rect x="5" y="9" width="1" height="1" fill="#ffd166"/><rect x="6" y="9" width="1" height="1" fill="#ffd166"/><rect x="7" y="9" width="1" height="1" fill="#ffd166"/><rect x="8" y="9" width="1" height="1" fill="#ff6a13"/><rect x="9" y="9" width="1" height="1" fill="#ff6a13"/><rect x="11" y="9" width="1" height="1" fill="#1e6fe8"/><rect x="0" y="10" width="1" height="1" fill="#1e6fe8"/><rect x="2" y="10" width="1" height="1" fill="#ff6a13"/><rect x="3" y="10" width="1" height="1" fill="#ff6a13"/><rect x="4" y="10" width="1" height="1" fill="#ffd166"/><rect x="5" y="10" width="1" height="1" fill="#ff6a13"/><rect x="6" y="10" width="1" height="1" fill="#ff6a13"/><rect x="7" y="10" width="1" height="1" fill="#ffd166"/><rect x="8" y="10" width="1" height="1" fill="#ff6a13"/><rect x="9" y="10" width="1" height="1" fill="#ff6a13"/><rect x="11" y="10" width="1" height="1" fill="#1e6fe8"/><rect x="2" y="11" width="1" height="1" fill="#ff6a13"/><rect x="3" y="11" width="1" height="1" fill="#ff6a13"/><rect x="4" y="11" width="1" height="1" fill="#ffd166"/><rect x="5" y="11" width="1" height="1" fill="#ffd166"/><rect x="6" y="11" width="1" height="1" fill="#ffd166"/><rect x="7" y="11" width="1" height="1" fill="#ffd166"/><rect x="8" y="11" width="1" height="1" fill="#ff6a13"/><rect x="9" y="11" width="1" height="1" fill="#ff6a13"/><rect x="2" y="12" width="1" height="1" fill="#ff6a13"/><rect x="3" y="12" width="1" height="1" fill="#ff6a13"/><rect x="4" y="12" width="1" height="1" fill="#ff6a13"/><rect x="5" y="12" width="1" height="1" fill="#ff6a13"/><rect x="6" y="12" width="1" height="1" fill="#ff6a13"/><rect x="7" y="12" width="1" height="1" fill="#ff6a13"/><rect x="8" y="12" width="1" height="1" fill="#ff6a13"/><rect x="9" y="12" width="1" height="1" fill="#ff6a13"/><rect x="2" y="13" width="1" height="1" fill="#ff6a13"/><rect x="3" y="13" width="1" height="1" fill="#ff6a13"/><rect x="8" y="13" width="1" height="1" fill="#ff6a13"/><rect x="9" y="13" width="1" height="1" fill="#ff6a13"/></svg><div><h1>R.O.C.K. Scout Notes</h1><div class="teams2"><a class="tb o" href="#team-144"><b>144</b>Operation Orange</a><a class="tb b" href="#team-325"><b>325</b>Respawn Robotics</a></div></div></div>
     <div class="who" id="who" hidden><span id="whoName"></span><button id="pvBtn" hidden>See as scout</button><button id="out">Sign out</button></div>
   </div>
-  <nav id="nav" hidden><a href="#scout" data-v="scout">Scout</a><a href="#teams" data-v="teams">All teams</a><a href="#events" data-v="events">Events</a><a href="#crew" data-v="crew">Team</a><a href="#myschedule" data-v="myschedule" id="navMy" hidden>My schedule</a><a href="#schedule" data-v="schedule" id="navSch" hidden>Schedule</a><a href="#accounts" data-v="accounts" id="navAcc" hidden>Accounts</a></nav>
+  <nav id="nav" hidden><a href="#scout" data-v="scout">Scout</a><a href="#teams" data-v="teams">Teams</a><a href="#events" data-v="events">Events</a><a href="#crew" data-v="crew">Scouts</a><a href="#myschedule" data-v="myschedule" id="navMy" hidden>My schedule</a><a href="#schedule" data-v="schedule" id="navSch" hidden>Schedule</a><a href="#accounts" data-v="accounts" id="navAcc" hidden>Accounts</a></nav>
 </header>
 <main>
   <!-- AUTH -->
   <section class="card gate" id="auth" hidden>
+    <div class="bumpers" aria-hidden="true"><div class="bumper o"><span class="num">144</span><span class="who2">Operation<br>Orange</span></div><div class="bumper b"><span class="num">325</span><span class="who2">Respawn<br>Robotics</span></div></div>
     <div class="seg2"><button id="tIn" aria-pressed="true">Sign in</button><button id="tUp" aria-pressed="false">Create account</button></div>
     <div class="f" id="codeF" hidden><label for="aCode">Team code</label><input id="aCode" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
     <div class="f"><label for="aUser">Username</label><input id="aUser" autocomplete="username" autocapitalize="off" spellcheck="false"></div>
     <div class="f"><label for="aPw">Password</label><input id="aPw" type="password" autocomplete="current-password"></div>
     <button class="save" id="aGo">Sign in</button>
     <p class="msg" id="aMsg"></p>
-    <p class="msg" style="margin-top:12px"><a href="#privacy" class="evlink">Privacy: what this app stores</a></p>
+    
   </section>
 
   <div id="app" hidden>
@@ -244,7 +496,7 @@ nav a.on{background:linear-gradient(135deg,var(--or),#ff8a3d)}
 
     <!-- TEAM -->
     <div id="v-crew" hidden>
-      <div class="crewhd"><div><h2 class="tm" style="margin:0">The R.O.C.K. scouting crew</h2><p class="msg" id="crewSub" style="margin:2px 0 0"></p></div></div>
+      <div class="crewhd"><div><h2 class="tm" style="margin:0">Scouts</h2><p class="msg" id="crewSub" style="margin:2px 0 0"></p></div></div>
       <div class="crewstats" id="crewStats"></div>
       <div id="crewList"></div>
     </div>
@@ -331,7 +583,7 @@ nav a.on{background:linear-gradient(135deg,var(--or),#ff8a3d)}
 
 <script>
 {
-const APP_V="17";
+const APP_V="18";
 const HOME=["144","325"];
 const homeCls=t=>t==="144"?"home t144":t==="325"?"home t325":"";
 const TAGS=["Fast scorer","Accurate","Strong climber","Good auto","Defender","Pick them","Avoid","Broke down","Penalties"];
@@ -350,7 +602,7 @@ async function api(method,path,body,qs=""){
 }
 
 /* ---------- auth ---------- */
-function setMode(m){mode=m;$("tIn").setAttribute("aria-pressed",m==="in");$("tUp").setAttribute("aria-pressed",m==="up");$("codeF").hidden=m!=="up";$("aGo").textContent=m==="in"?"Sign in":"Create account";$("aPw").autocomplete=m==="in"?"current-password":"new-password";$("aMsg").textContent=""}
+function setMode(m){mode=m;$("tIn").setAttribute("aria-pressed",m==="in");$("tUp").setAttribute("aria-pressed",m==="up");$("codeF").hidden=m!=="up";$("aGo").textContent=m==="in"?"Sign in":"Create account";$("aPw").autocomplete=m==="in"?"current-password":"new-password";$("aMsg").textContent="";const sl=document.querySelector(".switchMode");if(sl)sl.textContent=m==="up"?"Already have an account? Sign in":"New scout? Create an account"}
 $("tIn").addEventListener("click",()=>setMode("in"));$("tUp").addEventListener("click",()=>setMode("up"));
 function showAuth(m){$("auth").hidden=false;$("app").hidden=true;$("nav").hidden=true;$("who").hidden=true;clearInterval(timer);if(m)$("aMsg").textContent=m}
 async function go(){
@@ -396,7 +648,7 @@ function setConn(ok,t){$("dot").className="dot "+(ok?"ok":ok===false?"bad":"");$
 function pendingNotes(){return pending.flat()}
 function showPending(){const n=pendingNotes().length;$("pend").textContent=n?`· ${n} note${n>1?"s":""} waiting to sync`:""}
 async function refresh(){
-  try{const d=await api("GET","/api/notes");checkForce(d.force);notes=d.notes;store.set("cachedNotes",notes);setConn(true,"Live · updates every 15 sec");if(pending.length)await flush();renderAll()}
+  try{const d=await api("GET","/api/notes");checkForce(d.force);notes=d.notes;store.set("cachedNotes",notes);setConn(true,"Synced "+new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}));if(pending.length)await flush();renderAll()}
   catch(e){if(e.status===401){store.del("auth");auth=null;showAuth("Please sign in again.");return}setConn(false,"Offline · notes save on this phone")}
 }
 async function flush(){
@@ -456,13 +708,16 @@ $("ftags").innerHTML=TAGS.map(t=>`<button data-tag="${esc(t)}" aria-pressed="fal
 $("ftags").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const t=b.dataset.tag;filt.has(t)?filt.delete(t):filt.add(t);b.setAttribute("aria-pressed",filt.has(t));renderTeams()});
 $("q").addEventListener("input",renderTeams);$("evF").addEventListener("change",renderTeams);
 
+
+const BAD=new Set(["Broke down","Penalties","Avoid"]);
+const tagLine=tags=>{const e=Object.entries(tags).sort((a,b)=>(BAD.has(a[0])-BAD.has(b[0]))||(b[1]-a[1]));return e.length?`<p class="mtags">${e.map(([t,c])=>`<span class="mt${BAD.has(t)?" bad":""}">${esc(t)}${c>1?` ×${c}`:""}</span>`).join("")}</p>`:""};
 function renderTeams(){
   const ev=$("evF").value,by=teamsSummary(ev),q=$("q").value.trim().toLowerCase();
   const E=events.find(e=>e.id===ev);if(E)E.teams.forEach(t=>{if(!by[t])by[t]={team:t,notes:[],tags:{}}});
   let list=Object.values(by).filter(a=>(!q||a.team.startsWith(q)||a.notes.some(n=>String(n.text||"").toLowerCase().includes(q)||(n.tags||[]).some(t=>t.toLowerCase().includes(q))))&&[...filt].every(t=>a.tags[t]));
   list.sort((a,b)=>(HOME.includes(b.team)-HOME.includes(a.team))||(+a.team-+b.team));
   if(!list.length){$("teamList").innerHTML=`<div class="empty">${E?"No teams added to this event yet.":notes.length?"No teams match.":"No notes yet. Scout a match and teams show up here."}</div>`;return}
-  $("teamList").innerHTML=`<div class="tgrid">${list.map(a=>{const last=a.notes.find(n=>n.text);return `<a class="tcard ${homeCls(a.team)}" href="#team-${esc(a.team)}"><div class="tnum2">${esc(a.team)}</div><div class="tmeta">${a.notes.length?`${a.notes.length} note${a.notes.length>1?"s":""}`:"No notes yet"}</div><div class="chips">${tagChips(a.tags)}</div>${last?`<p class="snip">${esc(last.text)}</p>`:""}</a>`}).join("")}</div>`;
+  $("teamList").innerHTML=`<div class="tgrid">${list.map(a=>{const last=a.notes.find(n=>n.text);return `<a class="tcard ${homeCls(a.team)}" href="#team-${esc(a.team)}"><div class="tnum2">${esc(a.team)}</div><div class="tmeta">${a.notes.length?`${a.notes.length} note${a.notes.length>1?"s":""}`:"No notes yet"}</div>${tagLine(a.tags)}${last?`<p class="snip">${esc(last.text)}</p>`:""}</a>`}).join("")}</div>`;
 }
 
 function renderTeam(t){
@@ -470,9 +725,10 @@ function renderTeam(t){
   const evs=events.filter(e=>e.teams.includes(t));
   const evLine=evs.length?`<p class="msg" style="margin:0 0 10px">At: ${evs.map(e=>`<a class="evlink" href="#event-${esc(e.id)}">${esc(e.name)}</a>`).join(", ")}</p>`:"";
   if(!a){$("teamPage").innerHTML=`<h2 class="tm">Team ${esc(t)}</h2>${evLine}<div class="empty">No notes on this team yet.</div>`;return}
-  $("teamPage").innerHTML=`<h2 class="tm ${homeCls(t)}">Team ${esc(t)} <small>${a.notes.length} note${a.notes.length>1?"s":""}</small></h2>${evLine}
-  <div class="chips" style="margin-bottom:12px">${tagChips(a.tags)}</div>
-  <button id="copyTeam" style="margin-bottom:12px">Copy notes</button>
+  $("teamPage").innerHTML=`<div class="thead ${HOME.includes(t)?(t==="325"?"home t325":"home"):""}"><h2 class="tm ${homeCls(t)}">Team ${esc(t)} <small>${a.notes.length} note${a.notes.length>1?"s":""}</small></h2><button id="copyTeam">Copy notes</button></div>${evLine}
+  ${tagLine(a.tags)}
+  
+  
   ${a.notes.map(n=>`<div class="note"><div class="meta">${n.match?`<b>Match ${esc(n.match)}</b>`:""}${n.event&&evName(n.event)?`<span class="chip">${esc(evName(n.event))}</span>`:""}<span>${esc(n.scout||"")}</span><span>${esc(new Date(n.at).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}))}</span>${(n.tags||[]).map(x=>`<span class="chip">${esc(x)}</span>`).join("")}${n.local?`<span>· sending…</span>`:(auth.admin||!n.author||n.author===auth.user)?`<button class="del" data-id="${esc(n.id)}">Delete</button>`:""}</div>${n.text?`<p>${esc(n.text)}</p>`:""}</div>`).join("")}`;
   $("copyTeam").addEventListener("click",()=>copyText(lines(a.notes),$("copyTeam"),"Copy notes"));
 }
@@ -822,12 +1078,12 @@ async function loadCrew(){
   try{
     const {members}=await api("GET","/api/team");
     const rank={owner:0,admin:1,scout:2};
-    members.sort((a,b)=>(rank[a.role]-rank[b.role])||(b.notes-a.notes)||a.name.localeCompare(b.name));
+    members.sort((a,b)=>(b.notes-a.notes)||a.name.localeCompare(b.name));
     const total=members.reduce((s,m)=>s+m.notes,0);
     const top=members.filter(m=>m.notes>0).sort((a,b)=>b.notes-a.notes)[0];
-    $("crewSub").textContent=`${members.length} member${members.length===1?"":"s"} scouting for 144 and 325`;
-    $("crewStats").innerHTML=`<div class="cstat"><b>${members.length}</b><span>members</span></div><div class="cstat"><b>${total}</b><span>notes written</span></div><div class="cstat"><b>${top?esc(top.name):"—"}</b><span>top scout</span></div>`;
-    $("crewList").innerHTML=`<div class="crewgrid">${members.map((m,i)=>`<div class="mcard ${m.me?"me":""}"><div class="av ${i%2?"b":"o"}">${esc(initials(m.name))}</div><div class="minfo"><b>${esc(m.name)}${m.me?` <span class="msg">(you)</span>`:""}</b><div class="meta"><span class="chip ${m.role==="owner"?"own":m.role==="admin"?"good":""}">${ROLE_LABEL[m.role]}</span><span>${m.notes} note${m.notes===1?"":"s"}</span><span>Joined ${esc(new Date(m.joined).toLocaleDateString([], {month:"short",day:"numeric"}))}</span></div></div></div>`).join("")}</div>`;
+    $("crewSub").textContent=`${members.length} scout${members.length===1?"":"s"}, ${total} notes so far`;
+    $("crewStats").hidden=true;if(0)$("crewStats").innerHTML=`<div class="cstat"><b>${members.length}</b><span>members</span></div><div class="cstat"><b>${total}</b><span>notes written</span></div><div class="cstat"><b>${top?esc(top.name):"—"}</b><span>top scout</span></div>`;
+    $("crewList").innerHTML=`<table class="mtable crewt"><thead><tr><th>Scout</th><th>Role</th><th>Notes</th><th>Joined</th></tr></thead><tbody>${members.map(m=>`<tr${m.me?' class="me"':""}><td><b>${esc(m.name)}</b>${m.me?" (you)":""}</td><td>${ROLE_LABEL[m.role]}</td><td>${m.notes}</td><td>${esc(new Date(m.joined).toLocaleDateString([], {month:"short",day:"numeric"}))}</td></tr>`).join("")}</tbody></table>`;if(0)$("crewList").innerHTML=`<div class="crewgrid">${members.map((m,i)=>`<div class="mcard ${m.me?"me":""}"><div class="av ${i%2?"b":"o"}">${esc(initials(m.name))}</div><div class="minfo"><b>${esc(m.name)}${m.me?` <span class="msg">(you)</span>`:""}</b><div class="meta"><span class="chip ${m.role==="owner"?"own":m.role==="admin"?"good":""}">${ROLE_LABEL[m.role]}</span><span>${m.notes} note${m.notes===1?"":"s"}</span><span>Joined ${esc(new Date(m.joined).toLocaleDateString([], {month:"short",day:"numeric"}))}</span></div></div></div>`).join("")}</div>`;
   }catch(e){$("crewList").innerHTML=`<div class="empty">Couldn't load the team. Check your connection.</div>`}
 }
 
@@ -882,6 +1138,11 @@ function installHint(){
 $("hintX").addEventListener("click",async()=>{if(deferred){deferred.prompt();deferred=null}store.set("hintDone",true);$("hint").hidden=true});
 window.addEventListener("online",refresh);
 
+/* one sign-in button; a small link switches to "create account" */
+(()=>{const sw=document.createElement("button");sw.type="button";sw.className="switchMode";
+  const label=()=>{sw.textContent=$("tUp").getAttribute("aria-pressed")==="true"?"Already have an account? Sign in":"New scout? Create an account"};
+  sw.addEventListener("click",()=>{$($("tUp").getAttribute("aria-pressed")==="true"?"tIn":"tUp").click();label()});
+  $("aMsg").after(sw);label()})();
 if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});
 
 /* ---------- auto-update ---------- */
