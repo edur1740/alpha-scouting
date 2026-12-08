@@ -16,20 +16,28 @@ const LIMITS = { userNet: 5, user: 30, ip: 60, code: 5, newAccounts: 15 }; // ip
 const limitKey = (kind: string, id: string) => `${kind}-${createHash("sha256").update(id).digest("hex").slice(0, 32)}`;
 const clientId = (req: Request, context: Context) =>
   (context as any)?.ip || req.headers.get("x-nf-client-connection-ip") || req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
-async function recentFails(key: string): Promise<number[]> {
-  const v: any = await limitStore().get(key, { type: "json" });
+// Each try is its own blob (<key>/<time>-<random>) and is written BEFORE the check, so tries sent
+// at the same moment all count each other. (Read-then-add let a burst of parallel guesses slip past.)
+type Try = { blob: string };
+async function tryOnce(key: string, max: number): Promise<{ wait: number; t: Try }> {
+  const s = limitStore();
+  const blob = `${key}/${Date.now()}-${randomBytes(4).toString("hex")}`;
+  await s.set(blob, "1");
   const now = Date.now();
-  return (Array.isArray(v?.fails) ? v.fails : []).filter((t: number) => now - t < WINDOW_MS);
+  const times: number[] = [];
+  for (const { key: k } of (await s.list({ prefix: key + "/" })).blobs) {
+    const ts = parseInt(k.slice(key.length + 1));
+    if (now - ts < WINDOW_MS) times.push(ts);
+    else s.delete(k).catch(() => {}); // older than the window: tidy up
+  }
+  if (times.length <= max) return { wait: 0, t: { blob } };
+  await s.delete(blob); // a blocked try doesn't count against anyone
+  return { wait: Math.max(1, Math.ceil((Math.min(...times) + WINDOW_MS - now) / 60000)), t: { blob } };
 }
-async function blockedFor(key: string, max: number): Promise<number> {
-  const f = await recentFails(key);
-  if (f.length < max) return 0;
-  return Math.max(1, Math.ceil((Math.min(...f) + WINDOW_MS - Date.now()) / 60000)); // minutes left
-}
-async function addFail(key: string) {
-  const f = await recentFails(key);
-  f.push(Date.now());
-  await limitStore().setJSON(key, { fails: f.slice(-(Math.max(...Object.values(LIMITS)) + 5)) }); // keep enough to reach the highest limit
+const forget = (t: Try) => limitStore().delete(t.blob);
+async function clearTries(key: string) {
+  const s = limitStore();
+  for (const { key: k } of (await s.list({ prefix: key + "/" })).blobs) await s.delete(k);
 }
 const tooMany = (mins: number) =>
   json({ error: `Too many wrong tries. Wait ${mins} minute${mins === 1 ? "" : "s"} and try again.` }, 429);
@@ -46,6 +54,21 @@ const json = (body: unknown, status = 200) =>
   });
 
 const clip = (v: unknown, n: number) => String(v ?? "").slice(0, n);
+// A request body that isn't a JSON object (null, a number, an array) is treated as empty.
+const obj = (v: any): any => (v && typeof v === "object" && !Array.isArray(v) ? v : {});
+const readBody = async (req: Request) => obj(await req.json().catch(() => null));
+// Read, change and write one blob without losing someone else's write made in between:
+// the write only lands if the blob hasn't changed since it was read, otherwise it tries again.
+async function updateJSON(store: any, key: string, fn: (cur: any) => any) {
+  for (let i = 0; i < 8; i++) {
+    const got: any = await store.getWithMetadata(key, { type: "json" });
+    const next = fn(got?.data ?? null);
+    const r: any = await store.setJSON(key, next, got ? { onlyIfMatch: got.etag } : { onlyIfNew: true });
+    if (r?.modified !== false) return next;
+    await new Promise((res) => setTimeout(res, 15 + Math.random() * 60));
+  }
+  throw new Error("Too many changes at once");
+}
 const ID_RE = /^[a-z0-9]{6,40}$/;
 const USER_RE = /^[a-z0-9_]{3,20}$/;
 const TOKEN_DAYS = 180;
@@ -129,7 +152,7 @@ function cleanEvents(input: unknown): Ev[] {
    Each event's matches are kept in Blobs and fetched again at most every few minutes,
    so a whole team of phones only causes one request to TBA. */
 type Match = { n: number; red: string[]; blue: string[]; time: number | null; rs: number | null; bs: number | null };
-type MatchCache = { tba: string; fetched: string | null; matches: Match[]; error: string };
+type MatchCache = { tba: string; fetched: string | null; matches: Match[]; error: string; tried?: string };
 const matchKey = (ev: string) => `matches-${goodId(ev) ? ev : "none"}`;
 const FRESH_MS = 3 * 60 * 1000;
 const teamNum = (k: unknown) => clip(k, 12).replace(/\D/g, "").slice(0, 6);
@@ -151,12 +174,20 @@ async function getMatches(ev: string, force = false): Promise<MatchCache> {
   const have = cached && cached.tba === e.tba ? cached : null;
   const age = have?.fetched ? Date.now() - Date.parse(have.fetched) : Infinity;
   if (have && age < (force ? 20_000 : FRESH_MS)) return have; // a refresh tap still waits 20 seconds between real fetches
+  // After a failed fetch, wait a minute before asking TBA again, so phones don't each wait on a site that's down.
+  if (have?.tried && Date.now() - Date.parse(have.tried) < 60_000) return have;
   try {
     const [raw, keys] = await Promise.all([tba(`/event/${e.tba}/matches/simple`), tba(`/event/${e.tba}/teams/keys`)]);
-    if (raw === null) return { tba: e.tba, fetched: have?.fetched ?? null, matches: have?.matches ?? [], error: "The Blue Alliance doesn't know that event code. Check it on the event's Edit page." };
-    const matches: Match[] = (Array.isArray(raw) ? raw : [])
+    if (raw === null) {
+      const out: MatchCache = { tba: e.tba, fetched: have?.fetched ?? null, matches: have?.matches ?? [], error: "The Blue Alliance doesn't know that event code. Check it on the event's Edit page.", tried: new Date().toISOString() };
+      await configStore().setJSON(matchKey(ev), out);
+      return out;
+    }
+    if (!Array.isArray(raw)) throw new Error("TBA sent something that isn't a match list");
+    const matches: Match[] = raw
       .filter((m: any) => m?.comp_level === "qm" && Number(m.match_number) > 0)
       .map((m: any) => {
+        m = obj(m);
         const side = (c: string) => (Array.isArray(m.alliances?.[c]?.team_keys) ? m.alliances[c].team_keys : []).slice(0, 3).map(teamNum);
         const score = (c: string) => (typeof m.alliances?.[c]?.score === "number" && m.alliances[c].score >= 0 ? m.alliances[c].score : null);
         const t = m.actual_time ?? m.predicted_time ?? m.time;
@@ -171,19 +202,20 @@ async function getMatches(ev: string, force = false): Promise<MatchCache> {
     (Array.isArray(keys) ? keys : []).forEach((k: unknown) => teamNum(k) && found.add(teamNum(k)));
     matches.forEach((m) => [...m.red, ...m.blue].forEach((t) => t && found.add(t)));
     if (found.size > e.teams.length) {
-      const now = await getEvents();
-      await configStore().setJSON("events", {
-        ...now,
-        events: now.events.map((x) => (x.id === ev ? { ...x, teams: [...found].slice(0, 120) } : x)),
-      });
+      await updateJSON(configStore(), "events", (cur) => ({
+        events: (Array.isArray(cur?.events) ? cur.events : []).map((x: Ev) => (x.id === ev ? { ...x, teams: [...new Set([...x.teams, ...found])].slice(0, 120) } : x)),
+        current: cur?.current ?? null,
+      }));
     }
     return out;
   } catch (err: any) {
     if (!err?.nokey) console.error("TBA fetch failed", err);
-    return {
+    const out: MatchCache = {
       tba: e.tba, fetched: have?.fetched ?? null, matches: have?.matches ?? [],
       error: err?.nokey ? "Match schedules aren't set up yet. The owner needs to add a TBA_KEY in Netlify." : "Couldn't reach The Blue Alliance. Showing the last copy we have.",
     };
+    if (!err?.nokey) { out.tried = new Date().toISOString(); await configStore().setJSON(matchKey(ev), out).catch(() => {}); }
+    return out;
   }
 }
 
@@ -198,7 +230,7 @@ const cleanOrder = (v: unknown) =>
   [...new Set((Array.isArray(v) ? v : []).slice(0, 150).map((t) => clip(t, 6).replace(/\D/g, "")).filter(Boolean))] as string[];
 const cleanVotes = (v: any) => {
   const out: Record<string, number> = {};
-  for (const [t, x] of Object.entries(v && typeof v === "object" ? v : {}).slice(0, 150)) {
+  for (const [t, x] of Object.entries(v && typeof v === "object" ? v : {}).slice(0, 400)) {
     const team = clip(t, 6).replace(/\D/g, "");
     if (team && (x === 1 || x === -1)) out[team] = x;
   }
@@ -214,6 +246,25 @@ async function allVotes(ev: string) {
     if (USER_RE.test(u)) out[u] = cleanVotes(await s.get(key, { type: "json" }));
   }));
   return out;
+}
+// When an account is deleted: its votes go, it comes off every schedule, and notes it leaves behind
+// keep the scout's name but no longer belong to the username (so a new account with that name can't delete them).
+async function forgetUser(user: string) {
+  await deleteVotesOf(user);
+  const { events } = await getEvents();
+  for (const ev of [...events.map((e) => e.id), "none"]) {
+    if (!(await getSchedule(ev)).length) continue;
+    await updateJSON(configStore(), schedKey(ev), (cur) => {
+      const blocks = (Array.isArray(cur?.blocks) ? cur.blocks : []).map((b: Block) => ({
+        ...b,
+        slots: Object.fromEntries(Object.entries(b.slots || {}).filter(([, u]) => u !== user)),
+        watches: (b.watches || []).filter((w) => w.scout !== user),
+      })).filter((b: Block) => Object.keys(b.slots).length || b.watches.length || b.note);
+      return { ...(cur || {}), blocks };
+    });
+  }
+  const ns = notesStore();
+  for (const n of await allNotes()) if (n.author === user) { const { id, ...rest } = n; await ns.setJSON(id, { ...rest, author: "" }); }
 }
 async function deleteVotesOf(user: string) {
   const s = configStore();
@@ -232,6 +283,7 @@ async function userNames() {
 async function picklist(req: Request, user: string, admin: boolean) {
   const ev = new URL(req.url).searchParams.get("event") || "";
   if (!goodId(ev)) return json({ error: "Pick an event" }, 400);
+  if (!(await getEvents()).events.some((e) => e.id === ev)) return json({ error: "That event doesn't exist" }, 404);
   const { pickView, pickVote, pickMove } = await getSettings();
   const cfg = configStore();
   if (req.method === "GET") {
@@ -252,16 +304,17 @@ async function picklist(req: Request, user: string, admin: boolean) {
     }
     return json(out);
   }
-  const body: any = await req.json().catch(() => ({}));
+  const body: any = await readBody(req);
   if (body.action === "vote") {
     if (!pickVote && !admin) return json({ error: "Voting is turned off right now" }, 403);
     const team = clip(body.team, 6).replace(/\D/g, "");
     if (!team) return json({ error: "Which team?" }, 400);
-    const mine = cleanVotes(await cfg.get(voteKey(ev, user), { type: "json" }));
-    if (body.v === 1 || body.v === -1) mine[team] = body.v;
-    else delete mine[team];
-    if (Object.keys(mine).length) await cfg.setJSON(voteKey(ev, user), mine);
-    else await cfg.delete(voteKey(ev, user));
+    const mine = await updateJSON(cfg, voteKey(ev, user), (cur) => {
+      const m = cleanVotes(cur);
+      if (body.v === 1 || body.v === -1) m[team] = body.v;
+      else delete m[team];
+      return m;
+    });
     return json({ ok: true, mine });
   }
   if (body.action === "move") {
@@ -271,14 +324,18 @@ async function picklist(req: Request, user: string, admin: boolean) {
     const team = clip(body.team, 6).replace(/\D/g, "");
     const to = Number.isInteger(body.to) ? body.to : NaN;
     if (!team || !(to >= -1 && to < 150)) return json({ error: "Bad move" }, 400);
-    const pl: any = await cfg.get(pickKey(ev), { type: "json" });
-    const order = cleanOrder(pl?.order);
-    const at = order.indexOf(team);
-    if (!admin && (at < 0 || to < 0)) return json({ error: "Only admins can add or take teams off the list" }, 403);
-    if (at >= 0) order.splice(at, 1);
-    if (to >= 0) order.splice(Math.min(to, order.length), 0, team);
-    await cfg.setJSON(pickKey(ev), { order: order.slice(0, 150), updated: new Date().toISOString(), by: user });
-    return json({ ok: true, order });
+    let refused = false;
+    const next = await updateJSON(cfg, pickKey(ev), (cur) => {
+      const order = cleanOrder(cur?.order);
+      const at = order.indexOf(team);
+      refused = !admin && (at < 0 || to < 0);
+      if (refused) return cur ?? { order: [] };
+      if (at >= 0) order.splice(at, 1);
+      if (to >= 0) order.splice(Math.min(to, order.length), 0, team);
+      return { order: order.slice(0, 150), updated: new Date().toISOString(), by: user };
+    });
+    if (refused) return json({ error: "Only admins can add or take teams off the list" }, 403);
+    return json({ ok: true, order: cleanOrder(next.order) });
   }
   if (!admin) return json({ error: "Only admins can change the picklist" }, 403);
   if (body.action === "order") {
@@ -291,8 +348,8 @@ async function picklist(req: Request, user: string, admin: boolean) {
     if (typeof body.view === "boolean") patch.pickView = body.view;
     if (typeof body.vote === "boolean") patch.pickVote = body.vote;
     if (typeof body.move === "boolean") patch.pickMove = body.move;
-    if (body.move === true) patch.pickView = true; // moving needs seeing
-    if (body.view === false) patch.pickMove = false;
+    if (patch.pickMove === true && body.view !== false) patch.pickView = true; // moving needs seeing
+    if (patch.pickView === false) patch.pickMove = false; // "hide it" wins over "let them move it"
     await saveSettings(patch);
     const s = await getSettings();
     return json({ ok: true, view: s.pickView, vote: s.pickVote, move: s.pickMove });
@@ -302,7 +359,8 @@ async function picklist(req: Request, user: string, admin: boolean) {
 
 function cleanBlocks(input: unknown): Block[] {
   if (!Array.isArray(input)) return [];
-  return input.slice(0, 400).map((b: any) => {
+  return input.slice(0, 400).map((b0: any) => {
+    const b = obj(b0);
     const from = Math.max(0, Math.min(999, parseInt(b?.from) || 0));
     const to = Math.max(from, Math.min(999, parseInt(b?.to) || from));
     const slots: Record<string, string> = {};
@@ -316,6 +374,34 @@ function cleanBlocks(input: unknown): Block[] {
     const id = goodId(b?.id) ? b.id : randomBytes(6).toString("hex");
     return { id, from, to, slots, watches, note: clip(b?.note, 200) };
   }).filter((b) => b.from > 0).sort((a, b) => a.from - b.from);
+}
+// Apply per-spot changes ({n: match, k: "R1".."B3", u: username or "" to clear}) to the stored blocks.
+// A change inside an old range block splits it, so the rest of the range keeps its scouts.
+function applyChanges(blocks: Block[], changes: unknown): Block[] {
+  let out: Block[] = blocks.map((b) => ({ ...b, slots: { ...b.slots }, watches: [...(b.watches || [])] }));
+  for (const c of (Array.isArray(changes) ? changes : []).slice(0, 800)) {
+    const n = Number(obj(c).n), k = clip(obj(c).k, 2), u = clip(obj(c).u, 20).toLowerCase();
+    if (!Number.isInteger(n) || n < 1 || n > 999 || !SLOTS.includes(k) || (u && !USER_RE.test(u))) continue;
+    const i = out.findIndex((b) => b.from <= n && n <= b.to);
+    if (i < 0) {
+      if (u) out.push({ id: "match" + n, from: n, to: n, slots: { [k]: u }, watches: [], note: "" });
+      continue;
+    }
+    const b = out[i];
+    if (b.from !== b.to) {
+      const piece = (from: number, to: number, id: string) => ({ ...b, id, from, to, slots: { ...b.slots }, watches: [...b.watches] });
+      const parts = [];
+      if (n > b.from) parts.push(piece(b.from, n - 1, b.id));
+      parts.push(piece(n, n, "match" + n));
+      if (n < b.to) parts.push(piece(n + 1, b.to, randomBytes(6).toString("hex")));
+      out.splice(i, 1, ...parts);
+    }
+    const one = out.find((x) => x.from === n && x.to === n)!;
+    if (u) one.slots[k] = u;
+    else delete one.slots[k];
+  }
+  out = out.filter((b) => Object.keys(b.slots).length || b.watches.length || b.note);
+  return cleanBlocks(out);
 }
 async function scheduleView(admin: boolean, ev: string) {
   const { scheduleOn } = await getSettings();
@@ -429,31 +515,35 @@ async function recentJoins() {
 }
 
 async function signup(req: Request, context: Context) {
-  const body = await req.json().catch(() => ({}));
+  const body = await readBody(req);
   const code = Netlify.env.get("TEAM_CODE");
   if (!(await signupsOpen())) return json({ error: "Sign-up is closed. Ask your scouting lead for a login." }, 403);
-  const codeKey = limitKey("code", clientId(req, context));
-  const codeWait = await blockedFor(codeKey, LIMITS.code);
-  if (codeWait) return tooMany(codeWait);
-  if (!code || clip(body.code, 100).trim() !== code) {
-    await addFail(codeKey);
-    return json({ error: "Wrong team code" }, 401);
-  }
+  const codeTry = await tryOnce(limitKey("code", clientId(req, context)), LIMITS.code);
+  if (codeTry.wait) return tooMany(codeTry.wait);
+  if (!code || clip(body.code, 100).trim() !== code) return json({ error: "Wrong team code" }, 401); // the try stays counted
+  await forget(codeTry.t);
   const name = clip(body.username, 20).trim();
   const user = name.toLowerCase();
   const pw = clip(body.password, 200);
   if (!USER_RE.test(user)) return json({ error: "Username: 3–20 letters, numbers or _" }, 400);
   if (pw.length < 6) return json({ error: "Password needs at least 6 characters" }, 400);
+  // Names listed in ADMINS are for leads. Only the very first account (the owner setting up) may sign up as one;
+  // after that the owner makes those accounts on the Accounts tab, so nobody with the team code can grab them.
+  const envA = envAdmins();
+  if (envA.includes(user) && !(user === envA[0] && !(await usersStore().list()).blobs.length))
+    return json({ error: "That username is saved for a team lead. Ask the owner to make this account for you." }, 403);
   // Bot protection: one network can only make so many accounts in 15 minutes
   // (high enough for a whole team signing up on school Wi-Fi together).
-  const newKey = limitKey("newacct", clientId(req, context));
-  const newWait = await blockedFor(newKey, LIMITS.newAccounts);
+  const newTry = await tryOnce(limitKey("newacct", clientId(req, context)), LIMITS.newAccounts); // counts accounts made
+  const newWait = newTry.wait;
   if (newWait) return json({ error: `Lots of accounts were just made on this network. Try again in ${newWait} minute${newWait === 1 ? "" : "s"}, or ask a lead to make yours.` }, 429);
   const rec: UserRec = { name, salt: "", hash: "", created: new Date().toISOString(), tv: 0 };
   setPw(rec, pw);
   const { modified } = await usersStore().setJSON(user, rec, { onlyIfNew: true });
-  if (!modified) return json({ error: "That username is taken" }, 409);
-  await addFail(newKey); // counts accounts made, not failures
+  if (!modified) {
+    await forget(newTry.t);
+    return json({ error: "That username is taken" }, 409);
+  }
   const owner = await getOwner();
   const alert = notifyAdminsOfJoin().catch((e) => console.error(e));
   if (typeof (context as any)?.waitUntil === "function") (context as any).waitUntil(alert);
@@ -462,28 +552,26 @@ async function signup(req: Request, context: Context) {
 }
 
 async function login(req: Request, context: Context) {
-  const body = await req.json().catch(() => ({}));
+  const body = await readBody(req);
   const user = clip(body.username, 20).trim().toLowerCase();
   const pw = clip(body.password, 200);
   const net = clientId(req, context);
   const ipKey = limitKey("ip", net);
   const userNetKey = limitKey("usernet", `${user || "-"}|${net}`);
   const userKey = limitKey("user", user || "-");
-  const wait = Math.max(
-    await blockedFor(ipKey, LIMITS.ip),
-    await blockedFor(userNetKey, LIMITS.userNet),
-    await blockedFor(userKey, LIMITS.user),
-  );
-  if (wait) return tooMany(wait);
-  const fail = async () => {
-    await Promise.all([addFail(ipKey), addFail(userNetKey), addFail(userKey)]);
-    return json({ error: "Wrong username or password" }, 401);
-  };
+  const tries = await Promise.all([tryOnce(ipKey, LIMITS.ip), tryOnce(userNetKey, LIMITS.userNet), tryOnce(userKey, LIMITS.user)]);
+  const wait = Math.max(...tries.map((x) => x.wait));
+  if (wait) {
+    await Promise.all(tries.filter((x) => !x.wait).map((x) => forget(x.t)));
+    return tooMany(wait);
+  }
+  const fail = async () => json({ error: "Wrong username or password" }, 401); // the tries stay counted
   const rec = USER_RE.test(user) ? await getUser(user) : null;
   if (!rec) return fail();
   const a = Buffer.from(hashPw(pw, rec.salt), "hex"), b = Buffer.from(rec.hash, "hex");
   if (a.length !== b.length || !timingSafeEqual(a, b)) return fail();
-  await limitStore().delete(userNetKey); // a correct password clears this network's count
+  // A correct password: this try doesn't count, and this network's count for this account is cleared.
+  await Promise.all([forget(tries[0].t), forget(tries[2].t), clearTries(userNetKey)]);
   if (rec.disabled) return json({ error: "This account is turned off. Ask an admin." }, 403);
   const owner = await getOwner();
   return json({ token: await makeToken(user, rec.tv ?? 0), user, name: rec.name || user, admin: isAdmin(user, rec, owner), owner: user === owner });
@@ -503,10 +591,14 @@ async function allNotes() {
 
 async function addNotes(req: Request, user: string, rec: UserRec) {
   const body = await req.json().catch(() => null);
-  const list = Array.isArray(body?.notes) ? body.notes.slice(0, 12) : [];
+  const list = (Array.isArray(body?.notes) ? body.notes.slice(0, 12) : []).filter((n: any) => n && typeof n === "object");
   if (!list.length) return json({ error: "Nothing to save" }, 400);
   const s = notesStore();
-  const currentEv = (await getEvents()).current;
+  const evs = await getEvents();
+  const currentEv = evs.current;
+  // A note saved offline keeps the event and time it was written, if they make sense.
+  const evOk = (e: unknown) => typeof e === "string" && (e === "" || evs.events.some((x) => x.id === e));
+  const atOk = (t: unknown) => typeof t === "string" && Date.parse(t) > Date.now() - 30 * 864e5 && Date.parse(t) < Date.now() + 5 * 60e3;
   const saved = [];
   for (const n of list) {
     const id = clip(n.id, 40).toLowerCase();
@@ -519,8 +611,8 @@ async function addNotes(req: Request, user: string, rec: UserRec) {
       scout: rec.name || user,
       tags: Array.isArray(n.tags) ? n.tags.slice(0, 12).map((t: unknown) => clip(t, 40)) : [],
       text: clip(n.text, 2000),
-      event: currentEv || "",
-      at: new Date().toISOString(),
+      event: evOk(n.event) ? n.event : currentEv || "",
+      at: atOk(n.at) ? new Date(n.at).toISOString() : new Date().toISOString(),
     };
     await s.setJSON(id, note, { onlyIfNew: true });
     saved.push(id);
@@ -648,7 +740,8 @@ async function deleteNote(req: Request, user: string, admin: boolean) {
   const s = notesStore();
   const note: any = await s.get(id, { type: "json" });
   if (!note) return json({ ok: true });
-  if (!admin && note.author && note.author !== user) return json({ error: "You can only delete your own notes" }, 403);
+  // Scouts delete only their own notes. Notes with no owner (from a deleted account) are for admins.
+  if (!admin && note.author !== user) return json({ error: "You can only delete your own notes" }, 403);
   await s.delete(id);
   return json({ ok: true });
 }
@@ -686,7 +779,7 @@ async function listUsers(me: string) {
 
 async function adminAction(req: Request, me: string, owner: string) {
   const iAmOwner = me === owner;
-  const body = await req.json().catch(() => ({}));
+  const body = await readBody(req);
   const action = clip(body.action, 30);
 
   if (action === "signups") {
@@ -791,7 +884,7 @@ async function adminAction(req: Request, me: string, owner: string) {
           }
         }
       }
-      await deleteVotesOf(target);
+      await forgetUser(target);
       await usersStore().delete(target);
       return json({ ok: true, message: `Deleted ${rec.name}${body.withNotes ? ` and ${removed} note${removed === 1 ? "" : "s"}` : ""}.` });
     }
@@ -817,24 +910,22 @@ export default async (req: Request, context: Context) => {
     }
     if (path === "/api/account" && req.method === "POST") {
       // A scout deletes their own account (password required).
-      const body: any = await req.json().catch(() => ({}));
+      const body: any = await readBody(req);
       if (body.action !== "delete") return json({ error: "Unknown action" }, 400);
       if (user === owner) return json({ error: "You're the owner. Give ownership to someone else on the Accounts tab first." }, 400);
       const userNetKey = limitKey("usernet", `${user}|${clientId(req, context)}`);
-      const wait = await blockedFor(userNetKey, LIMITS.userNet);
-      if (wait) return tooMany(wait);
+      const delTry = await tryOnce(userNetKey, LIMITS.userNet);
+      if (delTry.wait) return tooMany(delTry.wait);
       const a = Buffer.from(hashPw(clip(body.password, 200), rec.salt), "hex"), b = Buffer.from(rec.hash, "hex");
-      if (a.length !== b.length || !timingSafeEqual(a, b)) {
-        await addFail(userNetKey);
-        return json({ error: "That password isn't right." }, 401);
-      }
+      if (a.length !== b.length || !timingSafeEqual(a, b)) return json({ error: "That password isn't right." }, 401);
+      await forget(delTry.t);
       let removed = 0;
       if (body.withNotes === true) {
         for (const n of await allNotes()) if (n.author === user) { await notesStore().delete(n.id); removed++; }
       }
       const ps = pushStore();
       for (const { key } of (await ps.list()).blobs) { const s: any = await ps.get(key, { type: "json" }); if (s?.user === user) await ps.delete(key); }
-      await deleteVotesOf(user);
+      await forgetUser(user);
       await usersStore().delete(user);
       return json({ ok: true, removed });
     }
@@ -853,7 +944,7 @@ export default async (req: Request, context: Context) => {
     }
     if (path === "/api/push") {
       if (!admin) return json({ error: "Join alerts are for admins" }, 403);
-      const body: any = req.method === "POST" ? await req.json().catch(() => ({})) : {};
+      const body: any = req.method === "POST" ? await readBody(req) : {};
       if (req.method === "GET") {
         const { blobs } = await pushStore().list();
         let mine = 0;
@@ -877,11 +968,21 @@ export default async (req: Request, context: Context) => {
       return json({ error: "Unknown action" }, 400);
     }
     if (path === "/api/schedule") {
-      const evq = new URL(req.url).searchParams.get("event") || (await getEvents()).current || "none";
+      const asked = new URL(req.url).searchParams.get("event");
+      if (asked && asked !== "none" && !goodId(asked)) return json({ error: "Unknown event" }, 400);
+      const evq = asked || (await getEvents()).current || "none";
       if (req.method === "GET") return await scheduleView(admin, evq);
       if (req.method === "POST") {
         if (!admin) return json({ error: "Only admins can change the schedule" }, 403);
-        const body = await req.json().catch(() => ({}));
+        const body = await readBody(req);
+        if (Array.isArray(body.changes)) {
+          // Match-by-match grid: only the spots this admin changed, merged with everyone else's.
+          const next = await updateJSON(configStore(), schedKey(evq), (cur) => ({
+            blocks: applyChanges(Array.isArray(cur?.blocks) ? cur.blocks : [], body.changes), updated: new Date().toISOString(), by: user,
+          }));
+          return json({ ok: true, blocks: next.blocks });
+        }
+        if (!Array.isArray(body.blocks)) return json({ error: "Nothing to save" }, 400); // never wipe on a garbled request
         const blocks = cleanBlocks(body.blocks);
         await configStore().setJSON(schedKey(evq), { blocks, updated: new Date().toISOString(), by: user });
         return json({ ok: true, blocks });
@@ -924,7 +1025,8 @@ export default async (req: Request, context: Context) => {
       if (req.method === "GET") return json(await getEvents());
       if (req.method === "POST") {
         if (!admin) return json({ error: "Only admins can change events" }, 403);
-        const body = await req.json().catch(() => ({}));
+        const body = await readBody(req);
+        if (!Array.isArray(body.events)) return json({ error: "Nothing to save" }, 400); // never wipe on a garbled request
         const events = cleanEvents(body.events);
         const current = events.some((e) => e.id === body.current) ? body.current : null;
         await configStore().setJSON("events", { events, current });

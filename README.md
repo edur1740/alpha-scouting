@@ -12,7 +12,7 @@ sees every team's notes, events and the scouting schedule.
 | `netlify/functions/notes.mts` | The server: accounts, notes, events, match schedule, picklist, alerts |
 | `netlify.toml` | Netlify settings and security headers |
 | `package.json` | The two Netlify libraries the server uses |
-| `tests/` | Outside-attacker test suite (`sh tests/run-attacks.sh`, needs Node 22+) |
+| `tests/` | Outside-attacker test suite (`sh tests/run-attacks.sh`, needs Node 22.6+) |
 
 ## Hosting
 
@@ -22,6 +22,8 @@ The app is built for **Netlify** (it uses Netlify Functions and Netlify Blobs fo
 2. In **Project configuration → Environment variables**, add:
    - `TEAM_CODE`: the code scouts need to make an account. Pick something hard to guess.
    - `ADMINS`: your username (comma-separate more). The first name listed becomes the owner.
+     Names in `ADMINS` are reserved: only the very first account can sign up with the owner's name,
+     and the owner makes accounts for any other lead names on the Accounts tab.
    - `TBA_KEY` (optional): a free read key from The Blue Alliance, so each event's match schedule
      and team list load by themselves. Get one at thebluealliance.com/account (sign in, then
      "Read API Keys" → add a key). Then give each event its TBA code (like `2026ohcl`) on its Edit page.

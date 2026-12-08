@@ -1,4 +1,4 @@
-(globalThis as any).Netlify={env:{get:(k:string)=>({TEAM_CODE:"test-code-123",ADMINS:"lead",TBA_KEY:"tba-test-key"} as any)[k]}};
+(globalThis as any).Netlify={env:{get:(k:string)=>({TEAM_CODE:"test-code-123",ADMINS:"lead,frank",TBA_KEY:"tba-test-key"} as any)[k]}};
 const {default:h}=await import("./.fn-under-test.mts");
 const call=async(m:string,p:string,b?:any,tok?:string,ip="9.9.9.9")=>{const r=await h(new Request("https://x"+p,{method:m,headers:{"content-type":"application/json",...(tok?{authorization:"Bearer "+tok}:{})},body:b?JSON.stringify(b):undefined}),{ip} as any);return [r.status,await r.json()] as [number,any]};
 const res=(name:string,blocked:boolean,detail="")=>console.log(`${blocked?"BLOCKED ✔":"GOT IN  ✘"}  ${name}${detail?"  — "+detail:""}`);
@@ -55,7 +55,7 @@ const big="A".repeat(2_000_000);
 const [bs,bj]=await call("POST","/api/notes",{notes:[{id:"bignote001",team:"5",text:big}]},k3.token);
 const bn=(await call("GET","/api/notes",null,lead.token))[1].notes.find((x:any)=>x.id==="bignote001");
 res("2 MB note to fill up storage",!bn||bn.text.length<=2000,"stored length = "+(bn?bn.text.length:0));
-res("taking over an existing username at sign-up",(await call("POST","/api/signup",{code:"test-code-123",username:"LEAD",password:"abcdef"},undefined,"3.3.3.4"))[0]===409);
+res("taking over an existing username at sign-up",[403,409].includes((await call("POST","/api/signup",{code:"test-code-123",username:"LEAD",password:"abcdef"},undefined,"3.3.3.4"))[0]));
 
 console.log("=== Delete my account ===");
 const [,v1]=await call("POST","/api/signup",{code:"test-code-123",username:"victim",password:"Victim123"},undefined,"4.4.4.1");
@@ -138,6 +138,15 @@ await call("POST","/api/schedule?event=evtest01",{blocks:[{id:"blk0000001",from:
 const my=(await call("GET","/api/myschedule",null,kidT.token))[1].events.find((e:any)=>e.id==="evtest01");
 fine("a scout's schedule shows the team they're watching",my?.blocks[0]?.slotTeams?.R2==="48",JSON.stringify(my?.blocks[0]?.slotTeams));
 
+// The Blue Alliance goes down: phones shouldn't each wait on it.
+await call("POST","/api/events",{events:[...(await call("GET","/api/events",null,lead.token))[1].events,{id:"evdown01",name:"Down event",tba:"2026down"}],current:"evtest01"},lead.token);
+const okFetch=globalThis.fetch;let downCalls=0;
+globalThis.fetch=(async(u:any,o:any)=>{if(String(u).includes("thebluealliance")){downCalls++;throw new Error("timeout")}return okFetch(u,o)}) as any;
+const [,dj]=await call("GET","/api/matches?event=evdown01",null,lead.token);
+for(let i=0;i<5;i++)await call("GET","/api/matches?event=evdown01",null,lead.token);
+fine("TBA down: the app says so and doesn't ask again for every phone",/Couldn't reach/.test(dj.error)&&downCalls<=2,`${downCalls} TBA calls for 6 loads`);
+globalThis.fetch=okFetch;
+
 console.log("=== Picklist ===");
 await call("POST","/api/picklist?event=evtest01",{action:"order",order:["325","144","48"]},lead.token);
 res("scout reads the picklist while it's hidden",(await call("GET","/api/picklist?event=evtest01",null,kidT.token))[1].order.length===0);
@@ -175,3 +184,77 @@ fine("backups include the picklist and votes",bk2.picklists?.evtest01?.length===
 await call("POST","/api/account",{action:"delete",password:"NewKid123"},kidT.token,"1.1.1.2");
 res("a deleted scout's votes stay counted",!JSON.stringify((await call("GET","/api/picklist?event=evtest01",null,lead.token))[1].tally).includes("kid"));
 globalThis.fetch=realFetch;
+
+console.log("=== Stress-test findings ===");
+// Parallel password guessing
+const [,pv0]=await call("POST","/api/signup",{code:"test-code-123",username:"para1",password:"RightPass1"},undefined,"5.5.5.1");
+const par=await Promise.all(Array.from({length:60},(_,i)=>call("POST","/api/login",{username:"para1",password:i===59?"RightPass1":"nope"+i},undefined,"5.5.5.9")));
+const ok=par.filter(r=>r[0]===200).length,lim=par.filter(r=>r[0]===429).length;
+res("60 password guesses sent all at once",lim>=50&&par.filter(r=>r[0]===401).length<=8,`${par.filter(r=>r[0]===401).length} checked, ${lim} blocked, right password got in: ${ok>0}`);
+const codes=await Promise.all(Array.from({length:30},(_,i)=>call("POST","/api/signup",{code:"guess"+i,username:"cg"+i,password:"abcdef"},undefined,"5.5.6.6")));
+res("30 team-code guesses sent all at once",codes.filter(r=>r[0]===401).length<=6,`${codes.filter(r=>r[0]===401).length} checked`);
+fine("the real scout still logs in after the burst, from their own network",(await call("POST","/api/login",{username:"para1",password:"RightPass1"},undefined,"5.5.5.1"))[0]===200);
+// Lead names in ADMINS
+res("a scout signs up as a lead name from ADMINS (frank)",(await call("POST","/api/signup",{code:"test-code-123",username:"Frank",password:"abcdef"},undefined,"5.5.7.1"))[0]===403);
+fine("the owner can still make frank's account",(await call("POST","/api/admin",{action:"create",user:"frank",password:"Frank123"},lead.token,"1.1.1.1"))[0]===200);
+// Malformed bodies
+for(const p of ["/api/picklist?event=evtest01","/api/schedule?event=evtest01","/api/events","/api/notes","/api/admin"]){
+  const r=await h(new Request("https://x"+p,{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+lead.token},body:"null"}),{ip:"1.1.1.1"} as any);
+  res(`a "null" body on ${p.split("?")[0]} crashes or wipes anything`,r.status>=400&&r.status<500,String(r.status));
+}
+res("notes list with null entries crashes the server",(await call("POST","/api/notes",{notes:[null,1,"x"]},lead.token))[0]<500);
+res("schedule save for a bad event id",(await call("POST","/api/schedule?event=BAD!",{blocks:[]},lead.token))[0]===400);
+res("picklist for an event that doesn't exist",(await call("GET","/api/picklist?event=nosuchevent1",null,lead.token))[0]===404);
+const [,sc]=await call("POST","/api/picklist?event=evtest01",{action:"settings",view:false,move:true},lead.token);
+fine("'hide it' and 'let them move it' in one request: hidden wins",sc.view===false&&sc.move===false);
+// Two admins on the schedule grid
+const [,amy]=await call("POST","/api/admin",{action:"create",user:"amy",password:"AmyPass1"},lead.token,"1.1.1.1");
+await call("POST","/api/admin",{action:"promote",user:"amy"},lead.token,"1.1.1.1");
+const [,amyT]=await call("POST","/api/login",{username:"amy",password:"AmyPass1"},undefined,"5.5.8.1");
+await call("POST","/api/schedule?event=evtest01",{blocks:[{from:1,to:10,slots:{R1:"lead",B3:"amy"}}]},lead.token);
+await Promise.all([
+  call("POST","/api/schedule?event=evtest01",{changes:[{n:7,k:"R2",u:"amy"}]},lead.token),
+  call("POST","/api/schedule?event=evtest01",{changes:[{n:8,k:"B2",u:"lead"},{n:4,k:"R1",u:""}]},amyT.token)]);
+const bl=(await call("GET","/api/schedule?event=evtest01",null,lead.token))[1].blocks;
+const at=(n:number,k:string)=>(bl.find((b:any)=>b.from<=n&&n<=b.to)||{slots:{}}).slots[k]||"";
+fine("two admins saving at once keep both changes",at(7,"R2")==="amy"&&at(8,"B2")==="lead");
+fine("a change in the middle of a range keeps the rest of the range",at(4,"R1")===""&&at(3,"R1")==="lead"&&at(5,"R1")==="lead"&&at(9,"B3")==="amy",JSON.stringify(bl.map((b:any)=>[b.from,b.to])));
+// Picklist: many moves and votes at once
+await call("POST","/api/picklist?event=evtest01",{action:"settings",view:true,move:true,vote:true},lead.token);
+await call("POST","/api/picklist?event=evtest01",{action:"order",order:["1","2","3","4","5","6"]},lead.token);
+const [,pt]=await call("POST","/api/login",{username:"para1",password:"RightPass1"},undefined,"5.5.5.1");
+await Promise.all([
+  call("POST","/api/picklist?event=evtest01",{action:"move",team:"6",to:0},pt.token),
+  call("POST","/api/picklist?event=evtest01",{action:"move",team:"5",to:0},amyT.token),
+  call("POST","/api/picklist?event=evtest01",{action:"move",team:"1",to:5},lead.token)]);
+const ord=(await call("GET","/api/picklist?event=evtest01",null,lead.token))[1].order;
+fine("three people moving teams at once: every move lands",ord.indexOf("6")<=1&&ord.indexOf("5")<=1&&ord[5]==="1"&&ord.length===6,ord.join(","));
+await Promise.all(["1","2","3","4"].map(t=>call("POST","/api/picklist?event=evtest01",{action:"vote",team:t,v:1},pt.token)));
+fine("one scout voting on 4 teams at once keeps all 4",Object.keys((await call("GET","/api/picklist?event=evtest01",null,pt.token))[1].mine).length===4);
+// Offline note keeps its event and time
+const when=new Date(Date.now()-3600e3).toISOString();
+await call("POST","/api/notes",{notes:[{id:"offlinenote1",team:"99",text:"x",event:"evdown01",at:when}]},pt.token);
+const on=(await call("GET","/api/notes",null,lead.token))[1].notes.find((n:any)=>n.id==="offlinenote1");
+fine("a note saved offline keeps the event and time it was written",on.event==="evdown01"&&on.at===when);
+await call("POST","/api/notes",{notes:[{id:"offlinenote2",team:"99",text:"x",event:"madeupevent",at:"2099-01-01T00:00:00Z"}]},pt.token);
+const on2=(await call("GET","/api/notes",null,lead.token))[1].notes.find((n:any)=>n.id==="offlinenote2");
+res("a note claims a made-up event and a future time",on2.event==="evtest01"&&Date.parse(on2.at)<=Date.now());
+// A deleted username signed up again
+await call("POST","/api/schedule?event=evtest01",{changes:[{n:3,k:"B1",u:"para1"}]},lead.token);
+await call("POST","/api/account",{action:"delete",password:"RightPass1",withNotes:false},pt.token,"5.5.5.1");
+const [,again]=await call("POST","/api/signup",{code:"test-code-123",username:"para1",password:"NewOne123"},undefined,"5.5.9.1");
+const mine2=(await call("GET","/api/myschedule",null,again.token))[1].events.flatMap((e:any)=>e.blocks);
+res("new account with a deleted username inherits the old schedule spots",mine2.length===0);
+res("new account with a deleted username deletes the old account's notes",(await call("DELETE","/api/notes?id=offlinenote1",null,again.token))[0]===403);
+// TBA sends junk
+await call("POST","/api/events",{events:[...(await call("GET","/api/events",null,lead.token))[1].events,{id:"evjunk01",name:"Junk",tba:"2026junk"}],current:"evtest01"},lead.token);
+const f0=globalThis.fetch;let mode="good";
+globalThis.fetch=(async(u:any,o:any)=>{const url=String(u);if(!url.includes("thebluealliance"))return f0(u,o);
+  if(url.includes("/teams/keys"))return new Response("[]");
+  return new Response(mode==="good"?JSON.stringify([{comp_level:"qm",match_number:1,alliances:{red:{team_keys:["frc1"]},blue:{team_keys:["frc2"]}}}]):JSON.stringify({Error:"nope"}))}) as any;
+await call("GET","/api/matches?event=evjunk01",null,lead.token);
+mode="junk";await new Promise(r=>setTimeout(r,25));
+const realNow=Date.now;Date.now=()=>realNow()+10*60e3; // 10 minutes later the cache is old
+const [,jj]=await call("GET","/api/matches?event=evjunk01",null,lead.token);
+Date.now=realNow;globalThis.fetch=f0;
+fine("TBA sends junk: the last good schedule stays",jj.matches.length===1&&/Couldn't reach/.test(jj.error));
