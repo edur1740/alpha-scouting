@@ -679,6 +679,7 @@ $("out").addEventListener("click",()=>{
   ["auth","pick","mySched","joinSeen"].forEach(k=>store.del(k));
   Object.keys(localStorage).filter(k=>k.startsWith("sched-")).forEach(k=>store.del(k)); // leads' views of the schedule
   pk=null;pkCache={};grid=null;store.set("preview",false);auth=null;shareToken();
+  ["pkAdmin","pkList","pkMsg","schGrid","schMine","schList","schForm","schOwner","userList","myList"].forEach(id=>{$(id).innerHTML=""}); // nothing of the last person's screens stays behind
   showAuth(waiting?`Signed out. ${waiting} unsaved change${waiting===1?"":"s"} will send the next time you sign in on this phone.`:"");
 });
 
@@ -701,7 +702,8 @@ function start(){
   $("auth").hidden=true;$("app").hidden=false;$("nav").hidden=false;$("who").hidden=false;
   applyRoles();setWho();
   shareToken();
-  api("GET","/api/me").then(d=>{auth.realAdmin=!!d.admin;auth.realOwner=!!d.owner;auth.scheduleOn=!!d.scheduleOn;auth.pickView=!!d.pickView;auth.pickVote=!!d.pickVote;auth.pickMove=!!d.pickMove;auth.name=d.name;applyRoles();loadEvents();setWho();showJoins(d.joins||[]);if(!auth.admin&&location.hash==="#accounts")location.hash="#scout"}).catch(()=>{});
+  api("GET","/api/me").then(d=>{auth.realAdmin=!!d.admin;auth.realOwner=!!d.owner;auth.scheduleOn=!!d.scheduleOn;auth.pickView=!!d.pickView;auth.pickVote=!!d.pickVote;auth.pickMove=!!d.pickMove;auth.name=d.name;applyRoles();loadEvents();setWho();showJoins(d.joins||[]);
+    if(["#picklist","#schedule","#myschedule"].includes(location.hash))route();if(!auth.admin&&location.hash==="#accounts")location.hash="#scout"}).catch(()=>{});
   fillEventSelects();evBanner();
   route();showPending();refresh();
   clearInterval(timer);timer=setInterval(refresh,15000);installHint();
