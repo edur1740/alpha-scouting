@@ -80,10 +80,10 @@ async function getOwner(): Promise<string> {
 const isAdmin = (user: string, rec: UserRec | null, owner: string) =>
   !!rec && (rec.admin === true || envAdmins().includes(user) || user === owner);
 
-type Settings = { signupsOpen: boolean; scheduleOn: boolean; pickView: boolean; pickVote: boolean };
+type Settings = { signupsOpen: boolean; scheduleOn: boolean; pickView: boolean; pickVote: boolean; pickMove: boolean };
 async function getSettings(): Promise<Settings> {
   const v: any = await configStore().get("settings", { type: "json" });
-  return { signupsOpen: v?.signupsOpen !== false, scheduleOn: v?.scheduleOn === true, pickView: v?.pickView === true, pickVote: v?.pickVote === true };
+  return { signupsOpen: v?.signupsOpen !== false, scheduleOn: v?.scheduleOn === true, pickView: v?.pickView === true || v?.pickMove === true, pickVote: v?.pickVote === true, pickMove: v?.pickMove === true };
 }
 async function saveSettings(patch: Partial<Settings>) {
   await configStore().setJSON("settings", { ...(await getSettings()), ...patch });
@@ -188,7 +188,9 @@ async function getMatches(ev: string, force = false): Promise<MatchCache> {
 }
 
 /* ---------- picklist (one per event) ----------
-   Admins rank teams. Two switches let scouts see the list and vote on teams.
+   Admins rank teams. Switches let scouts see the list, vote on teams, and move teams on the list
+   (moving turns seeing on). A move is applied to the list as it is now, so two people moving
+   different teams at once don't undo each other.
    Each scout's votes are their own blob, so two scouts voting at once never overwrite each other. */
 const pickKey = (ev: string) => `picklist-${goodId(ev) ? ev : "none"}`;
 const voteKey = (ev: string, user: string) => `votes-${goodId(ev) ? ev : "none"}-${user}`;
@@ -230,13 +232,13 @@ async function userNames() {
 async function picklist(req: Request, user: string, admin: boolean) {
   const ev = new URL(req.url).searchParams.get("event") || "";
   if (!goodId(ev)) return json({ error: "Pick an event" }, 400);
-  const { pickView, pickVote } = await getSettings();
+  const { pickView, pickVote, pickMove } = await getSettings();
   const cfg = configStore();
   if (req.method === "GET") {
     const mine = cleanVotes(await cfg.get(voteKey(ev, user), { type: "json" }));
-    if (!admin && !pickView) return json({ view: false, vote: pickVote, order: [], mine });
+    if (!admin && !pickView) return json({ view: false, vote: pickVote, move: false, order: [], mine });
     const pl: any = await cfg.get(pickKey(ev), { type: "json" });
-    const out: any = { view: pickView, vote: pickVote, order: cleanOrder(pl?.order), updated: pl?.updated ?? null, mine };
+    const out: any = { view: pickView, vote: pickVote, move: pickMove, order: cleanOrder(pl?.order), updated: pl?.updated ?? null, mine };
     if (admin) {
       // Who voted which way on each team, for admins only.
       const votes = await allVotes(ev), names = await userNames();
@@ -262,6 +264,22 @@ async function picklist(req: Request, user: string, admin: boolean) {
     else await cfg.delete(voteKey(ev, user));
     return json({ ok: true, mine });
   }
+  if (body.action === "move") {
+    // to = new position (0 = top). Scouts with the move switch can only reorder teams already on the list;
+    // adding (a team not on it) or taking off (to = -1) is for admins.
+    if (!admin && !pickMove) return json({ error: "Only admins can change the picklist" }, 403);
+    const team = clip(body.team, 6).replace(/\D/g, "");
+    const to = Number.isInteger(body.to) ? body.to : NaN;
+    if (!team || !(to >= -1 && to < 150)) return json({ error: "Bad move" }, 400);
+    const pl: any = await cfg.get(pickKey(ev), { type: "json" });
+    const order = cleanOrder(pl?.order);
+    const at = order.indexOf(team);
+    if (!admin && (at < 0 || to < 0)) return json({ error: "Only admins can add or take teams off the list" }, 403);
+    if (at >= 0) order.splice(at, 1);
+    if (to >= 0) order.splice(Math.min(to, order.length), 0, team);
+    await cfg.setJSON(pickKey(ev), { order: order.slice(0, 150), updated: new Date().toISOString(), by: user });
+    return json({ ok: true, order });
+  }
   if (!admin) return json({ error: "Only admins can change the picklist" }, 403);
   if (body.action === "order") {
     const order = cleanOrder(body.order);
@@ -272,9 +290,12 @@ async function picklist(req: Request, user: string, admin: boolean) {
     const patch: Partial<Settings> = {};
     if (typeof body.view === "boolean") patch.pickView = body.view;
     if (typeof body.vote === "boolean") patch.pickVote = body.vote;
+    if (typeof body.move === "boolean") patch.pickMove = body.move;
+    if (body.move === true) patch.pickView = true; // moving needs seeing
+    if (body.view === false) patch.pickMove = false;
     await saveSettings(patch);
     const s = await getSettings();
-    return json({ ok: true, view: s.pickView, vote: s.pickVote });
+    return json({ ok: true, view: s.pickView, vote: s.pickVote, move: s.pickMove });
   }
   return json({ error: "Unknown action" }, 400);
 }
@@ -792,7 +813,7 @@ export default async (req: Request, context: Context) => {
 
     if (path === "/api/me") {
       const st = await getSettings();
-      return json({ user, name: rec.name || user, admin, owner: user === owner, scheduleOn: st.scheduleOn, pickView: st.pickView, pickVote: st.pickVote, joins: admin ? await recentJoins() : [] });
+      return json({ user, name: rec.name || user, admin, owner: user === owner, scheduleOn: st.scheduleOn, pickView: st.pickView, pickVote: st.pickVote, pickMove: st.pickMove, joins: admin ? await recentJoins() : [] });
     }
     if (path === "/api/account" && req.method === "POST") {
       // A scout deletes their own account (password required).
