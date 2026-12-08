@@ -80,11 +80,12 @@ async function getOwner(): Promise<string> {
 const isAdmin = (user: string, rec: UserRec | null, owner: string) =>
   !!rec && (rec.admin === true || envAdmins().includes(user) || user === owner);
 
-async function getSettings(): Promise<{ signupsOpen: boolean; scheduleOn: boolean }> {
+type Settings = { signupsOpen: boolean; scheduleOn: boolean; pickView: boolean; pickVote: boolean };
+async function getSettings(): Promise<Settings> {
   const v: any = await configStore().get("settings", { type: "json" });
-  return { signupsOpen: v?.signupsOpen !== false, scheduleOn: v?.scheduleOn === true };
+  return { signupsOpen: v?.signupsOpen !== false, scheduleOn: v?.scheduleOn === true, pickView: v?.pickView === true, pickVote: v?.pickVote === true };
 }
-async function saveSettings(patch: Partial<{ signupsOpen: boolean; scheduleOn: boolean }>) {
+async function saveSettings(patch: Partial<Settings>) {
   await configStore().setJSON("settings", { ...(await getSettings()), ...patch });
 }
 const signupsOpen = async () => (await getSettings()).signupsOpen;
@@ -102,7 +103,9 @@ async function getSchedule(ev: string): Promise<Block[]> {
 }
 
 /* ---------- events ---------- */
-type Ev = { id: string; name: string; start: string; end: string; location: string; teams: string[] };
+type Ev = { id: string; name: string; start: string; end: string; location: string; teams: string[]; tba?: string };
+// The Blue Alliance event code, e.g. 2026ohcl (year + event).
+const TBA_RE = /^\d{4}[a-z][a-z0-9]{1,15}$/;
 async function getEvents(): Promise<{ events: Ev[]; current: string | null }> {
   const v: any = await configStore().get("events", { type: "json" });
   return { events: Array.isArray(v?.events) ? v.events : [], current: v?.current ?? null };
@@ -117,11 +120,168 @@ function cleanEvents(input: unknown): Ev[] {
     end: DATE_RE.test(e?.end) ? e.end : "",
     location: clip(e?.location, 80).trim(),
     teams: [...new Set((Array.isArray(e?.teams) ? e.teams : []).slice(0, 120).map((t: unknown) => clip(t, 6).replace(/\D/g, "")).filter(Boolean))] as string[],
+    tba: TBA_RE.test(clip(e?.tba, 24).trim().toLowerCase()) ? clip(e?.tba, 24).trim().toLowerCase() : "",
   })).filter((e) => e.name);
 }
+
+/* ---------- match schedule from The Blue Alliance ----------
+   Needs a free TBA read key in the TBA_KEY environment variable.
+   Each event's matches are kept in Blobs and fetched again at most every few minutes,
+   so a whole team of phones only causes one request to TBA. */
+type Match = { n: number; red: string[]; blue: string[]; time: number | null; rs: number | null; bs: number | null };
+type MatchCache = { tba: string; fetched: string | null; matches: Match[]; error: string };
+const matchKey = (ev: string) => `matches-${goodId(ev) ? ev : "none"}`;
+const FRESH_MS = 3 * 60 * 1000;
+const teamNum = (k: unknown) => clip(k, 12).replace(/\D/g, "").slice(0, 6);
+async function readMatches(ev: string): Promise<MatchCache | null> {
+  return (await configStore().get(matchKey(ev), { type: "json" })) as MatchCache | null;
+}
+async function tba(path: string) {
+  const key = Netlify.env.get("TBA_KEY");
+  if (!key) throw Object.assign(new Error("no key"), { nokey: true });
+  const r = await fetch("https://www.thebluealliance.com/api/v3" + path, { headers: { "X-TBA-Auth-Key": key }, signal: AbortSignal.timeout(8000) });
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error("TBA " + r.status);
+  return r.json();
+}
+async function getMatches(ev: string, force = false): Promise<MatchCache> {
+  const e = (await getEvents()).events.find((x) => x.id === ev);
+  if (!e?.tba) return { tba: "", fetched: null, matches: [], error: "" };
+  const cached = await readMatches(ev);
+  const have = cached && cached.tba === e.tba ? cached : null;
+  const age = have?.fetched ? Date.now() - Date.parse(have.fetched) : Infinity;
+  if (have && age < (force ? 20_000 : FRESH_MS)) return have; // a refresh tap still waits 20 seconds between real fetches
+  try {
+    const [raw, keys] = await Promise.all([tba(`/event/${e.tba}/matches/simple`), tba(`/event/${e.tba}/teams/keys`)]);
+    if (raw === null) return { tba: e.tba, fetched: have?.fetched ?? null, matches: have?.matches ?? [], error: "The Blue Alliance doesn't know that event code. Check it on the event's Edit page." };
+    const matches: Match[] = (Array.isArray(raw) ? raw : [])
+      .filter((m: any) => m?.comp_level === "qm" && Number(m.match_number) > 0)
+      .map((m: any) => {
+        const side = (c: string) => (Array.isArray(m.alliances?.[c]?.team_keys) ? m.alliances[c].team_keys : []).slice(0, 3).map(teamNum);
+        const score = (c: string) => (typeof m.alliances?.[c]?.score === "number" && m.alliances[c].score >= 0 ? m.alliances[c].score : null);
+        const t = m.actual_time ?? m.predicted_time ?? m.time;
+        return { n: Math.min(999, Number(m.match_number)), red: side("red"), blue: side("blue"), time: typeof t === "number" ? t : null, rs: score("red"), bs: score("blue") };
+      })
+      .sort((a: Match, b: Match) => a.n - b.n)
+      .slice(0, 400);
+    const out: MatchCache = { tba: e.tba, fetched: new Date().toISOString(), matches, error: "" };
+    await configStore().setJSON(matchKey(ev), out);
+    // Add any teams TBA lists to the event, so the Teams and Picklist pages are complete.
+    const found = new Set<string>(e.teams);
+    (Array.isArray(keys) ? keys : []).forEach((k: unknown) => teamNum(k) && found.add(teamNum(k)));
+    matches.forEach((m) => [...m.red, ...m.blue].forEach((t) => t && found.add(t)));
+    if (found.size > e.teams.length) {
+      const now = await getEvents();
+      await configStore().setJSON("events", {
+        ...now,
+        events: now.events.map((x) => (x.id === ev ? { ...x, teams: [...found].slice(0, 120) } : x)),
+      });
+    }
+    return out;
+  } catch (err: any) {
+    if (!err?.nokey) console.error("TBA fetch failed", err);
+    return {
+      tba: e.tba, fetched: have?.fetched ?? null, matches: have?.matches ?? [],
+      error: err?.nokey ? "Match schedules aren't set up yet. The owner needs to add a TBA_KEY in Netlify." : "Couldn't reach The Blue Alliance. Showing the last copy we have.",
+    };
+  }
+}
+
+/* ---------- picklist (one per event) ----------
+   Admins rank teams. Two switches let scouts see the list and vote on teams.
+   Each scout's votes are their own blob, so two scouts voting at once never overwrite each other. */
+const pickKey = (ev: string) => `picklist-${goodId(ev) ? ev : "none"}`;
+const voteKey = (ev: string, user: string) => `votes-${goodId(ev) ? ev : "none"}-${user}`;
+const cleanOrder = (v: unknown) =>
+  [...new Set((Array.isArray(v) ? v : []).slice(0, 150).map((t) => clip(t, 6).replace(/\D/g, "")).filter(Boolean))] as string[];
+const cleanVotes = (v: any) => {
+  const out: Record<string, number> = {};
+  for (const [t, x] of Object.entries(v && typeof v === "object" ? v : {}).slice(0, 150)) {
+    const team = clip(t, 6).replace(/\D/g, "");
+    if (team && (x === 1 || x === -1)) out[team] = x;
+  }
+  return out;
+};
+async function allVotes(ev: string) {
+  const s = configStore();
+  const pre = `votes-${ev}-`;
+  const { blobs } = await s.list({ prefix: pre });
+  const out: Record<string, Record<string, number>> = {};
+  await Promise.all(blobs.filter(({ key }) => key.startsWith(pre)).map(async ({ key }) => {
+    const u = key.slice(pre.length);
+    if (USER_RE.test(u)) out[u] = cleanVotes(await s.get(key, { type: "json" }));
+  }));
+  return out;
+}
+async function deleteVotesOf(user: string) {
+  const s = configStore();
+  const { blobs } = await s.list({ prefix: "votes-" });
+  for (const { key } of blobs) if (key.startsWith("votes-") && key.endsWith(`-${user}`) && key.slice(6).split("-").slice(1).join("-") === user) await s.delete(key);
+}
+async function userNames() {
+  const s = usersStore();
+  const names: Record<string, string> = {};
+  await Promise.all((await s.list()).blobs.map(async ({ key }) => {
+    const r = (await s.get(key, { type: "json" })) as UserRec | null;
+    if (r) names[key] = r.name || key;
+  }));
+  return names;
+}
+async function picklist(req: Request, user: string, admin: boolean) {
+  const ev = new URL(req.url).searchParams.get("event") || "";
+  if (!goodId(ev)) return json({ error: "Pick an event" }, 400);
+  const { pickView, pickVote } = await getSettings();
+  const cfg = configStore();
+  if (req.method === "GET") {
+    const mine = cleanVotes(await cfg.get(voteKey(ev, user), { type: "json" }));
+    if (!admin && !pickView) return json({ view: false, vote: pickVote, order: [], mine });
+    const pl: any = await cfg.get(pickKey(ev), { type: "json" });
+    const out: any = { view: pickView, vote: pickVote, order: cleanOrder(pl?.order), updated: pl?.updated ?? null, mine };
+    if (admin) {
+      // Who voted which way on each team, for admins only.
+      const votes = await allVotes(ev), names = await userNames();
+      const tally: Record<string, { up: string[]; down: string[] }> = {};
+      for (const [u, vs] of Object.entries(votes))
+        for (const [t, v] of Object.entries(vs)) {
+          const row = tally[t] || (tally[t] = { up: [], down: [] });
+          (v === 1 ? row.up : row.down).push(names[u] || u);
+        }
+      out.tally = tally;
+    }
+    return json(out);
+  }
+  const body: any = await req.json().catch(() => ({}));
+  if (body.action === "vote") {
+    if (!pickVote && !admin) return json({ error: "Voting is turned off right now" }, 403);
+    const team = clip(body.team, 6).replace(/\D/g, "");
+    if (!team) return json({ error: "Which team?" }, 400);
+    const mine = cleanVotes(await cfg.get(voteKey(ev, user), { type: "json" }));
+    if (body.v === 1 || body.v === -1) mine[team] = body.v;
+    else delete mine[team];
+    if (Object.keys(mine).length) await cfg.setJSON(voteKey(ev, user), mine);
+    else await cfg.delete(voteKey(ev, user));
+    return json({ ok: true, mine });
+  }
+  if (!admin) return json({ error: "Only admins can change the picklist" }, 403);
+  if (body.action === "order") {
+    const order = cleanOrder(body.order);
+    await cfg.setJSON(pickKey(ev), { order, updated: new Date().toISOString(), by: user });
+    return json({ ok: true, order });
+  }
+  if (body.action === "settings") {
+    const patch: Partial<Settings> = {};
+    if (typeof body.view === "boolean") patch.pickView = body.view;
+    if (typeof body.vote === "boolean") patch.pickVote = body.vote;
+    await saveSettings(patch);
+    const s = await getSettings();
+    return json({ ok: true, view: s.pickView, vote: s.pickVote });
+  }
+  return json({ error: "Unknown action" }, 400);
+}
+
 function cleanBlocks(input: unknown): Block[] {
   if (!Array.isArray(input)) return [];
-  return input.slice(0, 200).map((b: any) => {
+  return input.slice(0, 400).map((b: any) => {
     const from = Math.max(0, Math.min(999, parseInt(b?.from) || 0));
     const to = Math.max(from, Math.min(999, parseInt(b?.to) || from));
     const slots: Record<string, string> = {};
@@ -370,9 +530,17 @@ async function makeBackup(by: string) {
   for (const e of ev.events) { const b = await getSchedule(e.id); if (b.length) schedules[e.id] = b; }
   const none = await getSchedule("none");
   if (none.length) schedules.none = none;
+  const picklists: Record<string, string[]> = {};
+  const votes: Record<string, Record<string, Record<string, number>>> = {};
+  for (const e of ev.events) {
+    const pl: any = await configStore().get(pickKey(e.id), { type: "json" });
+    if (pl?.order?.length) picklists[e.id] = cleanOrder(pl.order);
+    const v = await allVotes(e.id);
+    if (Object.keys(v).length) votes[e.id] = v;
+  }
   return {
     app: "rock-scout-notes", version: 1, made: new Date().toISOString(), by,
-    notes: await allNotes(), events: ev, schedules, settings: await getSettings(), users,
+    notes: await allNotes(), events: ev, schedules, picklists, votes, settings: await getSettings(), users,
   };
 }
 
@@ -432,6 +600,20 @@ async function restoreBackup(req: Request) {
     if (!clean.length) continue;
     await configStore().setJSON(schedKey(ev), { blocks: clean, updated: new Date().toISOString(), by: "restore" });
     added.schedules++;
+  }
+
+  // Picklists and votes: only fill in what's missing.
+  for (const [ev, order] of Object.entries(b.picklists && typeof b.picklists === "object" ? b.picklists : {}).slice(0, 100)) {
+    if (!goodId(ev) || (await configStore().get(pickKey(ev)))) continue;
+    const o = cleanOrder(order);
+    if (o.length) await configStore().setJSON(pickKey(ev), { order: o, updated: new Date().toISOString(), by: "restore" });
+  }
+  for (const [ev, byUser] of Object.entries(b.votes && typeof b.votes === "object" ? b.votes : {}).slice(0, 100)) {
+    if (!goodId(ev) || !byUser || typeof byUser !== "object") continue;
+    for (const [u, vs] of Object.entries(byUser as object).slice(0, 2000)) {
+      const v = cleanVotes(vs);
+      if (USER_RE.test(u) && Object.keys(v).length) await configStore().setJSON(voteKey(ev, u), v, { onlyIfNew: true });
+    }
   }
 
   const parts = [`${added.notes} note${added.notes === 1 ? "" : "s"}`, `${added.accounts} account${added.accounts === 1 ? "" : "s"}`,
@@ -588,6 +770,7 @@ async function adminAction(req: Request, me: string, owner: string) {
           }
         }
       }
+      await deleteVotesOf(target);
       await usersStore().delete(target);
       return json({ ok: true, message: `Deleted ${rec.name}${body.withNotes ? ` and ${removed} note${removed === 1 ? "" : "s"}` : ""}.` });
     }
@@ -607,8 +790,10 @@ export default async (req: Request, context: Context) => {
     const owner = await getOwner();
     const admin = isAdmin(user, rec, owner);
 
-    if (path === "/api/me")
-      return json({ user, name: rec.name || user, admin, owner: user === owner, scheduleOn: (await getSettings()).scheduleOn, joins: admin ? await recentJoins() : [] });
+    if (path === "/api/me") {
+      const st = await getSettings();
+      return json({ user, name: rec.name || user, admin, owner: user === owner, scheduleOn: st.scheduleOn, pickView: st.pickView, pickVote: st.pickVote, joins: admin ? await recentJoins() : [] });
+    }
     if (path === "/api/account" && req.method === "POST") {
       // A scout deletes their own account (password required).
       const body: any = await req.json().catch(() => ({}));
@@ -628,6 +813,7 @@ export default async (req: Request, context: Context) => {
       }
       const ps = pushStore();
       for (const { key } of (await ps.list()).blobs) { const s: any = await ps.get(key, { type: "json" }); if (s?.user === user) await ps.delete(key); }
+      await deleteVotesOf(user);
       await usersStore().delete(user);
       return json({ ok: true, removed });
     }
@@ -686,12 +872,18 @@ export default async (req: Request, context: Context) => {
       const { events, current } = await getEvents();
       const out = [];
       for (const e of events) {
+        const ms = e.tba ? (await readMatches(e.id))?.matches ?? [] : [];
+        const teamAt = (n: number, slot: string) => {
+          const m = ms.find((x) => x.n === n);
+          return m ? (slot[0] === "R" ? m.red : m.blue)[+slot[1] - 1] || "" : "";
+        };
         const blocks = (await getSchedule(e.id))
           .map((b) => ({
             from: b.from,
             to: b.to,
             note: b.note,
             slots: Object.entries(b.slots).filter(([, u]) => u === user).map(([k]) => k),
+            slotTeams: b.from === b.to ? Object.fromEntries(Object.entries(b.slots).filter(([, u]) => u === user).map(([k]) => [k, teamAt(b.from, k)])) : {},
             teams: (b.watches || []).filter((w) => w.scout === user).map((w) => w.team),
           }))
           .filter((b) => b.slots.length || b.teams.length);
@@ -699,6 +891,14 @@ export default async (req: Request, context: Context) => {
       }
       return json({ on: scheduleOn, events: out });
     }
+    if (path === "/api/matches") {
+      const url = new URL(req.url);
+      const ev = url.searchParams.get("event") || "";
+      if (!goodId(ev)) return json({ error: "Pick an event" }, 400);
+      const force = admin && url.searchParams.get("refresh") === "1";
+      return json(await getMatches(ev, force));
+    }
+    if (path === "/api/picklist") return await picklist(req, user, admin);
     if (path === "/api/events") {
       if (req.method === "GET") return json(await getEvents());
       if (req.method === "POST") {
@@ -736,6 +936,6 @@ export default async (req: Request, context: Context) => {
 };
 
 export const config: Config = {
-  path: ["/api/notes", "/api/signup", "/api/login", "/api/me", "/api/admin", "/api/schedule", "/api/events", "/api/myschedule", "/api/push", "/api/team", "/api/account", "/api/backup"],
+  path: ["/api/notes", "/api/matches", "/api/picklist", "/api/signup", "/api/login", "/api/me", "/api/admin", "/api/schedule", "/api/events", "/api/myschedule", "/api/push", "/api/team", "/api/account", "/api/backup"],
   method: ["GET", "POST", "DELETE"],
 };

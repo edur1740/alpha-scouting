@@ -1,4 +1,4 @@
-(globalThis as any).Netlify={env:{get:(k:string)=>({TEAM_CODE:"test-code-123",ADMINS:"lead"} as any)[k]}};
+(globalThis as any).Netlify={env:{get:(k:string)=>({TEAM_CODE:"test-code-123",ADMINS:"lead",TBA_KEY:"tba-test-key"} as any)[k]}};
 const {default:h}=await import("./.fn-under-test.mts");
 const call=async(m:string,p:string,b?:any,tok?:string,ip="9.9.9.9")=>{const r=await h(new Request("https://x"+p,{method:m,headers:{"content-type":"application/json",...(tok?{authorization:"Bearer "+tok}:{})},body:b?JSON.stringify(b):undefined}),{ip} as any);return [r.status,await r.json()] as [number,any]};
 const res=(name:string,blocked:boolean,detail="")=>console.log(`${blocked?"BLOCKED ✔":"GOT IN  ✘"}  ${name}${detail?"  — "+detail:""}`);
@@ -108,3 +108,56 @@ const evil2={...bk,notes:[{id:"../scout-users/lead",team:"1",text:"x"},{id:"evil
 const [,e2]=await call("POST","/api/backup",evil2,lead.token);
 const all2=(await call("GET","/api/notes",null,lead.token))[1].notes;
 res("a doctored backup with path tricks or HTML team numbers",e2.added.notes===1&&!all2.some((n:any)=>n.id.includes("/"))&&all2.find((n:any)=>n.id==="evilnote01")?.team==="1","HTML stripped, path trick dropped");
+
+console.log("=== Match schedule (The Blue Alliance) ===");
+let tbaCalls=0;const realFetch=globalThis.fetch;
+globalThis.fetch=(async(u:any,o:any)=>{const url=String(u);if(!url.startsWith("https://www.thebluealliance.com/"))return realFetch(u,o);tbaCalls++;
+  if(o?.headers?.["X-TBA-Auth-Key"]!=="tba-test-key")return new Response("{}",{status:401});
+  if(url.includes("/teams/keys"))return new Response(JSON.stringify(["frc144","frc325","frc48","frc<b>9</b>"]));
+  return new Response(JSON.stringify([
+    {comp_level:"qm",match_number:2,alliances:{red:{team_keys:["frc144","frc48","frc1038"],score:-1},blue:{team_keys:["frc325","frc33","frc67"],score:-1}},predicted_time:1800000000},
+    {comp_level:"qm",match_number:1,alliances:{red:{team_keys:["frc1","frc2","frc3"],score:88},blue:{team_keys:["frc4","frc5","frc6"],score:70}},actual_time:1799999000},
+    {comp_level:"sf",match_number:1,alliances:{red:{team_keys:["frc7"]},blue:{team_keys:["frc8"]}}}]));}) as any;
+const [,kidT]=await call("POST","/api/login",{username:"kid",password:"NewKid123"},undefined,"1.1.1.2");
+await call("POST","/api/events",{events:[{id:"evtest01",name:"Test Regional",tba:"2026ohcl",teams:["144"]},{id:"evtest02",name:"Bad code",tba:"../../admin"}],current:"evtest01"},lead.token);
+const evs=(await call("GET","/api/events",null,kidT.token))[1].events;
+res("event with a path trick as its TBA code",evs.find((e:any)=>e.id==="evtest02")?.tba==="");
+const [ms,mj]=await call("GET","/api/matches?event=evtest01",null,kidT.token);
+fine("scouts see the qualification schedule in order",ms===200&&mj.matches.length===2&&mj.matches[0].n===1&&mj.matches[1].red[0]==="144"&&mj.matches[0].rs===88,`${mj.matches.length} matches`);
+const evT=(await call("GET","/api/events",null,kidT.token))[1].events.find((e:any)=>e.id==="evtest01");
+fine("teams at the event fill in from TBA",["325","48","1038","67"].every(t=>evT.teams.includes(t)));
+res("HTML in a TBA team number",!evT.teams.some((t:string)=>/\D/.test(t)));
+const before=tbaCalls;for(let i=0;i<10;i++)await call("GET","/api/matches?event=evtest01",null,kidT.token);
+fine("10 phones loading matches only ask TBA once in a while",tbaCalls===before,`${tbaCalls-before} extra TBA calls`);
+await call("GET","/api/matches?event=evtest01&refresh=1",null,kidT.token);
+res("a scout forcing TBA refreshes",tbaCalls===before);
+res("matches with no login",(await call("GET","/api/matches?event=evtest01"))[0]===401);
+res("matches for an event id with a path trick",(await call("GET","/api/matches?event=../x",null,kidT.token))[0]===400);
+await call("POST","/api/admin",{action:"scheduleTab",on:true},lead.token);
+await call("POST","/api/schedule?event=evtest01",{blocks:[{id:"blk0000001",from:2,to:2,slots:{R2:"kid",B1:"lead"}}]},lead.token);
+const my=(await call("GET","/api/myschedule",null,kidT.token))[1].events.find((e:any)=>e.id==="evtest01");
+fine("a scout's schedule shows the team they're watching",my?.blocks[0]?.slotTeams?.R2==="48",JSON.stringify(my?.blocks[0]?.slotTeams));
+
+console.log("=== Picklist ===");
+await call("POST","/api/picklist?event=evtest01",{action:"order",order:["325","144","48"]},lead.token);
+res("scout reads the picklist while it's hidden",(await call("GET","/api/picklist?event=evtest01",null,kidT.token))[1].order.length===0);
+res("scout reorders the picklist",(await call("POST","/api/picklist?event=evtest01",{action:"order",order:["1"]},kidT.token))[0]===403);
+res("scout turns on picklist viewing",(await call("POST","/api/picklist?event=evtest01",{action:"settings",view:true,vote:true},kidT.token))[0]===403);
+res("scout votes while voting is off",(await call("POST","/api/picklist?event=evtest01",{action:"vote",team:"48",v:1},kidT.token))[0]===403);
+await call("POST","/api/picklist?event=evtest01",{action:"settings",view:true},lead.token);
+const [,pv]=await call("GET","/api/picklist?event=evtest01",null,kidT.token);
+fine("view switch on: scout sees the ranked list",pv.order.join()==="325,144,48"&&pv.vote===false);
+res("scout sees who voted for what",pv.tally===undefined);
+await call("POST","/api/picklist?event=evtest01",{action:"settings",vote:true},lead.token);
+await call("POST","/api/picklist?event=evtest01",{action:"vote",team:"48",v:1,user:"lead"},kidT.token);
+await call("POST","/api/picklist?event=evtest01",{action:"vote",team:"67",v:-1},kidT.token);
+await call("POST","/api/picklist?event=evtest01",{action:"vote",team:"<b>9</b>",v:999},kidT.token);
+const [,pa]=await call("GET","/api/picklist?event=evtest01",null,lead.token);
+fine("admin sees the votes with names",pa.tally["48"]?.up.includes("kid")&&pa.tally["67"]?.down.includes("kid"),JSON.stringify(pa.tally));
+res("scout votes in someone else's name",!Object.values(pa.tally).some((r:any)=>r.up.includes("lead")||r.down.includes("lead")));
+res("a junk vote value",!pa.tally["9"]);
+const [,bk2]=await call("GET","/api/backup",null,lead.token);
+fine("backups include the picklist and votes",bk2.picklists?.evtest01?.length===3&&bk2.votes?.evtest01?.kid?.["48"]===1);
+await call("POST","/api/account",{action:"delete",password:"NewKid123"},kidT.token,"1.1.1.2");
+res("a deleted scout's votes stay counted",!JSON.stringify((await call("GET","/api/picklist?event=evtest01",null,lead.token))[1].tally).includes("kid"));
+globalThis.fetch=realFetch;
