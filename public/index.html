@@ -445,6 +445,7 @@ header .hd,header nav{max-width:720px;box-sizing:border-box;padding-left:max(4vw
 .gcell select{min-height:36px;padding:4px 2px;font-size:14px;background:#fffdf8}
 .savebar{position:sticky;bottom:10px;z-index:6;display:flex;align-items:center;gap:10px;background:#111;color:#fff;border:2px solid var(--or);border-radius:12px;padding:10px 14px;margin-top:10px;font-size:14px;font-weight:600}
 .savebar.warn{border-color:#ff9d94}
+.whot{margin:0!important}.whot .sl.mini{display:inline-block;white-space:nowrap;margin:2px 0}.whot td{vertical-align:top}.whot td:last-child{line-height:2}.whot tr.me td:first-child b{color:var(--orD)}
 /* picklist */
 .pk{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 10px 6px 4px;margin-bottom:8px}
 .pk.home{box-shadow:inset 5px 0 0 var(--or)}
@@ -640,7 +641,7 @@ header .hd,header nav{max-width:720px;box-sizing:border-box;padding-left:max(4vw
 
 <script>
 {
-const APP_V="20";
+const APP_V="21";
 const HOME=["144","325"];
 const homeCls=t=>t==="144"?"home t144":t==="325"?"home t325":"";
 const TAGS=["Fast scorer","Accurate","Strong climber","Good auto","Defender","Pick them","Avoid","Broke down","Penalties"];
@@ -1016,7 +1017,7 @@ function renderSchedule(){
   if(g){renderGrid();return}
   const blocks=sched.blocks||[];
   const mine=blocks.map(b=>({b,p:myParts(b)})).filter(x=>x.p.slots.length||x.p.teams.length);
-  $("schMine").innerHTML=ev?`<section class="card"><h2 class="tm" style="margin:0 0 6px;font-size:22px">Your assignments</h2>${mine.length?mine.map(({b,p})=>`<p style="margin:4px 0"><b>${esc(rangeTxt(b))}:</b> ${esc([...p.slots,...p.teams.map(t=>"team "+t)].join(", "))}</p>`).join(""):`<p class="msg" style="margin:0">You're not scheduled for anything at this event.</p>`}</section>`:"";
+  $("schMine").innerHTML=ev?whoHtml(gridFromBlocks(ev,blocks).assign,null):"";
   $("schForm").innerHTML=admin&&ev?(schEdit?schFormHtml(schEdit):`<div class="addrow"><button id="schNew">+ Schedule matches</button></div><p class="msg" style="margin:0 0 12px">Tip: add this event's Blue Alliance code (Events → Edit) and the real match list loads here, so you can assign scouts match by match.</p>`):"";
   $("schList").innerHTML=blocks.length?blocks.map(b=>`<section class="card"><div class="slothd" style="align-items:center"><b class="uname" style="font-size:20px">${esc(rangeTxt(b))}</b>${admin?`<button class="rm" data-se="${esc(b.id)}">Edit</button><button class="rm danger" data-sd="${esc(b.id)}" style="margin-left:6px">Delete</button>`:""}</div>
     ${b.note?`<p class="msg" style="margin:2px 0 0">${esc(b.note)}</p>`:""}
@@ -1128,14 +1129,25 @@ async function saveGrid(){
 function gridChanged(){grid.dirty=true;gState="";renderGridBar();clearTimeout(gTimer);gTimer=setTimeout(saveGrid,1200)}
 window.addEventListener("online",()=>{if(grid&&grid.dirty)saveGrid()});
 window.addEventListener("beforeunload",e=>{if(grid&&grid.dirty){saveGrid();e.preventDefault()}});
+// Who's scouting at this event: each scout's spots, with runs of matches in the same spot shown as a range.
+function whoHtml(assign,ms){
+  const by={},nums=Object.keys(assign).map(Number).sort((a,b)=>a-b);
+  nums.forEach(n=>SLOTS.forEach(([k])=>{const u=(assign[n]||{})[k];if(u)(by[u]||(by[u]=[])).push({n,k})}));
+  const runs=list=>{const out=[];list.forEach(x=>{const r=out[out.length-1];if(r&&r.k===x.k&&x.n===r.to+1)r.to=x.n;else out.push({k:x.k,from:x.n,to:x.n})});return out};
+  const total=ms&&ms.length?ms.length*6:0,filled=ms&&ms.length?ms.reduce((c,m)=>c+SLOTS.filter(([k])=>(assign[m.n]||{})[k]).length,0):0;
+  const people=Object.keys(by).sort((a,b)=>by[b].length-by[a].length||nm(a).localeCompare(nm(b)));
+  const unsched=Object.keys(sched.names||{}).filter(u=>!by[u]).map(nm).sort((a,b)=>a.localeCompare(b));
+  const sub=[people.length?`${people.length} scout${people.length===1?"":"s"} on the schedule`:"",total?(filled===total?"every spot is filled":`${total-filled} of ${total} spots still open`):""].filter(Boolean).join(" · ");
+  return `<section class="card"><h2 class="tm" style="margin:0 0 2px;font-size:22px">Who's scouting</h2>${sub?`<p class="msg" style="margin:0 0 8px">${esc(sub)}</p>`:""}
+    ${people.length?`<table class="mtable whot"><thead><tr><th>Scout</th><th>Matches</th><th>Spots</th></tr></thead><tbody>${people.map(u=>`<tr${u===auth.user?' class="me"':""}><td><b>${esc(nm(u))}</b></td><td>${by[u].length}</td><td>${runs(by[u]).map(r=>`<span class="sl ${r.k[0]==="R"?"r":"b"} mini">${esc(slotName(r.k))}: ${r.from===r.to?r.from:`${r.from}–${r.to}`}</span>`).join(" ")}</td></tr>`).join("")}</tbody></table>`:`<p class="msg" style="margin:0">Nobody's on the schedule yet.</p>`}
+    ${unsched.length&&people.length?`<p class="msg" style="margin:8px 0 0">Not scheduled: ${esc(unsched.join(", "))}</p>`:""}</section>`;
+}
 function renderGrid(){
   const ev=$("sEv").value,admin=auth.admin,mc=matchCache[ev]||{matches:[],fetched:null,error:""};
   if(!grid||grid.ev!==ev)grid=gridFromBlocks(ev,sched.blocks);
   const ms=mc.matches||[],nextN=(ms.find(m=>!played(m))||{}).n;
   const upd=mc.fetched?"updated "+new Date(mc.fetched).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):"";
-  // your own spots, with the team you'll be watching
-  const mine=[];Object.keys(grid.assign).map(Number).sort((a,b)=>a-b).forEach(n=>SLOTS.forEach(([k,nmS])=>{if(grid.assign[n][k]===auth.user){const m=ms.find(x=>x.n===n);if(!(hidePlayed&&m&&played(m)))mine.push({n,k,nmS,team:teamAt(ev,n,k)})}}));
-  $("schMine").innerHTML=`<section class="card"><h2 class="tm" style="margin:0 0 6px;font-size:22px">Your assignments</h2>${mine.length?mine.map(x=>`<p style="margin:4px 0"><b>Match ${x.n}:</b> <span class="sl ${x.k[0]==="R"?"r":"b"} mini">${esc(x.nmS)}</span>${x.team?` <a class="chip own" href="#team-${esc(x.team)}">Team ${esc(x.team)}</a>`:""}</p>`).join(""):`<p class="msg" style="margin:0">You're not scheduled for ${hidePlayed?"any upcoming matches":"anything at this event"}.</p>`}</section>`;
+  $("schMine").innerHTML=whoHtml(grid.assign,ms);
   const head=`<section class="card"><div class="qhd" style="margin:0"><span class="msg" style="margin:0">Match list from The Blue Alliance${upd?" · "+upd:""}${mc.offline?" · offline copy":""}</span>${admin?`<button id="gRef">Refresh</button>`:""}</div>${mc.error?`<p class="msg" style="color:var(--orD);font-weight:600">${esc(mc.error)}</p>`:""}${ms.length?`<label class="chk" style="margin-top:10px"><input type="checkbox" id="gHide" ${hidePlayed?"checked":""}> Hide matches already played</label>`:""}</section>`;
   if(!ms.length){$("schGrid").innerHTML=head+`<div class="empty">The qualification schedule isn't posted yet. It usually comes out the night before qualifications start, and it'll show up here by itself.</div>`;renderGridBar();return}
   const show=ms.filter(m=>!hidePlayed||!played(m));
@@ -1156,6 +1168,7 @@ $("schGrid").addEventListener("change",e=>{
   const n=+s.dataset.m,k=s.dataset.k,a=grid.assign[n]||(grid.assign[n]={});
   if(s.value)a[k]=s.value;else delete a[k];
   s.closest(".gcell").classList.toggle("me",s.value===auth.user);
+  $("schMine").innerHTML=whoHtml(grid.assign,matchesOf(grid.ev));
   gridChanged();
 });
 $("schGrid").addEventListener("click",async e=>{
