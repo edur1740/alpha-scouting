@@ -546,6 +546,7 @@ header .hd,header nav{max-width:720px;box-sizing:border-box;padding-left:max(4vw
       <div class="grid"><div class="f"><label for="jContact">Your name</label><input id="jContact" maxlength="60"></div>
       <div class="f"><label for="jEmail">Email (optional)</label><input id="jEmail" type="email" maxlength="120"></div></div>
       <div class="f" style="margin-top:10px"><label for="jNote">Anything we should know? (optional)</label><textarea id="jNote" maxlength="300" style="min-height:70px;margin-top:0"></textarea></div>
+      <label class="chk" style="margin-top:12px"><input type="checkbox" id="jAgree"> Our team's adult mentor knows about and OKs this request, and we agree to the <a href="#privacy" target="_blank">privacy policy and terms of use</a>.</label>
       <button class="save" id="jGo">Send request</button>
       <p class="msg" id="jMsg"></p>
       <p class="msg"><button class="linkbtn" id="joinBack">← Back to sign in</button></p>
@@ -665,12 +666,13 @@ header .hd,header nav{max-width:720px;box-sizing:border-box;padding-left:max(4vw
         <li><b>What you scout:</b> your notes, tags, team and match numbers, and the time you saved them.</li>
         <li><b>Team setup:</b> events, team lists, the scouting schedule and the picklist that leads enter.</li>
         <li><b>Picklist votes:</b> if leads turn voting on, the teams you mark "Pick" or "Don't pick". Only leads can see who voted which way.</li>
+        <li><b>If your team asks for its own space:</b> the team name, team numbers and bumper colors (these are public), the owner login, and the contact name, email (optional) and message you give. Only the person who runs the site sees the contact details.</li>
         <li><b>Join alerts (leads only):</b> if a lead turns on phone alerts, we store the address their phone uses to receive them.</li>
         <li><b>Security:</b> to stop password guessing, we keep a short record of wrong logins, tied to a scrambled version of your network address. Only the last 15 minutes of it is ever used.</li>
       </ul>
       <h3>What we don't do</h3>
       <ul>
-        <li>We don't ask for your email, phone number, location, contacts or photos.</li>
+        <li>We don't ask scouts for an email, phone number, birthday, location, contacts or photos. (The only optional email is the contact for a team asking for its own space.)</li>
         <li>No ads, no tracking, no cookies, and no outside services that follow you around. Match schedules come from The Blue Alliance, but our server fetches them, so your phone never talks to them.</li>
         <li>Your information is never sold or shared outside the team.</li>
       </ul>
@@ -679,11 +681,26 @@ header .hd,header nav{max-width:720px;box-sizing:border-box;padding-left:max(4vw
       <ul>
         <li><b>Everyone on the team</b> can see notes, who wrote them, the team list and the schedule.</li>
         <li><b>Leads (owner and admins)</b> can also manage accounts. Only the owner can see passwords that leads set.</li>
+        <li><b>Other teams</b> using the app only ever see your team numbers, names and bumper colors. Never your notes, schedule, picklist or accounts.</li>
+        <li><b>The person who runs the site</b> approves team spaces and can turn one off. They don't read teams' notes.</li>
       </ul>
       <p>The app runs on Netlify, which hosts the site and keeps standard server logs.</p>
       <h3>Deleting your data</h3>
-      <p>You can delete your account any time below. You choose whether your notes go with it. A team lead can also delete accounts. If you need help, ask your scouting lead.</p>
-      <p class="msg">This app is meant for members of our high school robotics team. Last updated December 2026.</p>
+      <p>You can delete your account any time below. You choose whether your notes go with it. A team lead can also delete accounts. A team's owner can ask the person who runs the site to delete their whole team space. If you need help, ask your scouting lead.</p>
+      <p>Match schedules are <a href="https://www.thebluealliance.com" target="_blank" rel="noopener">powered by The Blue Alliance</a>.</p>
+      <p class="msg">Scout Notes is for high school robotics teams; you must be 13 or older to make an account. It is not affiliated with or endorsed by FIRST®. Last updated December 2026.</p>
+    </section>
+    <section class="card prose" id="terms">
+      <h2 class="tm" style="margin-top:0">Terms of use</h2>
+      <ul>
+        <li><b>Free and as is.</b> Scout Notes is a free student project. It may have bugs, go down, or change, and we can't promise your data will always be there. Download backups (Accounts tab) before big events.</li>
+        <li><b>Keep notes about robots and play.</b> Write about how teams and robots perform, not personal comments about students, mentors or anyone else. Leads can delete notes that cross the line.</li>
+        <li><b>Only your own team.</b> Don't try to get into another team's space, guess passwords or codes, or break the app. If you find a problem, tell your team's lead.</li>
+        <li><b>Team spaces</b> are for real FIRST® Robotics Competition teams, and an adult mentor of the team must know about and OK the request. The person who runs the site can turn down or turn off a team space, or remove accounts, that break these terms.</li>
+        <li><b>Not official.</b> Scout Notes isn't made, run or endorsed by FIRST® or The Blue Alliance. FIRST® and FIRST® Robotics Competition are trademarks of FIRST.</li>
+        <li><b>Changes.</b> These terms may be updated; the date below shows the latest version. Using the app after a change means you accept it.</li>
+      </ul>
+      <p class="msg">Last updated December 2026.</p>
     </section>
     <section class="card" id="meCard" hidden>
       <h2 class="tm" style="margin-top:0;font-size:22px">My account</h2>
@@ -697,7 +714,7 @@ header .hd,header nav{max-width:720px;box-sizing:border-box;padding-left:max(4vw
       <p class="msg" id="delMsg"></p>
     </section>
   </div>
-  <p class="foot"><a href="#privacy">Privacy &amp; my account</a></p>
+  <p class="foot"><a href="#privacy">Privacy, terms &amp; my account</a><br><span class="msg">Not affiliated with FIRST®. Match data powered by <a href="https://www.thebluealliance.com" target="_blank" rel="noopener">The Blue Alliance</a>.</span></p>
 </main>
 
 <script>
@@ -1265,7 +1282,7 @@ function renderGrid(){
   const ms=mc.matches||[],nextN=(ms.find(m=>!played(m))||{}).n;
   const upd=mc.fetched?"updated "+new Date(mc.fetched).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):"";
   $("schMine").innerHTML=whoHtml(grid.assign,ms);
-  const head=`<section class="card"><div class="qhd" style="margin:0"><span class="msg" style="margin:0">Match list from The Blue Alliance${upd?" · "+upd:""}${mc.offline?" · offline copy":""}</span>${admin?`<button id="gRef">Refresh</button>`:""}</div>${mc.error?`<p class="msg" style="color:var(--orD);font-weight:600">${esc(mc.error)}</p>`:""}${ms.length?`<label class="chk" style="margin-top:10px"><input type="checkbox" id="gHide" ${hidePlayed?"checked":""}> Hide matches already played</label>`:""}</section>`;
+  const head=`<section class="card"><div class="qhd" style="margin:0"><span class="msg" style="margin:0">Match list <a href="https://www.thebluealliance.com" target="_blank" rel="noopener">powered by The Blue Alliance</a>${upd?" · "+upd:""}${mc.offline?" · offline copy":""}</span>${admin?`<button id="gRef">Refresh</button>`:""}</div>${mc.error?`<p class="msg" style="color:var(--orD);font-weight:600">${esc(mc.error)}</p>`:""}${ms.length?`<label class="chk" style="margin-top:10px"><input type="checkbox" id="gHide" ${hidePlayed?"checked":""}> Hide matches already played</label>`:""}</section>`;
   if(!ms.length){$("schGrid").innerHTML=head+`<div class="empty">The qualification schedule isn't posted yet. It usually comes out the night before qualifications start, and it'll show up here by itself.</div>`;renderGridBar();return}
   const show=ms.filter(m=>!hidePlayed||!played(m));
   const rows=show.map(m=>{
@@ -1488,9 +1505,10 @@ $("jGo").addEventListener("click",async()=>{
   if($("jName").value.trim().length<2)return say("Give your team a name.");
   if(!teams.length||teams.some(t=>!t.num||!t.name))return say("Fill in each team's number and name.");
   if(!$("jUser").value.trim()||$("jPw").value.length<8)return say("Pick an owner username and a password with at least 8 characters.");
+  if(!$("jAgree").checked)return say("Check the box to confirm your team's mentor OKs this and you agree to the terms.");
   say("Sending…");$("jGo").disabled=true;
   try{
-    const d=await api("POST","/api/space-request",{name:$("jName").value.trim(),teams,owner:{username:$("jUser").value.trim(),password:$("jPw").value},contact:{name:$("jContact").value.trim(),email:$("jEmail").value.trim(),note:$("jNote").value.trim()}});
+    const d=await api("POST","/api/space-request",{name:$("jName").value.trim(),teams,agree:true,owner:{username:$("jUser").value.trim(),password:$("jPw").value},contact:{name:$("jContact").value.trim(),email:$("jEmail").value.trim(),note:$("jNote").value.trim()}});
     $("jPw").value="";say(d.message);$("jGo").hidden=true;store.set("lastTeam",teams[0].num);$("aTeam").value=teams[0].num;
   }catch(e){say(e.status?e.error:"Can't connect. Check your internet and try again.");$("jGo").disabled=false}
 });

@@ -1042,6 +1042,7 @@ async function spaceRequest(req: Request, context: Context) {
   if (!USER_RE.test(ownerUser)) return undo(json({ error: "Owner username: 3–20 letters, numbers or _" }, 400));
   if (pw.length < 8) return undo(json({ error: "The owner password needs at least 8 characters." }, 400));
   if (email && !EMAIL_RE.test(email)) return undo(json({ error: "That email doesn't look right." }, 400));
+  if (body.agree !== true) return undo(json({ error: "Your team's adult mentor needs to OK this request, and you need to agree to the terms." }, 400));
   const all = await allSpaces();
   for (const x of teams) {
     const owner = await spaceForNum(x.num);
