@@ -499,9 +499,20 @@ header .hd,header nav{max-width:720px;box-sizing:border-box;padding-left:max(4vw
     <div class="f" id="codeF" hidden><label for="aCode">Team code</label><input id="aCode" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
     <div class="f"><label for="aUser">Username</label><input id="aUser" autocomplete="username" autocapitalize="off" spellcheck="false"></div>
     <div class="f"><label for="aPw">Password</label><input id="aPw" type="password" autocomplete="current-password"></div>
+    <div class="f" id="agreeF" hidden><label class="chk"><input type="checkbox" id="aAgree"> <span>I've read the <a href="#privacy" class="evlink">privacy page</a> and agree to it</span></label></div>
     <button class="save" id="aGo">Sign in</button>
     <p class="msg" id="aMsg"></p>
     
+  </section>
+
+  <section class="card gate" id="agreeGate" hidden>
+    <h2 class="tm" style="margin-top:0">One quick thing</h2>
+    <p class="msg" style="margin:0 0 12px">Before you keep scouting, read what this app stores about you and who can see it.</p>
+    <p style="margin:0 0 12px"><a href="#privacy" class="evlink">Read the privacy page</a></p>
+    <div class="f"><label class="chk"><input type="checkbox" id="gAgree"> <span>I've read the privacy page and agree to it</span></label></div>
+    <button class="save" id="gGo">I agree</button>
+    <p class="msg" id="gMsg"></p>
+    <p class="msg" style="margin-top:14px">Don't agree? <a href="#" id="gOut" class="evlink">Sign out</a>, or delete your account from the bottom of the privacy page.</p>
   </section>
 
   <div id="app" hidden>
@@ -632,7 +643,7 @@ header .hd,header nav{max-width:720px;box-sizing:border-box;padding-left:max(4vw
       <p>The app runs on Netlify, which hosts the site and keeps standard server logs.</p>
       <h3>Deleting your data</h3>
       <p>You can delete your account any time below. You choose whether your notes go with it. A team lead can also delete accounts. If you need help, ask your scouting lead.</p>
-      <p class="msg">This app is meant for members of our high school robotics team. Last updated December 2026.</p>
+      <p class="msg">Creating an account, or tapping "I agree," means you've read this page and agree to it. If it changes in a way that matters, the app will ask you to agree again. This app is meant for members of our high school robotics team. Last updated December 2026.</p>
     </section>
     <section class="card" id="meCard" hidden>
       <h2 class="tm" style="margin-top:0;font-size:22px">My account</h2>
@@ -651,7 +662,7 @@ header .hd,header nav{max-width:720px;box-sizing:border-box;padding-left:max(4vw
 
 <script>
 {
-const APP_V="22";
+const APP_V="23";
 const HOME=["144","325"];
 const homeCls=t=>t==="144"?"home t144":t==="325"?"home t325":"";
 const TAGS=["Fast scorer","Accurate","Strong climber","Good auto","Defender","Pick them","Avoid","Broke down","Penalties"];
@@ -670,15 +681,16 @@ async function api(method,path,body,qs=""){
 }
 
 /* ---------- auth ---------- */
-function setMode(m){mode=m;$("tIn").setAttribute("aria-pressed",m==="in");$("tUp").setAttribute("aria-pressed",m==="up");$("codeF").hidden=m!=="up";$("aGo").textContent=m==="in"?"Sign in":"Create account";$("aPw").autocomplete=m==="in"?"current-password":"new-password";$("aMsg").textContent="";const sl=document.querySelector(".switchMode");if(sl)sl.textContent=m==="up"?"Already have an account? Sign in":"New scout? Create an account"}
+function setMode(m){mode=m;$("tIn").setAttribute("aria-pressed",m==="in");$("tUp").setAttribute("aria-pressed",m==="up");$("codeF").hidden=m!=="up";$("agreeF").hidden=m!=="up";$("aGo").textContent=m==="in"?"Sign in":"Create account";$("aPw").autocomplete=m==="in"?"current-password":"new-password";$("aMsg").textContent="";const sl=document.querySelector(".switchMode");if(sl)sl.textContent=m==="up"?"Already have an account? Sign in":"New scout? Create an account"}
 $("tIn").addEventListener("click",()=>setMode("in"));$("tUp").addEventListener("click",()=>setMode("up"));
-function showAuth(m){$("auth").hidden=false;$("app").hidden=true;$("nav").hidden=true;$("who").hidden=true;clearInterval(timer);if(m)$("aMsg").textContent=m}
+function showAuth(m){$("agreeGate").hidden=true;$("auth").hidden=false;$("app").hidden=true;$("nav").hidden=true;$("who").hidden=true;clearInterval(timer);if(m)$("aMsg").textContent=m}
 async function go(){
   const u=$("aUser").value.trim(),p=$("aPw").value;
   if(!u||!p){$("aMsg").textContent="Fill in your username and password.";return}
+  if(mode==="up"&&!$("aAgree").checked){$("aMsg").textContent="Read the privacy page and tick the box to agree first.";return}
   $("aMsg").textContent=mode==="in"?"Signing in…":"Creating account…";
   try{
-    const d=mode==="in"?await api("POST","/api/login",{username:u,password:p}):await api("POST","/api/signup",{code:$("aCode").value.trim(),username:u,password:p});
+    const d=mode==="in"?await api("POST","/api/login",{username:u,password:p}):await api("POST","/api/signup",{code:$("aCode").value.trim(),username:u,password:p,agree:true});
     auth={token:d.token,user:d.user,name:d.name,realAdmin:!!d.admin,realOwner:!!d.owner};store.set("preview",false);applyRoles();$("aPw").value="";start();
   }catch(e){$("aMsg").textContent=e.status?e.error:"Can't connect. Check your internet and try again."}
 }
@@ -712,7 +724,7 @@ function start(){
   $("auth").hidden=true;$("app").hidden=false;$("nav").hidden=false;$("who").hidden=false;
   applyRoles();setWho();
   shareToken();
-  api("GET","/api/me").then(d=>{auth.realAdmin=!!d.admin;auth.realOwner=!!d.owner;auth.scheduleOn=!!d.scheduleOn;auth.pickView=!!d.pickView;auth.pickVote=!!d.pickVote;auth.pickMove=!!d.pickMove;auth.name=d.name;applyRoles();loadEvents();setWho();showJoins(d.joins||[]);
+  api("GET","/api/me").then(d=>{auth.realAdmin=!!d.admin;auth.realOwner=!!d.owner;auth.scheduleOn=!!d.scheduleOn;auth.pickView=!!d.pickView;auth.pickVote=!!d.pickVote;auth.pickMove=!!d.pickMove;auth.name=d.name;auth.needAgree=d.privacyOk===false;applyRoles();loadEvents();setWho();showJoins(d.joins||[]);if(auth.needAgree)route();
     if(["#picklist","#schedule","#myschedule"].includes(location.hash))route();if(!auth.admin&&location.hash==="#accounts")location.hash="#scout"}).catch(()=>{});
   fillEventSelects();evBanner();
   route();showPending();refresh();
@@ -1424,6 +1436,17 @@ document.addEventListener("click",async e=>{
   }catch(err){say(err.error||"That didn't work. Try again in a moment.")}
 });
 
+/* ---------- agreeing to the privacy page ---------- */
+const PRIVACY_VERSION="2026-12";
+$("gGo").addEventListener("click",async()=>{
+  if(!$("gAgree").checked){$("gMsg").textContent="Tick the box first.";return}
+  $("gGo").disabled=true;$("gMsg").textContent="Saving…";
+  try{await api("POST","/api/agree",{version:PRIVACY_VERSION});auth.needAgree=false;store.set("auth",auth);$("gMsg").textContent="";$("gAgree").checked=false;location.hash="#scout";route()}
+  catch(e){$("gMsg").textContent=e.status?e.error:"Can't connect. Check your internet and try again."}
+  $("gGo").disabled=false;
+});
+$("gOut").addEventListener("click",e=>{e.preventDefault();$("agreeGate").hidden=true;$("out").click()});
+
 /* ---------- privacy + delete my account ---------- */
 function showPrivacy(){
   const signed=!!(auth&&auth.token);
@@ -1480,6 +1503,11 @@ function route(){
   if(!(auth&&auth.token)){ // signed out: only the sign-in screen or the privacy page
     $("v-privacy").hidden=v!=="privacy";$("auth").hidden=v==="privacy";if(v==="privacy"){showPrivacy();window.scrollTo(0,0)}return;
   }
+  $("agreeGate").hidden=!(auth.needAgree&&v!=="privacy");
+  if(auth.needAgree){ // hasn't agreed to the privacy page yet: only the gate or the privacy page
+    $("app").hidden=v!=="privacy";$("nav").hidden=true;
+    if(v!=="privacy")return;
+  }else{$("app").hidden=false;$("nav").hidden=false}
   if(v==="myschedule"&&!(auth&&(auth.admin||auth.scheduleOn)))v="scout";
   if(v==="accounts"&&!(auth&&auth.admin))v="scout";
   if(v==="schedule"&&!(auth&&(auth.admin||auth.scheduleOn)))v="scout";

@@ -3,9 +3,9 @@ const {default:h}=await import("./.fn-under-test.mts");
 const call=async(m:string,p:string,b?:any,tok?:string,ip="9.9.9.9")=>{const r=await h(new Request("https://x"+p,{method:m,headers:{"content-type":"application/json",...(tok?{authorization:"Bearer "+tok}:{})},body:b?JSON.stringify(b):undefined}),{ip} as any);return [r.status,await r.json()] as [number,any]};
 const res=(name:string,blocked:boolean,detail="")=>console.log(`${blocked?"BLOCKED ✔":"GOT IN  ✘"}  ${name}${detail?"  — "+detail:""}`);
 const fine=(name:string,ok:boolean,detail="")=>console.log(`${ok?"WORKS   ✔":"BROKEN  ✘"}  ${name}${detail?"  — "+detail:""}`);
-const [,lead]=await call("POST","/api/signup",{code:"test-code-123",username:"lead",password:"LeadPass99"},undefined,"1.1.1.1");
-const [,kid]=await call("POST","/api/signup",{code:"test-code-123",username:"kid",password:"KidPass77"},undefined,"1.1.1.2");
-const [,kid2]=await call("POST","/api/signup",{code:"test-code-123",username:"kid2",password:"Kid2Pass"},undefined,"1.1.1.3");
+const [,lead]=await call("POST","/api/signup",{agree:true,code:"test-code-123",username:"lead",password:"LeadPass99"},undefined,"1.1.1.1");
+const [,kid]=await call("POST","/api/signup",{agree:true,code:"test-code-123",username:"kid",password:"KidPass77"},undefined,"1.1.1.2");
+const [,kid2]=await call("POST","/api/signup",{agree:true,code:"test-code-123",username:"kid2",password:"Kid2Pass"},undefined,"1.1.1.3");
 await call("POST","/api/notes",{notes:[{id:"leadnote01",team:"1038",text:"lead's note"}]},lead.token);
 
 console.log("=== Brute force ===");
@@ -20,9 +20,9 @@ res("botnet: 32 guesses on 'kid2' from 8 networks",st.slice(30).every(s=>s===429
 st=[];for(let i=0;i<62;i++)st.push((await call("POST","/api/login",{username:"u"+i,password:"Password1"},undefined,"7.7.7.7"))[0]);
 res("spraying 62 usernames from one network",st.slice(60).every(s=>s===429),"blocked after "+st.indexOf(429));
 st=[];for(let i=0;i<25;i++)st.push((await call("POST","/api/login",{username:"typo"+(i%10),password:"oops"+i},undefined,"10.0.0.1"))[0]);
-await call("POST","/api/signup",{code:"test-code-123",username:"kid4",password:"Kid4Pass"},undefined,"1.1.1.4");
+await call("POST","/api/signup",{agree:true,code:"test-code-123",username:"kid4",password:"Kid4Pass"},undefined,"1.1.1.4");
 fine("10 scouts on shared Wi-Fi make 25 typos — a real scout still logs in",(await call("POST","/api/login",{username:"kid4",password:"Kid4Pass"},undefined,"10.0.0.1"))[0]===200);
-st=[];for(const g of ["rock","rock1","orange","respawn","rock325","test-code-123"])st.push((await call("POST","/api/signup",{code:g,username:"spy",password:"spy123"},undefined,"6.6.6.6"))[0]);
+st=[];for(const g of ["rock","rock1","orange","respawn","rock325","test-code-123"])st.push((await call("POST","/api/signup",{agree:true,code:g,username:"spy",password:"spy123"},undefined,"6.6.6.6"))[0]);
 res("guessing the team code (6th guess correct)",st[5]===429,st.join(","));
 
 console.log("=== Forged / stolen logins ===");
@@ -50,15 +50,15 @@ const n=(await call("GET","/api/notes",null,lead.token))[1].notes.find((x:any)=>
 res("HTML in team number is rejected",!n,"note saved: "+!!n);
 console.log("BLOCKED ✔  <script> in a note is shown as plain text — the page escapes it before display");
 res("note id with ../ path trick",(await call("DELETE","/api/notes?id=../scout-users/lead",null,k3.token))[0]===400);
-res("username with ../ path trick",(await call("POST","/api/signup",{code:"test-code-123",username:"../lead",password:"abcdef"},undefined,"3.3.3.3"))[0]===400);
+res("username with ../ path trick",(await call("POST","/api/signup",{agree:true,code:"test-code-123",username:"../lead",password:"abcdef"},undefined,"3.3.3.3"))[0]===400);
 const big="A".repeat(2_000_000);
 const [bs,bj]=await call("POST","/api/notes",{notes:[{id:"bignote001",team:"5",text:big}]},k3.token);
 const bn=(await call("GET","/api/notes",null,lead.token))[1].notes.find((x:any)=>x.id==="bignote001");
 res("2 MB note to fill up storage",!bn||bn.text.length<=2000,"stored length = "+(bn?bn.text.length:0));
-res("taking over an existing username at sign-up",[403,409].includes((await call("POST","/api/signup",{code:"test-code-123",username:"LEAD",password:"abcdef"},undefined,"3.3.3.4"))[0]));
+res("taking over an existing username at sign-up",[403,409].includes((await call("POST","/api/signup",{agree:true,code:"test-code-123",username:"LEAD",password:"abcdef"},undefined,"3.3.3.4"))[0]));
 
 console.log("=== Delete my account ===");
-const [,v1]=await call("POST","/api/signup",{code:"test-code-123",username:"victim",password:"Victim123"},undefined,"4.4.4.1");
+const [,v1]=await call("POST","/api/signup",{agree:true,code:"test-code-123",username:"victim",password:"Victim123"},undefined,"4.4.4.1");
 await call("POST","/api/notes",{notes:[{id:"victimnote1",team:"48",text:"mine"}]},v1.token);
 res("someone with a stolen token deletes it without the password",(await call("POST","/api/account",{action:"delete",password:"guess"},v1.token,"4.4.4.9"))[0]===401);
 let ds:number[]=[];for(let i=0;i<6;i++)ds.push((await call("POST","/api/account",{action:"delete",password:"g"+i},v1.token,"4.4.4.9"))[0]);
@@ -71,9 +71,9 @@ fine("their notes are gone too",!(await call("GET","/api/notes",null,lead.token)
 res("deleted account can't log back in",(await call("POST","/api/login",{username:"victim",password:"Victim123"},undefined,"4.4.4.1"))[0]===401);
 
 console.log("=== Bots ===");
-let botSt:number[]=[];for(let i=0;i<17;i++)botSt.push((await call("POST","/api/signup",{code:"test-code-123",username:"bot"+i,password:"botpass1"},undefined,"66.6.6.6"))[0]);
+let botSt:number[]=[];for(let i=0;i<17;i++)botSt.push((await call("POST","/api/signup",{agree:true,code:"test-code-123",username:"bot"+i,password:"botpass1"},undefined,"66.6.6.6"))[0]);
 res("a bot making 17 accounts from one network",botSt.slice(15).every(s=>s===429),"made "+botSt.filter(s=>s===200).length+" before being stopped");
-let team:number[]=[];for(let i=0;i<12;i++)team.push((await call("POST","/api/signup",{code:"test-code-123",username:"scout"+i,password:"scout123"},undefined,"77.7.7.7"))[0]);
+let team:number[]=[];for(let i=0;i<12;i++)team.push((await call("POST","/api/signup",{agree:true,code:"test-code-123",username:"scout"+i,password:"scout123"},undefined,"77.7.7.7"))[0]);
 fine("12 real scouts sign up together on school Wi-Fi",team.every(s=>s===200));
 const hr=await h(new Request("https://x/api/notes"),{} as any);
 res("API responses can't be misread as web pages",hr.headers.get("x-content-type-options")==="nosniff");
@@ -187,15 +187,15 @@ globalThis.fetch=realFetch;
 
 console.log("=== Stress-test findings ===");
 // Parallel password guessing
-const [,pv0]=await call("POST","/api/signup",{code:"test-code-123",username:"para1",password:"RightPass1"},undefined,"5.5.5.1");
+const [,pv0]=await call("POST","/api/signup",{agree:true,code:"test-code-123",username:"para1",password:"RightPass1"},undefined,"5.5.5.1");
 const par=await Promise.all(Array.from({length:60},(_,i)=>call("POST","/api/login",{username:"para1",password:i===59?"RightPass1":"nope"+i},undefined,"5.5.5.9")));
 const ok=par.filter(r=>r[0]===200).length,lim=par.filter(r=>r[0]===429).length;
 res("60 password guesses sent all at once",lim>=50&&par.filter(r=>r[0]===401).length<=8,`${par.filter(r=>r[0]===401).length} checked, ${lim} blocked, right password got in: ${ok>0}`);
-const codes=await Promise.all(Array.from({length:30},(_,i)=>call("POST","/api/signup",{code:"guess"+i,username:"cg"+i,password:"abcdef"},undefined,"5.5.6.6")));
+const codes=await Promise.all(Array.from({length:30},(_,i)=>call("POST","/api/signup",{agree:true,code:"guess"+i,username:"cg"+i,password:"abcdef"},undefined,"5.5.6.6")));
 res("30 team-code guesses sent all at once",codes.filter(r=>r[0]===401).length<=6,`${codes.filter(r=>r[0]===401).length} checked`);
 fine("the real scout still logs in after the burst, from their own network",(await call("POST","/api/login",{username:"para1",password:"RightPass1"},undefined,"5.5.5.1"))[0]===200);
 // Lead names in ADMINS
-res("a scout signs up as a lead name from ADMINS (frank)",(await call("POST","/api/signup",{code:"test-code-123",username:"Frank",password:"abcdef"},undefined,"5.5.7.1"))[0]===403);
+res("a scout signs up as a lead name from ADMINS (frank)",(await call("POST","/api/signup",{agree:true,code:"test-code-123",username:"Frank",password:"abcdef"},undefined,"5.5.7.1"))[0]===403);
 fine("the owner can still make frank's account",(await call("POST","/api/admin",{action:"create",user:"frank",password:"Frank123"},lead.token,"1.1.1.1"))[0]===200);
 // Malformed bodies
 for(const p of ["/api/picklist?event=evtest01","/api/schedule?event=evtest01","/api/events","/api/notes","/api/admin"]){
@@ -242,7 +242,7 @@ res("a note claims a made-up event and a future time",on2.event==="evtest01"&&Da
 // A deleted username signed up again
 await call("POST","/api/schedule?event=evtest01",{changes:[{n:3,k:"B1",u:"para1"}]},lead.token);
 await call("POST","/api/account",{action:"delete",password:"RightPass1",withNotes:false},pt.token,"5.5.5.1");
-const [,again]=await call("POST","/api/signup",{code:"test-code-123",username:"para1",password:"NewOne123"},undefined,"5.5.9.1");
+const [,again]=await call("POST","/api/signup",{agree:true,code:"test-code-123",username:"para1",password:"NewOne123"},undefined,"5.5.9.1");
 const mine2=(await call("GET","/api/myschedule",null,again.token))[1].events.flatMap((e:any)=>e.blocks);
 res("new account with a deleted username inherits the old schedule spots",mine2.length===0);
 res("new account with a deleted username deletes the old account's notes",(await call("DELETE","/api/notes?id=offlinenote1",null,again.token))[0]===403);
@@ -258,3 +258,15 @@ const realNow=Date.now;Date.now=()=>realNow()+10*60e3; // 10 minutes later the c
 const [,jj]=await call("GET","/api/matches?event=evjunk01",null,lead.token);
 Date.now=realNow;globalThis.fetch=f0;
 fine("TBA sends junk: the last good schedule stays",jj.matches.length===1&&/Couldn't reach/.test(jj.error));
+
+console.log("=== Agreeing to the privacy page ===");
+fine("sign-up without ticking the privacy box is refused",(await call("POST","/api/signup",{code:"test-code-123",username:"noagree",password:"NoAgree1"},undefined,"1.1.3.1"))[0]===400);
+res("sign-up sending agree:\"yes\" instead of true",(await call("POST","/api/signup",{code:"test-code-123",username:"noagree2",password:"NoAgree1",agree:"yes"},undefined,"1.1.3.2"))[0]===400);
+const [,ag]=await call("POST","/api/signup",{agree:true,code:"test-code-123",username:"agreer",password:"Agree123"},undefined,"1.1.3.3");
+fine("someone who agreed at sign-up isn't asked again",(await call("GET","/api/me",null,ag.token))[1].privacyOk===true);
+await call("POST","/api/admin",{action:"create",user:"madebylead",name:"madebylead",password:"Made1234"},lead.token);
+const [,mb]=await call("POST","/api/login",{username:"madebylead",password:"Made1234"},undefined,"1.1.3.4");
+fine("an account a lead made is asked to agree on first sign-in",(await call("GET","/api/me",null,mb.token))[1].privacyOk===false);
+fine("agreeing to an old privacy page version is refused",(await call("POST","/api/agree",{version:"1999-01"},mb.token))[0]===409);
+res("agreeing without signing in",(await call("POST","/api/agree",{version:"2026-12"}))[0]===401);
+fine("agreeing saves",(await call("POST","/api/agree",{version:"2026-12"},mb.token))[0]===200&&(await call("GET","/api/me",null,mb.token))[1].privacyOk===true);

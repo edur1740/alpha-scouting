@@ -85,7 +85,13 @@ type UserRec = {
   // Shown to the owner so they can hand logins out.
   assigned?: string;
   createdBy?: string;
+  // Which version of the privacy page this person agreed to, and when.
+  privacyOk?: string;
+  privacyAt?: string;
 };
+
+// Bump this when the privacy page changes in a way people should agree to again.
+const PRIVACY_VERSION = "2026-12";
 
 // Usernames listed in the ADMINS environment variable are always admins.
 const envAdmins = () =>
@@ -521,6 +527,7 @@ async function signup(req: Request, context: Context) {
   const codeTry = await tryOnce(limitKey("code", clientId(req, context)), LIMITS.code);
   if (codeTry.wait) return tooMany(codeTry.wait);
   if (!code || clip(body.code, 100).trim() !== code) return json({ error: "Wrong team code" }, 401); // the try stays counted
+  if (body.agree !== true) return json({ error: "Read the privacy page and tick the box to agree first." }, 400);
   await forget(codeTry.t);
   const name = clip(body.username, 20).trim();
   const user = name.toLowerCase();
@@ -537,7 +544,8 @@ async function signup(req: Request, context: Context) {
   const newTry = await tryOnce(limitKey("newacct", clientId(req, context)), LIMITS.newAccounts); // counts accounts made
   const newWait = newTry.wait;
   if (newWait) return json({ error: `Lots of accounts were just made on this network. Try again in ${newWait} minute${newWait === 1 ? "" : "s"}, or ask a lead to make yours.` }, 429);
-  const rec: UserRec = { name, salt: "", hash: "", created: new Date().toISOString(), tv: 0 };
+  const now = new Date().toISOString();
+  const rec: UserRec = { name, salt: "", hash: "", created: now, tv: 0, privacyOk: PRIVACY_VERSION, privacyAt: now };
   setPw(rec, pw);
   const { modified } = await usersStore().setJSON(user, rec, { onlyIfNew: true });
   if (!modified) {
@@ -906,7 +914,18 @@ export default async (req: Request, context: Context) => {
 
     if (path === "/api/me") {
       const st = await getSettings();
-      return json({ user, name: rec.name || user, admin, owner: user === owner, scheduleOn: st.scheduleOn, pickView: st.pickView, pickVote: st.pickVote, pickMove: st.pickMove, joins: admin ? await recentJoins() : [] });
+      return json({ user, name: rec.name || user, admin, owner: user === owner, scheduleOn: st.scheduleOn, pickView: st.pickView, pickVote: st.pickVote, pickMove: st.pickMove, joins: admin ? await recentJoins() : [], privacyOk: rec.privacyOk === PRIVACY_VERSION });
+    }
+    if (path === "/api/agree" && req.method === "POST") {
+      // Someone who already had an account agrees to the current privacy page.
+      const body: any = await readBody(req);
+      if (body.version !== PRIVACY_VERSION) return json({ error: "The privacy page changed. Reload the app and read it again." }, 409);
+      const fresh = await getUser(user);
+      if (!fresh) return json({ error: "Please sign in" }, 401);
+      fresh.privacyOk = PRIVACY_VERSION;
+      fresh.privacyAt = new Date().toISOString();
+      await usersStore().setJSON(user, fresh);
+      return json({ ok: true });
     }
     if (path === "/api/account" && req.method === "POST") {
       // A scout deletes their own account (password required).
@@ -1059,6 +1078,6 @@ export default async (req: Request, context: Context) => {
 };
 
 export const config: Config = {
-  path: ["/api/notes", "/api/matches", "/api/picklist", "/api/signup", "/api/login", "/api/me", "/api/admin", "/api/schedule", "/api/events", "/api/myschedule", "/api/push", "/api/team", "/api/account", "/api/backup"],
+  path: ["/api/notes", "/api/matches", "/api/picklist", "/api/signup", "/api/login", "/api/me", "/api/admin", "/api/schedule", "/api/events", "/api/myschedule", "/api/push", "/api/team", "/api/account", "/api/backup", "/api/agree"],
   method: ["GET", "POST", "DELETE"],
 };
