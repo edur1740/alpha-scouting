@@ -1,19 +1,32 @@
 import type { Config, Context } from "@netlify/functions";
 import { getStore } from "@netlify/blobs";
 import { createHash, createHmac, createPrivateKey, generateKeyPairSync, randomBytes, scryptSync, sign as cryptoSign, timingSafeEqual } from "node:crypto";
+import { AsyncLocalStorage } from "node:async_hooks";
 
-const notesStore = () => getStore({ name: "scout-notes", consistency: "strong" });
-const usersStore = () => getStore({ name: "scout-users", consistency: "strong" });
-const configStore = () => getStore({ name: "scout-config", consistency: "strong" });
-const pushStore = () => getStore({ name: "push-subs", consistency: "strong" });
+/* ---------- team spaces ----------
+   Each team (or group of teams, like The R.O.C.K.'s 144 and 325) has its own space: its own stores for
+   notes, accounts, settings and alerts, and its own signing secret, so a login from one space can't
+   even be read by another. Every request runs inside exactly one space (spaceCtx).
+   The R.O.C.K.'s space ("rock") keeps the original store names, so its data never had to move. */
+const LEGACY = "rock";
+const SPACE_RE = /^[a-z0-9]{3,24}$/;
+const spaceCtx = new AsyncLocalStorage<string>();
+const sp = () => spaceCtx.getStore() ?? LEGACY;
+const named = (base: string) => (sp() === LEGACY ? base : `${base}--${sp()}`);
+const notesStore = () => getStore({ name: named("scout-notes"), consistency: "strong" });
+const usersStore = () => getStore({ name: named("scout-users"), consistency: "strong" });
+const configStore = () => getStore({ name: named("scout-config"), consistency: "strong" });
+const pushStore = () => getStore({ name: named("push-subs"), consistency: "strong" });
 const limitStore = () => getStore({ name: "rate-limits", consistency: "strong" });
+// Shared by all spaces: the list of spaces, and which team number / team code belongs to which space.
+const spacesStore = () => getStore({ name: "scout-spaces", consistency: "strong" });
 
 /* ---------- rate limiting: slow down password and team-code guessing ---------- */
 const WINDOW_MS = 15 * 60 * 1000;
 // Wrong tries allowed per 15 minutes. The tight per-account limit only applies to the
 // network doing the guessing, so a prankster can't lock a real scout out of their account.
 const LIMITS = { userNet: 5, user: 30, ip: 60, code: 5, newAccounts: 15 }; // ip is high because a whole team often shares one Wi-Fi
-const limitKey = (kind: string, id: string) => `${kind}-${createHash("sha256").update(id).digest("hex").slice(0, 32)}`;
+const limitKey = (kind: string, id: string) => `${kind}-${createHash("sha256").update(`${sp()}|${id}`).digest("hex").slice(0, 32)}`;
 const clientId = (req: Request, context: Context) =>
   (context as any)?.ip || req.headers.get("x-nf-client-connection-ip") || req.headers.get("x-forwarded-for")?.split(",")[0].trim() || "unknown";
 // Each try is its own blob (<key>/<time>-<random>) and is written BEFORE the check, so tries sent
@@ -88,8 +101,9 @@ type UserRec = {
 };
 
 // Usernames listed in the ADMINS environment variable are always admins.
+// (Only for The R.O.C.K.'s space. Other spaces get their owner when they're approved.)
 const envAdmins = () =>
-  (Netlify.env.get("ADMINS") ?? "")
+  (sp() !== LEGACY ? "" : Netlify.env.get("ADMINS") ?? "")
     .split(",")
     .map((s) => s.trim().toLowerCase())
     .filter(Boolean);
@@ -112,6 +126,93 @@ async function saveSettings(patch: Partial<Settings>) {
   await configStore().setJSON("settings", { ...(await getSettings()), ...patch });
 }
 const signupsOpen = async () => (await getSettings()).signupsOpen;
+
+/* ---------- spaces: records, team numbers, team codes ---------- */
+type TeamInfo = { num: string; name: string; bg: string; fg: string };
+type Space = {
+  id: string; name: string; teams: TeamInfo[];
+  status: "pending" | "approved" | "rejected" | "suspended";
+  created: string; decided?: string;
+  contact: { name: string; email: string; note: string };
+  // Waiting requests keep the owner login they chose (scrambled) until approval creates the account.
+  pendingOwner?: { user: string; name: string; salt: string; hash: string } | null;
+};
+const COLOR_RE = /^#[0-9a-f]{6}$/;
+const LEGACY_SPACE: Space = {
+  id: LEGACY, name: "R.O.C.K.", status: "approved", created: "2026-11-24T00:00:00.000Z", contact: { name: "", email: "", note: "" },
+  teams: [
+    { num: "144", name: "Operation Orange", bg: "#ff6a13", fg: "#ffffff" },
+    { num: "325", name: "Respawn Robotics", bg: "#1e6fe8", fg: "#ffffff" },
+  ],
+};
+async function getSpace(id: string): Promise<Space | null> {
+  if (!SPACE_RE.test(id)) return null;
+  const v = (await spacesStore().get(`space-${id}`, { type: "json" })) as Space | null;
+  return v ?? (id === LEGACY ? LEGACY_SPACE : null);
+}
+function cleanTeams(v: unknown): TeamInfo[] {
+  const seen = new Set<string>();
+  return (Array.isArray(v) ? v : []).slice(0, 6).map((t0) => {
+    const t = obj(t0);
+    const color = (c: unknown, d: string) => (COLOR_RE.test(clip(c, 7).toLowerCase()) ? clip(c, 7).toLowerCase() : d);
+    return { num: clip(t.num, 6).replace(/\D/g, "").replace(/^0+/, ""), name: clip(t.name, 40).trim(), bg: color(t.bg, "#888888"), fg: color(t.fg, "#ffffff") };
+  }).filter((t) => t.num && !seen.has(t.num) && seen.add(t.num));
+}
+const publicSpace = (x: Space) => ({ id: x.id, name: x.name, teams: x.teams });
+// The R.O.C.K.'s numbers point at its space even before anyone edits its team settings.
+async function ensureLegacyIndex() {
+  for (const t of LEGACY_SPACE.teams) await spacesStore().set(`num-${t.num}`, LEGACY, { onlyIfNew: true });
+}
+async function spaceForNum(num: string): Promise<string | null> {
+  const n = clip(num, 6).replace(/\D/g, "").replace(/^0+/, "");
+  if (!n) return null;
+  await ensureLegacyIndex();
+  return ((await spacesStore().get(`num-${n}`)) as string | null) || null;
+}
+// Team codes: each space has its own. The code itself is kept in that space's settings (so its leads
+// can see it); a lookup from a scrambled form of the code to the space lives in the shared store.
+const codeHash = (c: string) => createHash("sha256").update(c.trim()).digest("hex").slice(0, 40);
+const newCode = () => {
+  const a = "abcdefghjkmnpqrstuvwxyz23456789";
+  const b = randomBytes(9);
+  return Array.from(b, (x) => a[x % a.length]).join("").replace(/(.{3})(.{3})(.{3})/, "$1-$2-$3");
+};
+async function teamCode(): Promise<string> {
+  const v: any = await configStore().get("team-code", { type: "json" });
+  if (v?.code) return v.code;
+  return sp() === LEGACY ? Netlify.env.get("TEAM_CODE") ?? "" : "";
+}
+async function setTeamCode(code: string) {
+  const old = await teamCode();
+  await spacesStore().set(`code-${codeHash(code)}`, sp());
+  await configStore().setJSON("team-code", { code, set: new Date().toISOString() });
+  if (old && old !== code) await spacesStore().delete(`code-${codeHash(old)}`);
+}
+async function spaceForCode(code: string): Promise<string | null> {
+  const c = clip(code, 100).trim();
+  if (!c) return null;
+  const hit = (await spacesStore().get(`code-${codeHash(c)}`)) as string | null;
+  if (hit) return hit;
+  // The R.O.C.K.'s original code from Netlify, until its owner makes a new one in the app.
+  const legacy = await spaceCtx.run(LEGACY, async () => ((await configStore().get("team-code")) ? "" : Netlify.env.get("TEAM_CODE") ?? ""));
+  return legacy && c === legacy ? LEGACY : null;
+}
+async function allSpaces(): Promise<Space[]> {
+  const s = spacesStore();
+  const out: Space[] = [];
+  for (const { key } of (await s.list({ prefix: "space-" })).blobs) {
+    const v = (await s.get(key, { type: "json" })) as Space | null;
+    if (v) out.push(v);
+  }
+  if (!out.some((x) => x.id === LEGACY)) out.unshift(LEGACY_SPACE);
+  return out;
+}
+// Names and bumper colors of every approved team: the only thing spaces can see of each other.
+async function directory() {
+  const teams: (TeamInfo & { space: string })[] = [];
+  for (const x of await allSpaces()) if (x.status === "approved") for (const t of x.teams) teams.push({ ...t, space: x.name });
+  return teams;
+}
 
 /* ---------- scouting schedule ---------- */
 const SLOTS = ["R1", "R2", "R3", "B1", "B2", "B3"];
@@ -430,19 +531,30 @@ const sign = (data: string, key: string) => createHmac("sha256", key).update(dat
 const getUser = async (user: string) => (await usersStore().get(user, { type: "json" })) as UserRec | null;
 const putUser = (user: string, rec: UserRec) => usersStore().setJSON(user, rec);
 
+// R.O.C.K. tokens keep their original form (user.tv.exp.sig), so nobody there gets signed out.
+// Other spaces' tokens start with the space id and are signed with that space's own secret.
 async function makeToken(user: string, tv: number) {
   const exp = Date.now() + TOKEN_DAYS * 864e5;
-  const data = `${user}.${tv}.${exp}`;
+  const data = sp() === LEGACY ? `${user}.${tv}.${exp}` : `${sp()}.${user}.${tv}.${exp}`;
   return `${data}.${sign(data, await secret())}`;
 }
+const tokenParts = (req: Request) => {
+  const h = req.headers.get("authorization") ?? "";
+  return (h.startsWith("Bearer ") ? h.slice(7) : "").split(".");
+};
+// Which space a request's token says it's for (checked properly by readToken inside that space).
+const tokenSpace = (req: Request) => {
+  const p = tokenParts(req);
+  return p.length === 5 && SPACE_RE.test(p[0]) ? p[0] : LEGACY;
+};
 
 async function readToken(req: Request): Promise<{ user: string; rec: UserRec } | null> {
-  const h = req.headers.get("authorization") ?? "";
-  const parts = (h.startsWith("Bearer ") ? h.slice(7) : "").split(".");
-  if (parts.length !== 4) return null;
+  const parts = tokenParts(req);
+  if (parts.length !== (sp() === LEGACY ? 4 : 5)) return null;
+  if (parts.length === 5 && parts.shift() !== sp()) return null;
   const [user, tv, exp, sig] = parts;
   if (!USER_RE.test(user) || !(Number(exp) > Date.now())) return null;
-  const good = sign(`${user}.${tv}.${exp}`, await secret());
+  const good = sign(sp() === LEGACY ? `${user}.${tv}.${exp}` : `${sp()}.${user}.${tv}.${exp}`, await secret());
   const a = Buffer.from(sig), b = Buffer.from(good);
   if (a.length !== b.length || !timingSafeEqual(a, b)) return null;
   const rec = await getUser(user);
@@ -514,14 +626,19 @@ async function recentJoins() {
   return (all.filter(Boolean) as any[]).sort((a, b) => String(b.created).localeCompare(String(a.created))).slice(0, 10);
 }
 
+// The team code decides which team's space the new account joins.
 async function signup(req: Request, context: Context) {
   const body = await readBody(req);
-  const code = Netlify.env.get("TEAM_CODE");
-  if (!(await signupsOpen())) return json({ error: "Sign-up is closed. Ask your scouting lead for a login." }, 403);
-  const codeTry = await tryOnce(limitKey("code", clientId(req, context)), LIMITS.code);
+  const codeTry = await tryOnce(limitKey("code", clientId(req, context)), LIMITS.code); // counted site-wide
   if (codeTry.wait) return tooMany(codeTry.wait);
-  if (!code || clip(body.code, 100).trim() !== code) return json({ error: "Wrong team code" }, 401); // the try stays counted
+  const space = await spaceForCode(body.code);
+  const sx = space ? await getSpace(space) : null;
+  if (!space || !sx || sx.status !== "approved") return json({ error: "Wrong team code" }, 401); // the try stays counted
   await forget(codeTry.t);
+  return spaceCtx.run(space, () => signupIn(req, context, body));
+}
+async function signupIn(req: Request, context: Context, body: any) {
+  if (!(await signupsOpen())) return json({ error: "Sign-up is closed. Ask your scouting lead for a login." }, 403);
   const name = clip(body.username, 20).trim();
   const user = name.toLowerCase();
   const pw = clip(body.password, 200);
@@ -551,8 +668,21 @@ async function signup(req: Request, context: Context) {
   return json({ token: await makeToken(user, 0), user, name, admin: isAdmin(user, rec, owner), owner: user === owner });
 }
 
+// The team number decides which space to sign in to. No number means The R.O.C.K. (older app versions).
 async function login(req: Request, context: Context) {
   const body = await readBody(req);
+  const num = clip(body.team, 8).trim();
+  let space = LEGACY;
+  if (num) {
+    const found = await spaceForNum(num);
+    if (!found) return json({ error: "We don't know that team number yet. If your team just asked to join, it may still be waiting for approval." }, 404);
+    space = found;
+  }
+  const sx = await getSpace(space);
+  if (!sx || sx.status !== "approved") return json({ error: "This team's space is turned off. Ask your team's lead." }, 403);
+  return spaceCtx.run(space, () => loginIn(req, context, body));
+}
+async function loginIn(req: Request, context: Context, body: any) {
   const user = clip(body.username, 20).trim().toLowerCase();
   const pw = clip(body.password, 200);
   const net = clientId(req, context);
@@ -892,12 +1022,147 @@ async function adminAction(req: Request, me: string, owner: string) {
   return json({ error: "Unknown action" }, 400);
 }
 
+/* ---------- asking for a team space, and approving it ---------- */
+const EMAIL_RE = /^[^\s@]{1,64}@[^\s@]{1,100}\.[a-z]{2,24}$/i;
+const MAX_WAITING = 30;
+async function spaceRequest(req: Request, context: Context) {
+  const body = await readBody(req);
+  const tryKey = limitKey("spacereq", clientId(req, context));
+  const t = await tryOnce(tryKey, 3);
+  if (t.wait) return json({ error: `Lots of requests came from this network. Try again in ${t.wait} minute${t.wait === 1 ? "" : "s"}.` }, 429);
+  const undo = async (r: Response) => { await forget(t.t); return r; }; // a request that didn't go in doesn't count
+  const name = clip(body.name, 40).trim();
+  const teams = cleanTeams(body.teams);
+  const o = obj(body.owner), c = obj(body.contact);
+  const ownerName = clip(o.username, 20).trim(), ownerUser = ownerName.toLowerCase(), pw = clip(o.password, 200);
+  const email = clip(c.email, 120).trim();
+  if (name.length < 2) return undo(json({ error: "Give your team a name (like Operation Orange)." }, 400));
+  if (!teams.length) return undo(json({ error: "Add at least one team number." }, 400));
+  if (teams.some((x) => !x.name)) return undo(json({ error: "Give each team number its team name." }, 400));
+  if (!USER_RE.test(ownerUser)) return undo(json({ error: "Owner username: 3–20 letters, numbers or _" }, 400));
+  if (pw.length < 8) return undo(json({ error: "The owner password needs at least 8 characters." }, 400));
+  if (email && !EMAIL_RE.test(email)) return undo(json({ error: "That email doesn't look right." }, 400));
+  const all = await allSpaces();
+  for (const x of teams) {
+    const owner = await spaceForNum(x.num);
+    if (owner) return undo(json({ error: `Team ${x.num} already has a space. Ask its lead for the team code.` }, 409));
+    if (all.some((y) => y.status === "pending" && y.teams.some((z) => z.num === x.num)))
+      return undo(json({ error: `Someone already asked for a space for team ${x.num}. It's waiting for approval.` }, 409));
+  }
+  if (all.filter((y) => y.status === "pending").length >= MAX_WAITING) return undo(json({ error: "Lots of teams are waiting for approval right now. Try again in a few days." }, 429));
+  const id = "t" + randomBytes(5).toString("hex");
+  const salt = randomBytes(16).toString("hex");
+  const rec: Space = {
+    id, name, teams, status: "pending", created: new Date().toISOString(),
+    contact: { name: clip(c.name, 60).trim(), email, note: clip(c.note, 300).trim() },
+    pendingOwner: { user: ownerUser, name: ownerName, salt, hash: hashPw(pw, salt) },
+  };
+  await spacesStore().setJSON(`space-${id}`, rec, { onlyIfNew: true });
+  return json({ ok: true, message: `Thanks! ${name}'s request is in. Once it's approved, sign in with team number ${teams[0].num} and the owner login you just made.` });
+}
+const spaceView = async (x: Space) => ({
+  ...publicSpace(x), status: x.status, created: x.created, decided: x.decided ?? null, contact: x.contact,
+  owner: x.pendingOwner?.name ?? null,
+  members: x.status === "approved" ? (await spaceCtx.run(x.id, () => usersStore().list())).blobs.length : 0,
+});
+async function siteSpaces(req: Request) {
+  if (req.method === "GET") return json({ spaces: await Promise.all((await allSpaces()).map(spaceView)) });
+  const body = await readBody(req);
+  const id = clip(body.id, 24);
+  const x = await getSpace(id);
+  if (!x || id === LEGACY) return json({ error: "Unknown team space" }, 404);
+  const save = (next: Space) => spacesStore().setJSON(`space-${id}`, next);
+  const now = new Date().toISOString();
+  if (body.action === "approve") {
+    if (x.status !== "pending" || !x.pendingOwner) return json({ error: "That request isn't waiting for approval" }, 400);
+    // Claim each team number; stop if another space got one first.
+    const claimed: string[] = [];
+    for (const t of x.teams) {
+      const r: any = await spacesStore().set(`num-${t.num}`, id, { onlyIfNew: true });
+      if (r?.modified === false && (await spacesStore().get(`num-${t.num}`)) !== id) {
+        for (const n of claimed) await spacesStore().delete(`num-${n}`);
+        return json({ error: `Team ${t.num} already has a space, so this request can't be approved as it is.` }, 409);
+      }
+      claimed.push(t.num);
+    }
+    const po = x.pendingOwner;
+    const code = newCode();
+    await spaceCtx.run(id, async () => {
+      await usersStore().setJSON(po.user, { name: po.name, salt: po.salt, hash: po.hash, created: now, tv: 0, admin: true } as UserRec, { onlyIfNew: true });
+      await configStore().setJSON("owner", { user: po.user, since: now, from: "approval" });
+      await saveSettings({ signupsOpen: true });
+      await setTeamCode(code);
+    });
+    await save({ ...x, status: "approved", decided: now, pendingOwner: null });
+    return json({ ok: true, message: `${x.name} is approved. Their owner can sign in with team number ${x.teams[0].num}.` });
+  }
+  if (body.action === "reject") {
+    if (x.status !== "pending") return json({ error: "That request isn't waiting for approval" }, 400);
+    await save({ ...x, status: "rejected", decided: now, pendingOwner: null });
+    return json({ ok: true, message: `Turned down ${x.name}'s request.` });
+  }
+  if (body.action === "suspend" || body.action === "restore") {
+    if (!["approved", "suspended"].includes(x.status)) return json({ error: "Only approved spaces can be turned off or on" }, 400);
+    await save({ ...x, status: body.action === "suspend" ? "suspended" : "approved", decided: now });
+    return json({ ok: true, message: body.action === "suspend" ? `${x.name} is turned off. Its members are signed out until you turn it back on.` : `${x.name} is back on.` });
+  }
+  return json({ error: "Unknown action" }, 400);
+}
+
+/* ---------- a space's own settings: team names, numbers, bumper colors, team code ---------- */
+async function spaceSettings(req: Request, user: string, owner: string, admin: boolean, sx: Space) {
+  if (req.method === "GET") return json({ space: publicSpace(sx), code: admin ? await teamCode() : null });
+  if (user !== owner) return json({ error: "Only your team's owner can change team settings" }, 403);
+  const body = await readBody(req);
+  if (body.action === "newCode") {
+    const code = newCode();
+    await setTeamCode(code);
+    return json({ ok: true, code, message: "New team code made. The old one doesn't work anymore." });
+  }
+  if (body.action !== "save") return json({ error: "Unknown action" }, 400);
+  const name = clip(body.name, 40).trim() || sx.name;
+  const teams = cleanTeams(body.teams);
+  if (!teams.length) return json({ error: "Keep at least one team number." }, 400);
+  if (teams.some((x) => !x.name)) return json({ error: "Give each team number its team name." }, 400);
+  // A new team number must not belong to another space.
+  for (const t of teams) {
+    const other = await spaceForNum(t.num);
+    if (other && other !== sp()) return json({ error: `Team ${t.num} already belongs to another team's space.` }, 409);
+  }
+  const added: string[] = [];
+  for (const t of teams) {
+    const r: any = await spacesStore().set(`num-${t.num}`, sp(), { onlyIfNew: true });
+    if (r?.modified === false && (await spacesStore().get(`num-${t.num}`)) !== sp()) {
+      for (const n of added) await spacesStore().delete(`num-${n}`);
+      return json({ error: `Team ${t.num} was just taken by another team's space.` }, 409);
+    }
+    if (r?.modified !== false) added.push(t.num);
+  }
+  for (const old of sx.teams) if (!teams.some((t) => t.num === old.num) && (await spacesStore().get(`num-${old.num}`)) === sp()) await spacesStore().delete(`num-${old.num}`);
+  const next: Space = { ...sx, name, teams };
+  await spacesStore().setJSON(`space-${sp()}`, next);
+  return json({ ok: true, space: publicSpace(next), message: "Team settings saved." });
+}
+
 export default async (req: Request, context: Context) => {
   const path = new URL(req.url).pathname;
   try {
     if (path === "/api/signup" && req.method === "POST") return await signup(req, context);
     if (path === "/api/login" && req.method === "POST") return await login(req, context);
+    if (path === "/api/directory" && req.method === "GET") return json({ teams: await directory() });
+    if (path === "/api/space-request" && req.method === "POST") return await spaceRequest(req, context);
+    // Everything else happens inside the space the sign-in token belongs to.
+    return await spaceCtx.run(tokenSpace(req), () => inSpace(req, context, path));
+  } catch (e) {
+    console.error(e);
+    return json({ error: "Server error" }, 500);
+  }
+};
 
+async function inSpace(req: Request, context: Context, path: string) {
+  {
+    const sx = await getSpace(sp());
+    if (!sx || sx.status !== "approved") return json({ error: "Please sign in" }, 401); // a turned-off space signs everyone out
     const who = await readToken(req);
     if (!who) return json({ error: "Please sign in" }, 401);
     const { user, rec } = who;
@@ -906,7 +1171,8 @@ export default async (req: Request, context: Context) => {
 
     if (path === "/api/me") {
       const st = await getSettings();
-      return json({ user, name: rec.name || user, admin, owner: user === owner, scheduleOn: st.scheduleOn, pickView: st.pickView, pickVote: st.pickVote, pickMove: st.pickMove, joins: admin ? await recentJoins() : [] });
+      return json({ user, name: rec.name || user, admin, owner: user === owner, scheduleOn: st.scheduleOn, pickView: st.pickView, pickVote: st.pickVote, pickMove: st.pickMove, joins: admin ? await recentJoins() : [],
+        space: publicSpace(sx), siteAdmin: sp() === LEGACY && user === owner });
     }
     if (path === "/api/account" && req.method === "POST") {
       // A scout deletes their own account (password required).
@@ -966,6 +1232,12 @@ export default async (req: Request, context: Context) => {
         return json({ ok: true, sent: n });
       }
       return json({ error: "Unknown action" }, 400);
+    }
+    if (path === "/api/space") return await spaceSettings(req, user, owner, admin, sx);
+    if (path === "/api/spaces") {
+      // Approving and managing team spaces: only the owner of The R.O.C.K.'s space (who runs the site).
+      if (!(sp() === LEGACY && user === owner)) return json({ error: "Only the site owner can do that" }, 403);
+      return await siteSpaces(req);
     }
     if (path === "/api/schedule") {
       const asked = new URL(req.url).searchParams.get("event");
@@ -1052,13 +1324,10 @@ export default async (req: Request, context: Context) => {
       if (req.method === "POST") return await adminAction(req, user, owner);
     }
     return json({ error: "Not found" }, 404);
-  } catch (e) {
-    console.error(e);
-    return json({ error: "Server error" }, 500);
   }
-};
+}
 
 export const config: Config = {
-  path: ["/api/notes", "/api/matches", "/api/picklist", "/api/signup", "/api/login", "/api/me", "/api/admin", "/api/schedule", "/api/events", "/api/myschedule", "/api/push", "/api/team", "/api/account", "/api/backup"],
+  path: ["/api/notes", "/api/directory", "/api/space-request", "/api/space", "/api/spaces", "/api/matches", "/api/picklist", "/api/signup", "/api/login", "/api/me", "/api/admin", "/api/schedule", "/api/events", "/api/myschedule", "/api/push", "/api/team", "/api/account", "/api/backup"],
   method: ["GET", "POST", "DELETE"],
 };

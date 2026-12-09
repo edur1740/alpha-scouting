@@ -258,3 +258,65 @@ const realNow=Date.now;Date.now=()=>realNow()+10*60e3; // 10 minutes later the c
 const [,jj]=await call("GET","/api/matches?event=evjunk01",null,lead.token);
 Date.now=realNow;globalThis.fetch=f0;
 fine("TBA sends junk: the last good schedule stays",jj.matches.length===1&&/Couldn't reach/.test(jj.error));
+
+console.log("=== Team spaces ===");
+{ // own scope for this section
+const LEADPW="LeadPass99";
+const [lgS,lg]=await call("POST","/api/login",{username:"lead",password:LEADPW},undefined,"1.1.1.1");
+const rockTok=lg.token;
+const ask=(b:any,ip="6.6.6.1")=>call("POST","/api/space-request",b,undefined,ip);
+const botReq={name:"Test Bots",teams:[{num:"7777",name:"Test Bots",bg:"#00aa55",fg:"#000000"},{num:"7778",name:"Test Bots B",bg:"#112233",fg:"#ffffff"}],owner:{username:"BotLead",password:"BotPass123"},contact:{name:"Coach",email:"coach@example.com",note:"hi"}};
+const [rq1]=await ask(botReq);
+fine("a new team asks for a space",rq1===200);
+res("asking for a space for team 144 (already The R.O.C.K.'s)",(await ask({...botReq,teams:[{num:"144",name:"Fake",bg:"#000000",fg:"#ffffff"}]},"6.6.6.2"))[0]===409);
+res("asking twice for the same team number",(await ask(botReq,"6.6.6.3"))[0]===409);
+res("signing in to a team that isn't approved yet",(await call("POST","/api/login",{team:"7777",username:"botlead",password:"BotPass123"},undefined,"6.6.6.4"))[0]===404);
+const dir0=(await call("GET","/api/directory"))[1].teams;
+res("a waiting team shows up in the public team list",!dir0.some((t:any)=>t.num==="7777"));
+const [,kidAcct]=await call("POST","/api/signup",{code:"test-code-123",username:"spacekid",password:"abcdef"},undefined,"6.6.7.1");
+res("a scout opens the approval page",(await call("GET","/api/spaces",null,kidAcct.token))[0]===403);
+const sps=(await call("GET","/api/spaces",null,rockTok))[1].spaces;
+const bot=sps.find((x:any)=>x.name==="Test Bots");
+res("the approval page shows the owner's password",!JSON.stringify(sps).includes("hash")&&!JSON.stringify(sps).includes("BotPass123"));
+fine("the site owner approves it",(await call("POST","/api/spaces",{action:"approve",id:bot.id},rockTok))[0]===200);
+const [bs,bl2]=await call("POST","/api/login",{team:"7777",username:"botlead",password:"BotPass123"},undefined,"6.6.6.5");
+fine("the new team's owner signs in with their team number",bs===200&&bl2.owner===true&&bl2.token.split(".").length===5);
+const botTok=bl2.token;
+const [,bsp]=await call("GET","/api/space",null,botTok);
+fine("their owner sees their own team code",typeof bsp.code==="string"&&bsp.code.length>=9);
+fine("their second team number also signs in",(await call("POST","/api/login",{team:"7778",username:"botlead",password:"BotPass123"},undefined,"6.6.6.6"))[0]===200);
+const [js,jj2]=await call("POST","/api/signup",{code:bsp.code,username:"lead",password:"other123"},undefined,"6.6.6.7");
+fine("a scout joins the new team with its code, even with a username The R.O.C.K. also has",js===200&&jj2.token.split(".")[0]===bot.id);
+const botKid=jj2.token;
+// Isolation
+await call("POST","/api/notes",{notes:[{id:"botnote001",team:"9999",text:"secret bot note"}]},botKid);
+const rockNotes=(await call("GET","/api/notes",null,rockTok))[1].notes,botNotes=(await call("GET","/api/notes",null,botTok))[1].notes;
+res("The R.O.C.K. sees the new team's notes",!rockNotes.some((n:any)=>n.id==="botnote001"));
+res("the new team sees The R.O.C.K.'s notes",botNotes.length===1&&botNotes[0].id==="botnote001");
+res("the new team sees The R.O.C.K.'s events",(await call("GET","/api/events",null,botTok))[1].events.length===0);
+res("the new team sees The R.O.C.K.'s accounts",!(await call("GET","/api/team",null,botTok))[1].members.some((m:any)=>m.name==="kid"||m.name==="lead"&&m.role==="owner"));
+res("the new team's owner opens the approval page",(await call("GET","/api/spaces",null,botTok))[0]===403);
+const p0=botTok.split(".");
+res("a new-team token with the space part removed",(await call("GET","/api/notes",null,p0.slice(1).join(".")))[0]===401);
+res("a R.O.C.K. token with a space part added",(await call("GET","/api/notes",null,[bot.id,...rockTok.split(".")].join(".")))[0]===401);
+res("a new-team token pointed at another space",(await call("GET","/api/notes",null,["rock",...p0.slice(1)].join(".")))[0]===401);
+res("the R.O.C.K. 'lead' password works in the new team",(await call("POST","/api/login",{team:"7777",username:"lead",password:LEADPW},undefined,"6.6.6.8"))[0]===401);
+const bk=(await call("GET","/api/backup",null,botTok))[1];
+res("the new team's backup includes R.O.C.K. data",bk.notes.length===1&&!bk.users.some((u:any)=>u.user==="kid"));
+// Team settings
+res("the new team claims team 144 in its settings",(await call("POST","/api/space",{action:"save",name:"Test Bots",teams:[{num:"144",name:"x",bg:"#000000",fg:"#ffffff"}]},botTok))[0]===409);
+res("a scout changes team settings",(await call("POST","/api/space",{action:"save",name:"Hacked",teams:[{num:"7777",name:"x"}]},botKid))[0]===403);
+const [ss]=await call("POST","/api/space",{action:"save",name:"Test Bots",teams:[{num:"7777",name:"Test Bots",bg:"#ff00ff",fg:"#000000"}]},botTok);
+const dir1=(await call("GET","/api/directory"))[1].teams;
+fine("bumper colors change in the public team list; a dropped number is freed",ss===200&&dir1.find((t:any)=>t.num==="7777")?.bg==="#ff00ff"&&!dir1.some((t:any)=>t.num==="7778"));
+res("the public team list shows notes, codes or people",!JSON.stringify(dir1).match(/secret|code|botlead|coach/i));
+// Turning a space off
+await call("POST","/api/spaces",{action:"suspend",id:bot.id},rockTok);
+res("a turned-off team's members keep using it",(await call("GET","/api/notes",null,botTok))[0]===401&&(await call("POST","/api/login",{team:"7777",username:"botlead",password:"BotPass123"},undefined,"6.6.6.9"))[0]===403);
+await call("POST","/api/spaces",{action:"restore",id:bot.id},rockTok);
+fine("turned back on, the same sign-in works again",(await call("GET","/api/notes",null,botTok))[0]===200);
+// The R.O.C.K. making a new code
+const [,nc]=await call("POST","/api/space",{action:"newCode"},rockTok);
+fine("The R.O.C.K.'s new code works for sign-up",(await call("POST","/api/signup",{code:nc.code,username:"newrock1",password:"abcdef"},undefined,"6.6.8.1"))[0]===200);
+res("The R.O.C.K.'s old code from Netlify after making a new one",(await call("POST","/api/signup",{code:"test-code-123",username:"newrock2",password:"abcdef"},undefined,"6.6.8.2"))[0]===401);
+}
