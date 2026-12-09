@@ -1058,7 +1058,7 @@ async function spaceRequest(req: Request, context: Context) {
     pendingOwner: { user: ownerUser, name: ownerName, salt, hash: hashPw(pw, salt) },
   };
   await spacesStore().setJSON(`space-${id}`, rec, { onlyIfNew: true });
-  return json({ ok: true, message: `Thanks! ${name}'s request is in. Once it's approved, sign in with team number ${teams[0].num} and the owner login you just made.` });
+  return json({ ok: true, message: `Thanks! Your request for ${name} is in. Once it's approved, sign in with team number ${teams[0].num} and the owner login you just made.` });
 }
 const spaceView = async (x: Space) => ({
   ...publicSpace(x), status: x.status, created: x.created, decided: x.decided ?? null, contact: x.contact,
