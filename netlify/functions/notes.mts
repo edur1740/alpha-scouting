@@ -159,10 +159,33 @@ function cleanTeams(v: unknown): TeamInfo[] {
   }).filter((t) => t.num && !seen.has(t.num) && seen.add(t.num));
 }
 const publicSpace = (x: Space) => ({ id: x.id, name: x.name, teams: x.teams });
-// The R.O.C.K.'s numbers point at its space even before anyone edits its team settings.
+// The R.O.C.K.'s numbers point at its space until its owner first saves team settings
+// (after that, its saved record decides, so it can give a number up).
 async function ensureLegacyIndex() {
+  if (await spacesStore().get(`space-${LEGACY}`)) return;
   for (const t of LEGACY_SPACE.teams) await spacesStore().set(`num-${t.num}`, LEGACY, { onlyIfNew: true });
 }
+// Change one space record in a single step, so a status change (like turning a space off) and a
+// settings save at the same moment can't undo each other. fn returns the new record, or a message to refuse.
+async function updateSpace(id: string, fn: (cur: Space) => Space | string): Promise<Space | string> {
+  let refused: string | null = null;
+  const next = await updateJSON(spacesStore(), `space-${id}`, (cur) => {
+    const base: Space = cur ?? LEGACY_SPACE; // callers check the space exists first; only "rock" can be missing
+    const r = fn(base);
+    if (typeof r === "string") { refused = r; return base; }
+    return r;
+  });
+  return refused ?? next;
+}
+// Remove any team-number links that point at this space but aren't in its team list anymore.
+async function syncNums(id: string, keep: string[]) {
+  const s = spacesStore();
+  for (const { key } of (await s.list({ prefix: "num-" })).blobs)
+    if (!keep.includes(key.slice(4)) && (await s.get(key)) === id) await s.delete(key);
+}
+const WAIT_DAYS = 14; // requests nobody answered expire, so they can't hold team numbers forever
+const livePending = (x: Space) => x.status === "pending" && Date.now() - Date.parse(x.created) < WAIT_DAYS * 864e5;
+const newTv = () => 1 + Math.floor(Math.random() * 1e6); // a reused username never revives an old login
 async function spaceForNum(num: string): Promise<string | null> {
   const n = clip(num, 6).replace(/\D/g, "").replace(/^0+/, "");
   if (!n) return null;
@@ -209,8 +232,8 @@ async function allSpaces(): Promise<Space[]> {
 }
 // Names and bumper colors of every approved team: the only thing spaces can see of each other.
 async function directory() {
-  const teams: (TeamInfo & { space: string })[] = [];
-  for (const x of await allSpaces()) if (x.status === "approved") for (const t of x.teams) teams.push({ ...t, space: x.name });
+  const teams: (TeamInfo & { space: string; sid: string })[] = [];
+  for (const x of await allSpaces()) if (x.status === "approved") for (const t of x.teams) teams.push({ ...t, space: x.name, sid: x.id });
   return teams;
 }
 
@@ -654,7 +677,7 @@ async function signupIn(req: Request, context: Context, body: any) {
   const newTry = await tryOnce(limitKey("newacct", clientId(req, context)), LIMITS.newAccounts); // counts accounts made
   const newWait = newTry.wait;
   if (newWait) return json({ error: `Lots of accounts were just made on this network. Try again in ${newWait} minute${newWait === 1 ? "" : "s"}, or ask a lead to make yours.` }, 429);
-  const rec: UserRec = { name, salt: "", hash: "", created: new Date().toISOString(), tv: 0 };
+  const rec: UserRec = { name, salt: "", hash: "", created: new Date().toISOString(), tv: newTv() };
   setPw(rec, pw);
   const { modified } = await usersStore().setJSON(user, rec, { onlyIfNew: true });
   if (!modified) {
@@ -665,7 +688,7 @@ async function signupIn(req: Request, context: Context, body: any) {
   const alert = notifyAdminsOfJoin().catch((e) => console.error(e));
   if (typeof (context as any)?.waitUntil === "function") (context as any).waitUntil(alert);
   else await alert;
-  return json({ token: await makeToken(user, 0), user, name, admin: isAdmin(user, rec, owner), owner: user === owner });
+  return json({ token: await makeToken(user, rec.tv ?? 0), user, name, admin: isAdmin(user, rec, owner), owner: user === owner });
 }
 
 // The team number decides which space to sign in to. No number means The R.O.C.K. (older app versions).
@@ -782,7 +805,7 @@ async function makeBackup(by: string) {
     if (Object.keys(v).length) votes[e.id] = v;
   }
   return {
-    app: "rock-scout-notes", version: 1, made: new Date().toISOString(), by,
+    app: "rock-scout-notes", version: 1, space: sp(), made: new Date().toISOString(), by,
     notes: await allNotes(), events: ev, schedules, picklists, votes, settings: await getSettings(), users,
   };
 }
@@ -791,6 +814,8 @@ async function restoreBackup(req: Request) {
   const b: any = await req.json().catch(() => null);
   if (!b || typeof b !== "object" || b.app !== "rock-scout-notes" || b.version !== 1)
     return json({ error: "That file isn't a Scout Notes backup." }, 400);
+  // A backup only goes back into the team space it came from (older backups are all The R.O.C.K.'s).
+  if ((typeof b.space === "string" ? b.space : LEGACY) !== sp()) return json({ error: "That backup is from a different team's space." }, 400);
   const added = { notes: 0, accounts: 0, events: 0, schedules: 0 };
 
   // Notes: put back any that are missing, exactly as they were.
@@ -934,7 +959,7 @@ async function adminAction(req: Request, me: string, owner: string) {
     const pw = clip(body.password, 200);
     if (!USER_RE.test(user)) return json({ error: "Username: 3–20 letters, numbers or _" }, 400);
     if (pw.length < 6) return json({ error: "Password needs at least 6 characters" }, 400);
-    const rec: UserRec = { name, salt: "", hash: "", created: new Date().toISOString(), tv: 0, assigned: pw, createdBy: me };
+    const rec: UserRec = { name, salt: "", hash: "", created: new Date().toISOString(), tv: newTv(), assigned: pw, createdBy: me };
     setPw(rec, pw);
     const { modified } = await usersStore().setJSON(user, rec, { onlyIfNew: true });
     if (!modified) return json({ error: "That username is taken" }, 409);
@@ -1047,10 +1072,10 @@ async function spaceRequest(req: Request, context: Context) {
   for (const x of teams) {
     const owner = await spaceForNum(x.num);
     if (owner) return undo(json({ error: `Team ${x.num} already has a space. Ask its lead for the team code.` }, 409));
-    if (all.some((y) => y.status === "pending" && y.teams.some((z) => z.num === x.num)))
+    if (all.some((y) => livePending(y) && y.teams.some((z) => z.num === x.num)))
       return undo(json({ error: `Someone already asked for a space for team ${x.num}. It's waiting for approval.` }, 409));
   }
-  if (all.filter((y) => y.status === "pending").length >= MAX_WAITING) return undo(json({ error: "Lots of teams are waiting for approval right now. Try again in a few days." }, 429));
+  if (all.filter(livePending).length >= MAX_WAITING) return undo(json({ error: "Lots of teams are waiting for approval right now. Try again in a few days." }, 429));
   const id = "t" + randomBytes(5).toString("hex");
   const salt = randomBytes(16).toString("hex");
   const rec: Space = {
@@ -1062,20 +1087,25 @@ async function spaceRequest(req: Request, context: Context) {
   return json({ ok: true, message: `Thanks! Your request for ${name} is in. Once it's approved, sign in with team number ${teams[0].num} and the owner login you just made.` });
 }
 const spaceView = async (x: Space) => ({
-  ...publicSpace(x), status: x.status, created: x.created, decided: x.decided ?? null, contact: x.contact,
+  ...publicSpace(x), status: x.status === "pending" && !livePending(x) ? "expired" : x.status, created: x.created, decided: x.decided ?? null, contact: x.contact,
   owner: x.pendingOwner?.name ?? null,
   members: x.status === "approved" ? (await spaceCtx.run(x.id, () => usersStore().list())).blobs.length : 0,
 });
 async function siteSpaces(req: Request) {
   if (req.method === "GET") return json({ spaces: await Promise.all((await allSpaces()).map(spaceView)) });
   const body = await readBody(req);
+  const now = new Date().toISOString();
+  if (body.action === "rejectAll") {
+    let n = 0;
+    for (const x of await allSpaces()) if (x.status === "pending" && typeof (await updateSpace(x.id, (c) => (c.status === "pending" ? { ...c, status: "rejected", decided: now, pendingOwner: null } : "done"))) !== "string") n++;
+    return json({ ok: true, message: `Turned down ${n} waiting request${n === 1 ? "" : "s"}.` });
+  }
   const id = clip(body.id, 24);
   const x = await getSpace(id);
   if (!x || id === LEGACY) return json({ error: "Unknown team space" }, 404);
-  const save = (next: Space) => spacesStore().setJSON(`space-${id}`, next);
-  const now = new Date().toISOString();
   if (body.action === "approve") {
     if (x.status !== "pending" || !x.pendingOwner) return json({ error: "That request isn't waiting for approval" }, 400);
+    if (!livePending(x)) return json({ error: `That request is more than ${WAIT_DAYS} days old. Ask them to send a new one.` }, 400);
     // Claim each team number; stop if another space got one first.
     const claimed: string[] = [];
     for (const t of x.teams) {
@@ -1087,25 +1117,45 @@ async function siteSpaces(req: Request) {
       claimed.push(t.num);
     }
     const po = x.pendingOwner;
+    // Only one decision can win (two taps, or approve and turn down at the same moment).
+    const won = await updateSpace(id, (c) => (c.status === "pending" && c.pendingOwner ? { ...c, status: "approved", decided: now, pendingOwner: null } : "That request was already handled."));
+    if (typeof won === "string") {
+      const cur = await getSpace(id);
+      if (cur?.status !== "approved") await syncNums(id, []);
+      return json({ error: won }, 409);
+    }
     const code = newCode();
     await spaceCtx.run(id, async () => {
-      await usersStore().setJSON(po.user, { name: po.name, salt: po.salt, hash: po.hash, created: now, tv: 0, admin: true } as UserRec, { onlyIfNew: true });
+      await usersStore().setJSON(po.user, { name: po.name, salt: po.salt, hash: po.hash, created: now, tv: newTv(), admin: true } as UserRec, { onlyIfNew: true });
       await configStore().setJSON("owner", { user: po.user, since: now, from: "approval" });
       await saveSettings({ signupsOpen: true });
       await setTeamCode(code);
     });
-    await save({ ...x, status: "approved", decided: now, pendingOwner: null });
     return json({ ok: true, message: `${x.name} is approved. Their owner can sign in with team number ${x.teams[0].num}.` });
   }
   if (body.action === "reject") {
-    if (x.status !== "pending") return json({ error: "That request isn't waiting for approval" }, 400);
-    await save({ ...x, status: "rejected", decided: now, pendingOwner: null });
+    const r = await updateSpace(id, (c) => (c.status === "pending" ? { ...c, status: "rejected", decided: now, pendingOwner: null } : "That request isn't waiting for approval"));
+    if (typeof r === "string") return json({ error: r }, 409);
     return json({ ok: true, message: `Turned down ${x.name}'s request.` });
   }
   if (body.action === "suspend" || body.action === "restore") {
-    if (!["approved", "suspended"].includes(x.status)) return json({ error: "Only approved spaces can be turned off or on" }, 400);
-    await save({ ...x, status: body.action === "suspend" ? "suspended" : "approved", decided: now });
-    return json({ ok: true, message: body.action === "suspend" ? `${x.name} is turned off. Its members are signed out until you turn it back on.` : `${x.name} is back on.` });
+    const to = body.action === "suspend" ? "suspended" : "approved";
+    const r = await updateSpace(id, (c) => (["approved", "suspended"].includes(c.status) ? { ...c, status: to, decided: now } : "Only approved spaces can be turned off or on"));
+    if (typeof r === "string") return json({ error: r }, 400);
+    return json({ ok: true, message: to === "suspended" ? `${x.name} is turned off. Its members are signed out until you turn it back on.` : `${x.name} is back on.` });
+  }
+  if (body.action === "addTeam") {
+    // New team numbers for an approved space go through the site owner.
+    const [t] = cleanTeams([{ num: body.num, name: body.name, bg: "#555b66", fg: "#ffffff" }]);
+    if (!t || !t.name) return json({ error: "Give the team number and its name." }, 400);
+    if (x.status !== "approved") return json({ error: "Only approved spaces can get more team numbers" }, 400);
+    if (x.teams.length >= 6) return json({ error: "A space can have up to 6 team numbers." }, 400);
+    if (await spaceForNum(t.num)) return json({ error: `Team ${t.num} already has a space.` }, 409);
+    if ((await allSpaces()).some((y) => livePending(y) && y.teams.some((z) => z.num === t.num))) return json({ error: `Team ${t.num} is in a request waiting for approval.` }, 409);
+    const r: any = await spacesStore().set(`num-${t.num}`, id, { onlyIfNew: true });
+    if (r?.modified === false) return json({ error: `Team ${t.num} was just taken.` }, 409);
+    const next = await updateSpace(id, (c) => ({ ...c, teams: [...c.teams.filter((y) => y.num !== t.num), t].slice(0, 6) }));
+    return json({ ok: true, message: `Added team ${t.num} to ${x.name}. Their owner can set its bumper colors.`, space: typeof next === "string" ? null : publicSpace(next) });
   }
   return json({ error: "Unknown action" }, 400);
 }
@@ -1125,23 +1175,19 @@ async function spaceSettings(req: Request, user: string, owner: string, admin: b
   const teams = cleanTeams(body.teams);
   if (!teams.length) return json({ error: "Keep at least one team number." }, 400);
   if (teams.some((x) => !x.name)) return json({ error: "Give each team number its team name." }, 400);
-  // A new team number must not belong to another space.
-  for (const t of teams) {
-    const other = await spaceForNum(t.num);
-    if (other && other !== sp()) return json({ error: `Team ${t.num} already belongs to another team's space.` }, 409);
-  }
-  const added: string[] = [];
-  for (const t of teams) {
+  // Owners can rename, recolor and drop numbers. Adding a number needs the site owner, who runs
+  // The R.O.C.K.'s space and so can add numbers there directly.
+  const fresh = teams.filter((t) => !sx.teams.some((o) => o.num === t.num));
+  if (fresh.length && sp() !== LEGACY) return json({ error: `Adding team ${fresh[0].num} needs the site owner's OK. Ask them to add it to your space.` }, 403);
+  for (const t of fresh) {
+    if ((await spaceForNum(t.num)) && (await spaceForNum(t.num)) !== sp()) return json({ error: `Team ${t.num} already belongs to another team's space.` }, 409);
+    if ((await allSpaces()).some((y) => livePending(y) && y.teams.some((z) => z.num === t.num))) return json({ error: `Team ${t.num} is in a request waiting for approval.` }, 409);
     const r: any = await spacesStore().set(`num-${t.num}`, sp(), { onlyIfNew: true });
-    if (r?.modified === false && (await spacesStore().get(`num-${t.num}`)) !== sp()) {
-      for (const n of added) await spacesStore().delete(`num-${n}`);
-      return json({ error: `Team ${t.num} was just taken by another team's space.` }, 409);
-    }
-    if (r?.modified !== false) added.push(t.num);
+    if (r?.modified === false && (await spacesStore().get(`num-${t.num}`)) !== sp()) return json({ error: `Team ${t.num} was just taken by another team's space.` }, 409);
   }
-  for (const old of sx.teams) if (!teams.some((t) => t.num === old.num) && (await spacesStore().get(`num-${old.num}`)) === sp()) await spacesStore().delete(`num-${old.num}`);
-  const next: Space = { ...sx, name, teams };
-  await spacesStore().setJSON(`space-${sp()}`, next);
+  const next = await updateSpace(sp(), (cur) => ({ ...cur, name, teams })); // keeps the current status
+  if (typeof next === "string") return json({ error: next }, 409);
+  await syncNums(sp(), next.teams.map((t) => t.num));
   return json({ ok: true, space: publicSpace(next), message: "Team settings saved." });
 }
 

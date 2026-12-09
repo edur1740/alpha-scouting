@@ -305,7 +305,8 @@ res("the R.O.C.K. 'lead' password works in the new team",(await call("POST","/ap
 const bk=(await call("GET","/api/backup",null,botTok))[1];
 res("the new team's backup includes R.O.C.K. data",bk.notes.length===1&&!bk.users.some((u:any)=>u.user==="kid"));
 // Team settings
-res("the new team claims team 144 in its settings",(await call("POST","/api/space",{action:"save",name:"Test Bots",teams:[{num:"144",name:"x",bg:"#000000",fg:"#ffffff"}]},botTok))[0]===409);
+res("the new team claims team 144 in its settings",[403,409].includes((await call("POST","/api/space",{action:"save",name:"Test Bots",teams:[{num:"7777",name:"Test Bots",bg:"#000000",fg:"#ffffff"},{num:"144",name:"x",bg:"#000000",fg:"#ffffff"}]},botTok))[0]));
+res("the new team claims a free number (254) without the site owner",(await call("POST","/api/space",{action:"save",name:"Test Bots",teams:[{num:"7777",name:"Test Bots",bg:"#000000",fg:"#ffffff"},{num:"254",name:"Cheesy",bg:"#000000",fg:"#ffffff"}]},botTok))[0]===403);
 res("a scout changes team settings",(await call("POST","/api/space",{action:"save",name:"Hacked",teams:[{num:"7777",name:"x"}]},botKid))[0]===403);
 const [ss]=await call("POST","/api/space",{action:"save",name:"Test Bots",teams:[{num:"7777",name:"Test Bots",bg:"#ff00ff",fg:"#000000"}]},botTok);
 const dir1=(await call("GET","/api/directory"))[1].teams;
@@ -320,4 +321,36 @@ fine("turned back on, the same sign-in works again",(await call("GET","/api/note
 const [,nc]=await call("POST","/api/space",{action:"newCode"},rockTok);
 fine("The R.O.C.K.'s new code works for sign-up",(await call("POST","/api/signup",{code:nc.code,username:"newrock1",password:"abcdef"},undefined,"6.6.8.1"))[0]===200);
 res("The R.O.C.K.'s old code from Netlify after making a new one",(await call("POST","/api/signup",{code:"test-code-123",username:"newrock2",password:"abcdef"},undefined,"6.6.8.2"))[0]===401);
+
+// --- second stress test ---
+const sid=bot.id;
+// suspend while a settings save is in flight
+const pSave=call("POST","/api/space",{action:"save",name:"Test Bots",teams:[{num:"7777",name:"Test Bots",bg:"#123456",fg:"#ffffff"}]},botTok);
+await call("POST","/api/spaces",{action:"suspend",id:sid},rockTok);
+await pSave;
+res("a turned-off team undoes it with a settings save at the same moment",(await call("GET","/api/notes",null,botTok))[0]===401);
+await call("POST","/api/spaces",{action:"restore",id:sid},rockTok);
+// approve and turn down at the same moment
+const [,cg]=await ask({agree:true,name:"Race Team",teams:[{num:"6001",name:"Race",bg:"#000000",fg:"#ffffff"}],owner:{username:"racer",password:"RacePass1"},contact:{}},"6.7.1.1");
+const race=(await call("GET","/api/spaces",null,rockTok))[1].spaces.find((x:any)=>x.name==="Race Team");
+const rr=await Promise.all([call("POST","/api/spaces",{action:"approve",id:race.id},rockTok),call("POST","/api/spaces",{action:"reject",id:race.id},rockTok),call("POST","/api/spaces",{action:"approve",id:race.id},rockTok)]);
+res("approve, turn down and approve again all at once",rr.filter(r=>r[0]===200).length===1,rr.map(r=>r[0]).join(","));
+// site owner adds a number for a team
+fine("the site owner adds team 7779 to the new team",(await call("POST","/api/spaces",{action:"addTeam",id:sid,num:"7779",name:"Test Bots C"},rockTok))[0]===200&&(await call("POST","/api/login",{team:"7779",username:"botlead",password:"BotPass123"},undefined,"6.7.2.1"))[0]===200);
+// a backup from one space restored into another
+const bkA=(await call("GET","/api/backup",null,botTok))[1];
+res("a backup from another team restored into The R.O.C.K.",(await call("POST","/api/backup",bkA,rockTok))[0]===400);
+res("a R.O.C.K. backup restored into another team",(await call("POST","/api/backup",(await call("GET","/api/backup",null,rockTok))[1],botTok))[0]===400);
+// a deleted username reused
+const [,kz]=await call("POST","/api/signup",{code:bsp.code,username:"zed1",password:"zedpass1"},undefined,"6.7.3.1");
+await call("POST","/api/account",{action:"delete",password:"zedpass1"},kz.token,"6.7.3.1");
+await call("POST","/api/signup",{code:bsp.code,username:"zed1",password:"other123"},undefined,"6.7.3.2");
+res("an old login works again after its deleted username is reused",(await call("GET","/api/me",null,kz.token))[0]===401);
+// The R.O.C.K. gives up a number
+await call("POST","/api/space",{action:"save",name:"R.O.C.K.",teams:[{num:"144",name:"Operation Orange",bg:"#ff6a13",fg:"#ffffff"}]},rockTok);
+fine("The R.O.C.K. gives up 325 and it stays given up",(await call("POST","/api/login",{team:"325",username:"lead",password:LEADPW},undefined,"6.7.4.1"))[0]===404);
+await call("POST","/api/space",{action:"save",name:"R.O.C.K.",teams:[{num:"144",name:"Operation Orange",bg:"#ff6a13",fg:"#ffffff"},{num:"325",name:"Respawn Robotics",bg:"#1e6fe8",fg:"#ffffff"}]},rockTok);
+fine("and can take it back",(await call("POST","/api/login",{team:"325",username:"lead",password:LEADPW},undefined,"6.7.4.2"))[0]===200);
+const dirx=(await call("GET","/api/directory"))[1].teams;
+fine("the public team list tells spaces apart by id, not by name",dirx.every((t:any)=>typeof t.sid==="string"));
 }

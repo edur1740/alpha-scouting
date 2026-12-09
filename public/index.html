@@ -36,7 +36,7 @@ LAYOUT: one column up to 720px; composer, filters, feed.
 [hidden]{display:none!important}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--fb);overflow-x:clip}
 h1,h2{font-family:var(--fh)}
-header{background:#111;color:#fff;padding:14px max(4vw,14px) 12px;border-bottom:6px solid;border-image:linear-gradient(90deg,var(--or) 0 50%,var(--blue) 50% 100%) 1;position:relative;overflow:hidden}
+header{background:#111;color:#fff;padding:14px max(4vw,14px) 12px;border-bottom:6px solid;border-image:linear-gradient(90deg,var(--s1,var(--or)) 0 50%,var(--s2,var(--blue)) 50% 100%) 1;position:relative;overflow:hidden}
 header::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 0% 0%,rgba(255,106,19,.28),transparent 55%),radial-gradient(120% 90% at 100% 0%,rgba(30,111,232,.32),transparent 55%);pointer-events:none}
 header>*{position:relative}
 header h1{margin:0;font-size:32px;line-height:1.05}
@@ -376,8 +376,8 @@ header .hd,header nav{max-width:720px;margin-left:auto;margin-right:auto}
   .who #whoName{display:none}
   nav{flex-wrap:nowrap;overflow-x:auto;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent);padding-right:36px!important}
 }
-.who button{white-space:nowrap}
-@media(max-width:600px){header h1{font-size:16px;white-space:nowrap}.brand{gap:7px;min-width:0}.brand .bot{width:20px}.who{gap:4px}.who button{padding:0 7px}}
+.who button{white-space:nowrap;flex-shrink:0}
+@media(max-width:600px){header h1{font-size:16px;white-space:nowrap}.brand{gap:7px;min-width:0;flex:1 1 0}.brand>div{min-width:0}.who{flex-shrink:0}.brand .bot{width:20px}.who{gap:4px}.who button{padding:0 7px}}
 /* 4: tag toggles: good and bad calls look different */
 .tags button[data-tag="Pick them"]{border-color:#e0893f}
 .tags button[data-tag="Avoid"],.tags button[data-tag="Broke down"],.tags button[data-tag="Penalties"]{border-color:#d9a19b}
@@ -719,12 +719,12 @@ header .hd,header nav{max-width:720px;box-sizing:border-box;padding-left:max(4vw
 
 <script>
 {
-const APP_V="23";
+const APP_V="24";
 /* ---------- teams: names and bumper colors ----------
    HOME = the signed-in team space's own numbers. DIR = every approved team's number, name and bumper
    colors (the only thing team spaces can see of each other), used to color team numbers everywhere. */
 const ROCK=[{num:"144",name:"Operation Orange",bg:"#ff6a13",fg:"#ffffff"},{num:"325",name:"Respawn Robotics",bg:"#1e6fe8",fg:"#ffffff"}];
-let DIR=[],HOME=["144","325"];
+let DIR=[],HOME=["144","325"];const HD_TEAMS=document.getElementById("hdTeams").innerHTML;
 const spaceId=()=>{const p=auth&&auth.token?auth.token.split("."):[];return p.length===5?p[0]:"rock"};
 const myU=()=>auth?(spaceId()==="rock"?auth.user:spaceId()+"/"+auth.user):""; // who owns an unsent change on this phone
 const teamInfo=t=>(auth&&auth.space&&(auth.space.teams||[]).find(x=>x.num===t))||DIR.find(x=>x.num===t)||null;
@@ -766,7 +766,10 @@ $("aGo").addEventListener("click",go);
 ["aTeam","aCode","aUser","aPw"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter")go()}));
 $("out").addEventListener("click",()=>{
   const waiting=pendingNotes().length+pendOps.filter(mineOnly).length+pendVotes.filter(mineOnly).length+pendSched.filter(mineOnly).length;
-  ["auth","pick","mySched","joinSeen"].forEach(k=>store.del(k));
+  ["auth","pick","mySched","joinSeen","cachedNotes","events","curEv","matches","draft"].forEach(k=>store.del(k)); // the next person may be on another team
+  notes=[];events=[];curEv=null;matchCache={};HOME=ROCK.map(t=>t.num);
+  $("hdName").textContent="R.O.C.K. Scout Notes";document.title="R.O.C.K. Scout Notes";$("hdTeams").innerHTML=HD_TEAMS;
+  document.documentElement.style.removeProperty("--s1");document.documentElement.style.removeProperty("--s2");
   Object.keys(localStorage).filter(k=>k.startsWith("sched-")).forEach(k=>store.del(k)); // leads' views of the schedule
   pk=null;pkCache={};grid=null;store.set("preview",false);auth=null;shareToken();
   ["pkAdmin","pkList","pkMsg","schGrid","schMine","schList","schForm","schOwner","userList","myList","spaceBox","siteBox"].forEach(id=>{$(id).innerHTML=""}); // nothing of the last person's screens stays behind
@@ -1463,7 +1466,7 @@ const bumperHtml=list=>list.map(t=>`<div class="bumper tc" style="--tb:${okColor
 // The sign-in screen shows the bumpers of the team number typed in (or The R.O.C.K.'s).
 function authBumpers(){
   const n=$("aTeam").value.replace(/\D/g,"");
-  const group=num=>{const hit=DIR.find(x=>x.num===num);return hit?DIR.filter(x=>x.space===hit.space):null};
+  const group=num=>{const hit=DIR.find(x=>x.num===num);return hit?DIR.filter(x=>(x.sid||x.space)===(hit.sid||hit.space)):null};
   let list=group("144")||ROCK;
   if(mode==="in"&&n)list=group(n)||[{num:n,name:"",bg:"#555b66",fg:"#ffffff"}];
   $("authBumpers").innerHTML=bumperHtml(list);
@@ -1471,6 +1474,8 @@ function authBumpers(){
 $("aTeam").addEventListener("input",authBumpers);
 function setSpace(sx){
   auth.space=sx;HOME=(sx.teams||[]).map(t=>t.num);store.set("auth",auth);
+  const ts=(sx.teams||[]).filter(t=>okColor(t.bg)),r=document.documentElement.style; // the header stripe in this team's own colors
+  if(ts.length){r.setProperty("--s1",ts[0].bg);r.setProperty("--s2",ts[ts.length-1].bg)}else{r.removeProperty("--s1");r.removeProperty("--s2")}
   $("hdName").textContent=`${sx.name} Scout Notes`;document.title=`${sx.name} Scout Notes`;
   $("hdTeams").innerHTML=(sx.teams||[]).map(t=>`<a class="tb tc tc-${esc(t.num)}" href="#team-${esc(t.num)}"><b>${esc(t.num)}</b>${esc(t.name)}</a>`).join("");
   paintTeams();
@@ -1482,10 +1487,10 @@ function teamRowsHtml(list,pre){return list.map((t,i)=>`<div class="trow" data-i
   <div class="f cl"><label for="${pre}b${i}">Bumper</label><input id="${pre}b${i}" data-k="bg" type="color" value="${okColor(t.bg)?t.bg:"#555b66"}"></div>
   <div class="f cl"><label for="${pre}f${i}">Number</label><input id="${pre}f${i}" data-k="fg" type="color" value="${okColor(t.fg)?t.fg:"#ffffff"}"></div>
   ${list.length>1?`<button class="rm" data-rm="${i}" aria-label="Remove team row ${i+1}" title="Remove">✕</button>`:"<span></span>"}</div>`).join("")}
-function teamEditor(boxId,previewId,addId,list){
+function teamEditor(boxId,previewId,addId,list,canAdd=true){
   const ed={list};
   ed.preview=()=>{$(previewId).innerHTML=bumperHtml(ed.list.filter(t=>t.num||t.name))};
-  ed.render=()=>{$(boxId).innerHTML=teamRowsHtml(ed.list,boxId);ed.preview();$(addId).hidden=ed.list.length>=6};
+  ed.render=()=>{$(boxId).innerHTML=teamRowsHtml(ed.list,boxId);ed.preview();$(addId).hidden=!canAdd||ed.list.length>=6};
   $(boxId).addEventListener("input",e=>{
     const r=e.target.closest(".trow"),k=e.target.dataset.k;if(!r||!k)return;
     let v=e.target.value;if(k==="num"){v=v.replace(/\D/g,"");if(e.target.value!==v)e.target.value=v}
@@ -1528,10 +1533,11 @@ function renderSpaceBox(d){
       <div class="f" style="margin-top:10px"><label for="sbName">Team name</label><input id="sbName" maxlength="40" value="${esc(sx.name)}"></div>
       <div id="sbTeams" style="margin-top:10px"></div>
       <div class="addrow" style="margin:0 0 10px"><button id="sbAdd">+ Add another team number</button></div>
+      ${spaceId()==="rock"?"":`<p class="msg" style="margin:0 0 10px">To add another team number, ask the person who runs the site. You can rename, recolor or remove numbers here.</p>`}
       <button class="pri" id="sbSave">Save team settings</button></details>`:`<p class="msg" style="margin:4px 0 0">Only your team's owner can change the team settings or code.</p>`}
     <p class="msg" id="sbMsg"></p></section>`;
   if(!owner){$("sbPreview").innerHTML=bumperHtml(sx.teams);return}
-  const ed=teamEditor("sbTeams","sbPreview","sbAdd",sx.teams.map(t=>({...t})));ed.render();
+  const ed=teamEditor("sbTeams","sbPreview","sbAdd",sx.teams.map(t=>({...t})),spaceId()==="rock");ed.render();
   $("sbSave").addEventListener("click",async()=>{
     const teams=ed.list.filter(t=>t.num||t.name);
     if(!teams.length||teams.some(t=>!t.num||!t.name)){$("sbMsg").textContent="Fill in each team's number and name.";return}
@@ -1553,27 +1559,38 @@ async function loadSiteBox(){
 }
 const shortDate=t=>t?new Date(t).toLocaleDateString([],{month:"short",day:"numeric",year:"numeric"}):"";
 function renderSiteBox(list){
-  const wait=list.filter(x=>x.status==="pending"),live=list.filter(x=>x.id!=="rock"&&["approved","suspended"].includes(x.status)),no=list.filter(x=>x.status==="rejected");
-  const label={pending:["wait","Waiting"],approved:["ok","On"],suspended:["off","Turned off"],rejected:["off","Turned down"]};
+  const wait=list.filter(x=>x.status==="pending"),live=list.filter(x=>x.id!=="rock"&&["approved","suspended"].includes(x.status)),no=list.filter(x=>["rejected","expired"].includes(x.status));
+  const label={pending:["wait","Waiting"],approved:["ok","On"],suspended:["off","Turned off"],rejected:["off","Turned down"],expired:["off","Too old"]};
   const card=x=>`<div class="spcard"><h3>${esc(x.name)} <span class="badge ${label[x.status][0]}">${label[x.status][1]}</span></h3>
     <div class="bumpers">${bumperHtml(x.teams)}</div>
-    <p class="msg" style="margin:0">${x.status==="pending"?`Asked ${shortDate(x.created)} · owner login: <b>${esc(x.owner||"")}</b>`:`${x.members} account${x.members===1?"":"s"} · ${x.status==="rejected"?"turned down":"since"} ${shortDate(x.decided||x.created)}`}${x.contact&&(x.contact.name||x.contact.email)?` · contact: ${esc([x.contact.name,x.contact.email].filter(Boolean).join(", "))}`:""}</p>
+    <p class="msg" style="margin:0">${x.status==="pending"?`Asked ${shortDate(x.created)} · owner login: <b>${esc(x.owner||"")}</b>`:`${x.members} account${x.members===1?"":"s"} · ${x.status==="rejected"?"turned down":x.status==="expired"?"asked":"since"} ${shortDate(x.decided||x.created)}`}${x.contact&&(x.contact.name||x.contact.email)?` · contact: ${esc([x.contact.name,x.contact.email].filter(Boolean).join(", "))}`:""}</p>
     ${x.contact&&x.contact.note?`<p style="margin:6px 0 0">“${esc(x.contact.note)}”</p>`:""}
-    <div class="uacts" style="margin-top:8px">${x.status==="pending"?`<button class="pri" data-sa="approve" data-id="${esc(x.id)}">Approve</button><button data-sa="reject" data-id="${esc(x.id)}">Turn down</button>`:x.status==="approved"?`<button data-sa="suspend" data-id="${esc(x.id)}">Turn off</button>`:x.status==="suspended"?`<button data-sa="restore" data-id="${esc(x.id)}">Turn back on</button>`:""}</div></div>`;
+    <div class="uacts" style="margin-top:8px">${x.status==="pending"?`<button class="pri" data-sa="approve" data-id="${esc(x.id)}">Approve</button><button data-sa="reject" data-id="${esc(x.id)}">Turn down</button>`:x.status==="approved"?`<button data-sa="suspend" data-id="${esc(x.id)}">Turn off</button>${x.teams.length<6?`<button data-sa="addTeam" data-id="${esc(x.id)}">Add a team number</button>`:""}`:x.status==="suspended"?`<button data-sa="restore" data-id="${esc(x.id)}">Turn back on</button>`:""}</div></div>`;
   $("siteBox").innerHTML=`<section class="card"><h2 class="tm" style="margin:0 0 4px;font-size:22px">Team spaces</h2>
     <p class="msg" style="margin:0 0 10px">Only you see this, because you run the site. ${wait.length?`<b>${wait.length} waiting for approval.</b>`:"No requests waiting."}</p>
     ${wait.map(card).join("")}
+    ${wait.length>1?`<div class="uacts"><button data-sa="rejectAll">Turn down all ${wait.length}</button></div>`:""}
+    <div id="addBox" hidden style="margin-top:10px"><div class="f"><label for="addNum">Team number to add</label><input id="addNum" inputmode="numeric" maxlength="6"></div><div class="f"><label for="addName">Its team name</label><input id="addName" maxlength="40"></div><div class="uacts"><button class="pri" id="addGo">Add it</button><button id="addCancel">Cancel</button></div></div>
     ${live.length?`<h3 style="margin:14px 0 6px">Teams using the app (${live.length})</h3>${live.map(card).join("")}`:""}
-    ${no.length?`<details><summary style="cursor:pointer;min-height:36px">Turned down (${no.length})</summary>${no.map(card).join("")}</details>`:""}
+    ${no.length?`<details><summary style="cursor:pointer;min-height:36px">Turned down or too old (${no.length})</summary><p class="msg">Requests nobody answers in 14 days get too old and stop holding their team numbers.</p>${no.map(card).join("")}</details>`:""}
     <p class="msg" id="saMsg"></p></section>`;
 }
 $("siteBox").addEventListener("click",async e=>{
   const b=e.target.closest("[data-sa]");if(!b)return;
   const act=b.dataset.sa;
-  if(act!=="approve"&&act!=="restore"&&!b.dataset.armed){b.dataset.armed="1";b.textContent=act==="reject"?"Tap again to turn down":"Tap again to turn off";return}
+  if(act==="addTeam"){$("addBox").hidden=false;$("addBox").dataset.id=b.dataset.id;$("addBox").scrollIntoView({block:"center"});$("addNum").focus();return}
+  if(act!=="approve"&&act!=="restore"&&!b.dataset.armed){b.dataset.armed="1";b.textContent=act==="reject"?"Tap again to turn down":act==="rejectAll"?"Tap again to turn them all down":"Tap again to turn off";return}
   b.disabled=true;
   try{const r=await api("POST","/api/spaces",{action:act,id:b.dataset.id});await loadSiteBox();$("saMsg").textContent=r.message;loadDir()}
   catch(err){b.disabled=false;$("saMsg").textContent=err.error||"Couldn't do that. Check your connection."}
+});
+
+$("siteBox").addEventListener("click",async e=>{
+  if(e.target.id==="addCancel"){$("addBox").hidden=true;return}
+  if(e.target.id!=="addGo")return;
+  const g=e.target;g.disabled=true;
+  try{const r=await api("POST","/api/spaces",{action:"addTeam",id:$("addBox").dataset.id,num:$("addNum").value.trim(),name:$("addName").value.trim()});await loadSiteBox();$("saMsg").textContent=r.message;loadDir()}
+  catch(err){g.disabled=false;$("saMsg").textContent=err.error||"Couldn't do that. Check your connection."}
 });
 
 /* ---------- join alerts ---------- */
