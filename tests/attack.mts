@@ -31,8 +31,8 @@ res("token edited to say username 'lead'",(await call("GET","/api/admin",null,["
 res("token with made-up signature",(await call("GET","/api/notes",null,t.slice(0,3).join(".")+".AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA"))[0]===401);
 res("token expiry pushed to year 3000",(await call("GET","/api/notes",null,[t[0],t[1],"32503680000000",t[3]].join(".")))[0]===401);
 res("no token at all",(await call("GET","/api/notes"))[0]===401);
-await call("POST","/api/admin",{action:"reset",user:"kid",password:"NewKid123"},lead.token);
-res("kid's old token after the owner resets the password",(await call("GET","/api/notes",null,kid.token))[0]===401);
+const kc=(await call("POST","/api/admin",{action:"resetcode",user:"kid"},lead.token))[1].code;await call("POST","/api/resetpw",{username:"kid",code:kc,password:"NewKid123"},undefined,"1.1.9.9");
+res("kid's old token after they reset their password with a code",(await call("GET","/api/notes",null,kid.token))[0]===401);
 const [,k3]=await call("POST","/api/login",{username:"kid",password:"NewKid123"},undefined,"1.1.1.2");
 
 console.log("=== Scout trying admin powers ===");
@@ -306,8 +306,7 @@ fine("they pick their own password and get a fresh login",spS===200&&!!sp.token&
 res("the lead's password after they picked their own",(await call("POST","/api/login",{username:"handout",password:"Hand1234"},undefined,"1.1.8.2"))[0]===401);
 res("changing a password without the current one later",(await call("POST","/api/account",{action:"setpw",newPassword:"Sneaky123"},sp.token))[0]===401);
 fine("changing it with the current one",(await call("POST","/api/account",{action:"setpw",password:"MyOwn123",newPassword:"MyOwn456"},sp.token))[0]===200);
-const [rsS2,rs2]=await call("POST","/api/admin",{action:"reset",user:"handout",password:"Again123"},lead.token);
-fine("a lead reset shows the new password once and asks them to pick again",rsS2===200&&rs2.password==="Again123"&&((await call("GET","/api/admin",null,lead.token))[1].users.find((u:any)=>u.user==="handout")||{}).mustChange===true);
+res("a lead types a new password for someone (they'd know it)",(await call("POST","/api/admin",{action:"reset",user:"handout",password:"Again123"},lead.token))[0]===400);
 const meRs=(await call("GET","/api/me",null,lead.token))[1].resets||[];
-fine("the owner sees password resets",meRs.some((r:any)=>r.user==="handout"&&r.kind==="reset")&&meRs.some((r:any)=>r.user==="resetme"&&r.kind==="code")&&meRs.some((r:any)=>r.user==="resetme"&&r.kind==="used"));
+fine("the owner sees password resets",meRs.some((r:any)=>r.user==="resetme"&&r.kind==="code")&&meRs.some((r:any)=>r.user==="resetme"&&r.kind==="used"));
 res("a scout sees the password reset list",!((await call("GET","/api/me",null,sp.token))[1].resets||[]).length);

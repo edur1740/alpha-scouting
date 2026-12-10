@@ -895,17 +895,9 @@ async function adminAction(req: Request, me: string, owner: string) {
       await logReset(me, target, rec.name, "code");
       return json({ ok: true, code, user: target, name: rec.name, message: `Reset code made for ${rec.name}. It works once, for 48 hours.` });
     }
-    case "reset": {
-      const pw = clip(body.password, 200);
-      if (pw.length < 8) return json({ error: "New password needs at least 8 characters" }, 400);
-      setPw(rec, pw);
-      delete rec.assigned;
-      rec.mustChange = true;
-      rec.tv = (rec.tv ?? 0) + 1;
-      await putUser(target, rec);
-      await logReset(me, target, rec.name, "reset");
-      return json({ ok: true, password: pw, message: `${rec.name}'s password is now ${pw}. Give it to them now: it won't be shown again. They've been signed out and will pick their own password when they sign in.` });
-    }
+    case "reset":
+      // Leads can't type a password for someone (they'd know it). They send a reset code instead.
+      return json({ error: "Leads can't set someone's password. Email them a reset code instead, so only they know their new password." }, 400);
     case "signout": {
       rec.tv = (rec.tv ?? 0) + 1;
       await putUser(target, rec);
