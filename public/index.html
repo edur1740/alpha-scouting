@@ -503,7 +503,7 @@ header .hd,header nav{max-width:720px;box-sizing:border-box;padding-left:max(4vw
     <div class="f" id="codeF" hidden><label for="aCode">Team code</label><input id="aCode" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
     <div class="f"><label for="aUser">Username</label><input id="aUser" autocomplete="username" autocapitalize="off" spellcheck="false"></div>
     <div class="f"><label for="aPw">Password</label><input id="aPw" type="password" autocomplete="current-password"></div>
-    <div class="f" id="agreeF" hidden><label class="chk"><input type="checkbox" id="aAgree"> <span>I'm 13 or older, and I've read the <a href="#privacy" class="evlink">privacy page</a> and agree to it</span></label></div>
+    <div class="f" id="agreeF" hidden><label class="chk"><input type="checkbox" id="aAgree"> <span>I'm 13 or older, and I've read the <a href="#privacy" class="evlink">privacy page and terms</a> and agree to them</span></label></div>
     <button class="save" id="aGo">Sign in</button>
     <p class="msg" id="aMsg"></p>
     <p class="msg" id="rLink" style="margin-top:10px"><button class="evlink lnk" id="rOpen">Forgot password? Use a reset code</button></p>
@@ -669,7 +669,22 @@ header .hd,header nav{max-width:720px;box-sizing:border-box;padding-left:max(4vw
       <p>If you forget your password, a lead can email you a one-time reset code. They type your email address into their own email app; Scout Notes never saves it. The code works once and runs out after 48 hours, and only you know the new password you pick.</p>
       <h3>Deleting your data</h3>
       <p>You can delete your account any time below. You choose whether your notes go with it. A team lead can also delete accounts. If you need help, ask your scouting lead.</p>
-      <p class="msg">Creating an account, or tapping "I agree," means you've read this page and agree to it. If it changes in a way that matters, the app will ask you to agree again. This app is meant for members of our high school robotics team. Last updated December 2026.</p>
+      <p class="msg">Creating an account, or tapping "I agree," means you've read this page and the terms below and agree to them. If it changes in a way that matters, the app will ask you to agree again. This app is meant for members of our high school robotics team, and you must be 13 or older to make an account.</p>
+    </section>
+    <section class="card prose" id="terms">
+      <h2 class="tm" style="margin-top:0">Terms of use</h2>
+      <ul>
+        <li><b>Free and as is.</b> R.O.C.K. Scout Notes is a free student project for Team 144 and Team 325. It may have bugs, go down, or change, and we can't promise your data will always be there. The owner can download backups from the Accounts tab.</li>
+        <li><b>Keep notes about robots and play.</b> Write about how teams and robots perform, not personal comments about students, mentors or anyone else. Leads can delete notes that cross the line.</li>
+        <li><b>Play fair.</b> Don't share your login, guess other people's passwords or codes, or try to break the app. If you find a problem, tell a lead.</li>
+        <li><b>If something goes wrong.</b> If we find out someone got into the app's data, we'll tell team leads right away, sign everyone out and help everyone pick new passwords. Don't use a password here that you use anywhere else.</li>
+        <li><b>Limits.</b> As far as the law allows, the students who run Scout Notes aren't responsible for lost notes, missed picks, or other problems that come from using it.</li>
+        <li><b>Questions or worries.</b> Ask your team's lead or mentor. A parent or guardian can ask to have a student's account and notes deleted.</li>
+        <li><b>Not official.</b> Scout Notes isn't made, run or endorsed by FIRST® or The Blue Alliance. FIRST® and FIRST® Robotics Competition are trademarks of FIRST. Match schedules are <a href="https://www.thebluealliance.com" target="_blank" rel="noopener">powered by The Blue Alliance</a>.</li>
+        <li><b>Agreeing.</b> Creating an account, or tapping "I agree," means you've read the privacy page and these terms and agree to them.</li>
+        <li><b>Changes.</b> These terms may be updated; the date below shows the latest version. If a change matters, the app will ask you to agree again.</li>
+      </ul>
+      <p class="msg">Last updated December 2026.</p>
     </section>
     <section class="card" id="meCard" hidden>
       <h2 class="tm" style="margin-top:0;font-size:22px">My account</h2>
@@ -683,7 +698,7 @@ header .hd,header nav{max-width:720px;box-sizing:border-box;padding-left:max(4vw
       <p class="msg" id="delMsg"></p>
     </section>
   </div>
-  <p class="foot"><a href="#privacy">Privacy &amp; my account</a></p>
+  <p class="foot"><a href="#privacy">Privacy, terms &amp; my account</a></p>
 </main>
 
 <script>
