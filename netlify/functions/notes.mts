@@ -87,6 +87,7 @@ type UserRec = {
   createdBy?: string;
   // A one-time reset code a lead emailed the person: only its scrambled form, an expiry and a try count.
   reset?: { salt: string; hash: string; exp: number; tries: number };
+  mustChange?: boolean; // a lead set this password: the person picks their own at next sign-in
   // Which version of the privacy page this person agreed to, and when.
   privacyOk?: string;
   privacyAt?: string;
@@ -577,7 +578,7 @@ async function resetPw(req: Request, context: Context) {
   const a = Buffer.from(hashPw(code, rec.reset.salt), "hex"), b = Buffer.from(rec.reset.hash, "hex");
   if (a.length !== b.length || !timingSafeEqual(a, b)) { rec.reset.tries = (rec.reset.tries || 0) + 1; await putUser(user, rec); return bad(); }
   if (rec.disabled) return json({ error: "This account is turned off. Ask your scouting lead." }, 403);
-  setPw(rec, pw); delete rec.assigned; delete rec.reset; rec.tv = (rec.tv ?? 0) + 1; await putUser(user, rec); // old logins are signed out
+  setPw(rec, pw); delete rec.assigned; delete rec.mustChange; delete rec.reset; rec.tv = (rec.tv ?? 0) + 1; await putUser(user, rec); // old logins are signed out
   await forget(t.t);
   const owner = await getOwner();
   return json({ token: await makeToken(user, rec.tv), user, name: rec.name || user, admin: isAdmin(user, rec, owner), owner: user === owner });
@@ -792,6 +793,7 @@ async function listUsers(me: string) {
     blobs.map(async ({ key }) => {
       const r = (await s.get(key, { type: "json" })) as UserRec | null;
       if (!r) return null;
+      if (r.assigned) { delete r.assigned; r.mustChange = true; await s.setJSON(key, r); } // wipe readable passwords saved by older versions
       return {
         user: key,
         name: r.name || key,
@@ -801,7 +803,8 @@ async function listUsers(me: string) {
         lockedAdmin: envA.includes(key),
         disabled: !!r.disabled,
         assigned: !!r.assigned,
-        password: owner && r.assigned ? r.assigned : null,
+        password: null,
+        mustChange: !!r.mustChange || !!r.assigned,
         notes: counts[key] || 0,
       };
     }),
@@ -836,11 +839,11 @@ async function adminAction(req: Request, me: string, owner: string) {
     const pw = clip(body.password, 200);
     if (!USER_RE.test(user)) return json({ error: "Username: 3–20 letters, numbers or _" }, 400);
     if (pw.length < 6) return json({ error: "Password needs at least 6 characters" }, 400);
-    const rec: UserRec = { name, salt: "", hash: "", created: new Date().toISOString(), tv: 0, assigned: pw, createdBy: me };
+    const rec: UserRec = { name, salt: "", hash: "", created: new Date().toISOString(), tv: 0, mustChange: true, createdBy: me };
     setPw(rec, pw);
     const { modified } = await usersStore().setJSON(user, rec, { onlyIfNew: true });
     if (!modified) return json({ error: "That username is taken" }, 409);
-    return json({ ok: true, message: `Created ${name}. Password: ${pw}` });
+    return json({ ok: true, password: pw, message: `Created ${name}. Their password is ${pw}. Give it to them now: it won't be shown again. They'll pick their own the first time they sign in.` });
   }
 
   const target = clip(body.user, 20).toLowerCase();
@@ -885,10 +888,11 @@ async function adminAction(req: Request, me: string, owner: string) {
       const pw = clip(body.password, 200);
       if (pw.length < 6) return json({ error: "New password needs at least 6 characters" }, 400);
       setPw(rec, pw);
-      rec.assigned = pw;
+      delete rec.assigned;
+      rec.mustChange = true;
       rec.tv = (rec.tv ?? 0) + 1;
       await putUser(target, rec);
-      return json({ ok: true, message: `Password reset for ${rec.name}. They've been signed out.` });
+      return json({ ok: true, password: pw, message: `${rec.name}'s password is now ${pw}. Give it to them now: it won't be shown again. They've been signed out and will pick their own password when they sign in.` });
     }
     case "signout": {
       rec.tv = (rec.tv ?? 0) + 1;
@@ -948,7 +952,7 @@ export default async (req: Request, context: Context) => {
 
     if (path === "/api/me") {
       const st = await getSettings();
-      return json({ user, name: rec.name || user, admin, owner: user === owner, scheduleOn: st.scheduleOn, pickView: st.pickView, pickVote: st.pickVote, pickMove: st.pickMove, joins: admin ? await recentJoins() : [], privacyOk: rec.privacyOk === PRIVACY_VERSION });
+      return json({ user, name: rec.name || user, admin, owner: user === owner, scheduleOn: st.scheduleOn, pickView: st.pickView, pickVote: st.pickVote, pickMove: st.pickMove, joins: admin ? await recentJoins() : [], privacyOk: rec.privacyOk === PRIVACY_VERSION, mustChange: !!rec.mustChange || !!rec.assigned });
     }
     if (path === "/api/agree" && req.method === "POST") {
       // Someone who already had an account agrees to the current privacy page.
@@ -964,6 +968,20 @@ export default async (req: Request, context: Context) => {
     if (path === "/api/account" && req.method === "POST") {
       // A scout deletes their own account (password required).
       const body: any = await readBody(req);
+      if (body.action === "setpw") {
+        // Pick your own password. Right after a lead set one, no current password is needed.
+        const np = clip(body.newPassword, 200);
+        if (np.length < 6) return json({ error: "Your new password needs at least 6 characters." }, 400);
+        const fresh = await getUser(user);
+        if (!fresh) return json({ error: "Please sign in" }, 401);
+        if (!fresh.mustChange && !fresh.assigned) {
+          if (!((() => { const a = Buffer.from(hashPw(clip(body.password, 200), fresh.salt), "hex"), b = Buffer.from(fresh.hash, "hex"); return a.length === b.length && timingSafeEqual(a, b); })())) return json({ error: "Your current password isn't right." }, 401);
+        }
+        setPw(fresh, np);
+        delete fresh.assigned; delete fresh.mustChange; fresh.tv = (fresh.tv ?? 0) + 1; // signs out other devices
+        await usersStore().setJSON(user, fresh);
+        return json({ ok: true, token: await makeToken(user, fresh.tv), message: "Your new password is saved." });
+      }
       if (body.action !== "delete") return json({ error: "Unknown action" }, 400);
       if (user === owner) return json({ error: "You're the owner. Give ownership to someone else on the Accounts tab first." }, 400);
       const userNetKey = limitKey("usernet", `${user}|${clientId(req, context)}`);

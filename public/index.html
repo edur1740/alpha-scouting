@@ -520,6 +520,15 @@ header .hd,header nav{max-width:720px;box-sizing:border-box;padding-left:max(4vw
     
   </section>
 
+  <section class="card gate" id="pwGate" hidden>
+    <h2 class="tm" style="margin-top:0">Pick your own password</h2>
+    <p class="msg" style="margin:0 0 12px">A lead set the password you just used. Choose a new one that only you know.</p>
+    <div class="f"><label for="pgPw">New password (6+ characters)</label><input id="pgPw" type="password" autocomplete="new-password"></div>
+    <div class="f"><label for="pgPw2">Type it again</label><input id="pgPw2" type="password" autocomplete="new-password"></div>
+    <button class="save" id="pgGo">Save my password</button>
+    <p class="msg" id="pgMsg"></p>
+  </section>
+
   <section class="card gate" id="agreeGate" hidden>
     <h2 class="tm" style="margin-top:0">One quick thing</h2>
     <p class="msg" style="margin:0 0 12px">Before you keep scouting, read what this app stores about you and who can see it.</p>
@@ -636,7 +645,7 @@ header .hd,header nav{max-width:720px;box-sizing:border-box;padding-left:max(4vw
       <p>R.O.C.K. Scout Notes is a scouting tool for Team 144 Operation Orange and Team 325 Respawn Robotics. It's free, has no ads, and doesn't track you.</p>
       <h3>What we store</h3>
       <ul>
-        <li><b>Your account:</b> the username you pick (often your first and last name) and your password. Passwords are scrambled so they can't be read back, unless a team lead set or reset it for you, in which case the team owner can see it so they can hand out logins.</li>
+        <li><b>Your account:</b> the username you pick (often your first and last name) and your password. Passwords are scrambled so nobody can read them back, not even team leads. If a lead sets a password for you, you pick your own the first time you sign in.</li>
         <li><b>What you scout:</b> your notes, tags, team and match numbers, and the time you saved them.</li>
         <li><b>Team setup:</b> events, team lists, the scouting schedule and the picklist that leads enter.</li>
         <li><b>Picklist votes:</b> if leads turn voting on, the teams you mark "Pick" or "Don't pick". Only leads can see who voted which way.</li>
@@ -653,7 +662,7 @@ header .hd,header nav{max-width:720px;box-sizing:border-box;padding-left:max(4vw
       <h3>Who can see what</h3>
       <ul>
         <li><b>Everyone on the team</b> can see notes, who wrote them, the team list and the schedule.</li>
-        <li><b>Leads (owner and admins)</b> can also manage accounts. Only the owner can see passwords that leads set.</li>
+        <li><b>Leads (owner and admins)</b> can also manage accounts. Nobody can see passwords.</li>
       </ul>
       <p>The app runs on Netlify, which hosts the site and keeps standard server logs.</p>
       <h3>Reset codes</h3>
@@ -700,7 +709,7 @@ async function api(method,path,body,qs=""){
 /* ---------- auth ---------- */
 function setMode(m){mode=m;$("tIn").setAttribute("aria-pressed",m==="in");$("tUp").setAttribute("aria-pressed",m==="up");$("codeF").hidden=m!=="up";$("agreeF").hidden=m!=="up";$("aGo").textContent=m==="in"?"Sign in":"Create account";$("aPw").autocomplete=m==="in"?"current-password":"new-password";$("aMsg").textContent="";const sl=document.querySelector(".switchMode");if(sl)sl.textContent=m==="up"?"Already have an account? Sign in":"New scout? Create an account"}
 $("tIn").addEventListener("click",()=>setMode("in"));$("tUp").addEventListener("click",()=>setMode("up"));
-function showAuth(m){$("agreeGate").hidden=true;$("auth").hidden=false;$("app").hidden=true;$("nav").hidden=true;$("who").hidden=true;clearInterval(timer);if(m)$("aMsg").textContent=m}
+function showAuth(m){$("agreeGate").hidden=true;$("pwGate").hidden=true;$("auth").hidden=false;$("app").hidden=true;$("nav").hidden=true;$("who").hidden=true;clearInterval(timer);if(m)$("aMsg").textContent=m}
 async function go(){
   const u=$("aUser").value.trim(),p=$("aPw").value;
   if(!u||!p){$("aMsg").textContent="Fill in your username and password.";return}
@@ -745,7 +754,7 @@ function start(){
   $("auth").hidden=true;$("app").hidden=false;$("nav").hidden=false;$("who").hidden=false;
   applyRoles();setWho();
   shareToken();
-  reRoute=true;api("GET","/api/me").then(d=>{auth.realAdmin=!!d.admin;auth.realOwner=!!d.owner;auth.scheduleOn=!!d.scheduleOn;auth.pickView=!!d.pickView;auth.pickVote=!!d.pickVote;auth.pickMove=!!d.pickMove;auth.name=d.name;auth.needAgree=d.privacyOk===false;applyRoles();loadEvents();setWho();showJoins(d.joins||[]);if(auth.needAgree)route();
+  reRoute=true;api("GET","/api/me").then(d=>{auth.realAdmin=!!d.admin;auth.realOwner=!!d.owner;auth.scheduleOn=!!d.scheduleOn;auth.pickView=!!d.pickView;auth.pickVote=!!d.pickVote;auth.pickMove=!!d.pickMove;auth.name=d.name;auth.needAgree=d.privacyOk===false;auth.needPw=!!d.mustChange;applyRoles();loadEvents();setWho();showJoins(d.joins||[]);if(auth.needAgree)route();
     if(["#picklist","#schedule","#myschedule"].includes(location.hash))route();if(!auth.admin&&location.hash==="#accounts")location.hash="#scout"}).catch(()=>{});
   fillEventSelects();evBanner();
   route();showPending();refresh();
@@ -886,7 +895,7 @@ function renderUsers(){
   const cards=list.map(u=>{
     const self=u.user===auth.user,role=roleOf(u);
     const canManage=iAmOwner?!self:role==="scout";
-    const pwRow=iAmOwner?(u.password?`<div class="pwrow"><span>Password:</span><code class="pw" data-pw="${esc(u.password)}">••••••••</code><button data-a="showPw">Show</button><button data-a="copyPw">Copy</button></div>`:`<div class="pwrow msg">Password chosen by ${self?"you":"the scout"}, so it's hidden. ${self?"":"Reset it to set one you can see."}</div>`):"";
+    const pwRow=canManage&&u.mustChange?`<div class="pwrow msg">Hasn't picked their own password yet. They'll be asked to when they sign in.</div>`:"";
     const acts=[
       canManage?`<button data-a="mailOpen">Email a reset code</button>`:"",
       canManage?`<button data-a="resetOpen">Reset password</button>`:"",
@@ -902,7 +911,7 @@ function renderUsers(){
       ${acts?`<div class="uacts">${acts}</div>`:""}
       <div class="upanel" data-p="reset" hidden><div class="f"><label>New password for ${esc(u.name)}</label><input type="text" class="npw" autocomplete="off" value="${esc(genPw())}"></div><button data-a="reset" class="pri">Set password</button></div>
       <div class="upanel" data-p="mail" hidden><div class="f" style="flex:1 1 220px"><label>${esc(u.name)}'s email</label><input type="email" class="memail" autocomplete="off" placeholder="name@example.com"></div><button data-a="mailGo" class="pri">Write the email</button><p class="msg" style="margin:0;flex:1 1 100%">Scout Notes doesn't save this address. It only goes into the email, which opens in your own email app. ${esc(u.name)} uses the code to pick a new password only they know.</p><div class="mailout" style="flex:1 1 100%" hidden></div></div>
-      <div class="upanel" data-p="transfer" hidden><p class="msg" style="margin:0;flex:1 1 220px">${esc(u.name)} becomes the owner and sees passwords. You become an admin.</p><button data-a="transfer" class="danger">Yes, make ${esc(u.name)} owner</button></div>
+      <div class="upanel" data-p="transfer" hidden><p class="msg" style="margin:0;flex:1 1 220px">${esc(u.name)} becomes the owner. You become an admin.</p><button data-a="transfer" class="danger">Yes, make ${esc(u.name)} owner</button></div>
       <div class="upanel" data-p="del" hidden><label class="chk"><input type="checkbox" class="withNotes"> Also delete their ${u.notes} note${u.notes===1?"":"s"}</label><button data-a="delete" class="danger">Yes, delete ${esc(u.name)}</button></div>
     </section>`}).join("");
   setTimeout(renderAlerts,0);
@@ -1512,6 +1521,21 @@ async function useCode(){
 $("rGo").addEventListener("click",useCode);
 ["rUser","rCode","rPw"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter")useCode()}));
 
+/* ---------- picking your own password after a lead set one ---------- */
+async function savePw(){
+  const a=$("pgPw").value,b2=$("pgPw2").value;
+  if(a.length<6){$("pgMsg").textContent="Use at least 6 characters.";return}
+  if(a!==b2){$("pgMsg").textContent="The two passwords don't match.";return}
+  $("pgGo").disabled=true;$("pgMsg").textContent="Saving…";
+  try{const d=await api("POST","/api/account",{action:"setpw",newPassword:a});
+    auth.token=d.token;auth.needPw=false;store.set("auth",auth);shareToken&&shareToken();
+    $("pgPw").value=$("pgPw2").value="";$("pgMsg").textContent="";location.hash="#scout";route();
+  }catch(e){$("pgMsg").textContent=e.status?e.error:"Can't connect. Check your internet and try again."}
+  $("pgGo").disabled=false;
+}
+$("pgGo").addEventListener("click",savePw);
+["pgPw","pgPw2"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter")savePw()}));
+
 /* ---------- agreeing to the privacy page ---------- */
 const PRIVACY_VERSION="2026-12";
 $("gGo").addEventListener("click",async()=>{
@@ -1579,6 +1603,8 @@ function route(){
   if(!(auth&&auth.token)){ // signed out: only the sign-in screen or the privacy page
     $("v-privacy").hidden=v!=="privacy";$("auth").hidden=v==="privacy";if(v==="privacy"){showPrivacy();window.scrollTo(0,0)}return;
   }
+  $("pwGate").hidden=!auth.needPw;
+  if(auth.needPw){$("app").hidden=true;$("nav").hidden=true;$("agreeGate").hidden=true;return} // pick a password first
   $("agreeGate").hidden=!(auth.needAgree&&v!=="privacy");
   if(auth.needAgree){ // hasn't agreed to the privacy page yet: only the gate or the privacy page
     $("app").hidden=v!=="privacy";$("nav").hidden=true;

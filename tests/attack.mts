@@ -289,3 +289,21 @@ const [,rc2]=await call("POST","/api/admin",{action:"resetcode",user:"resetme"},
 for(let i=0;i<5;i++)await call("POST","/api/resetpw",{username:"resetme",code:"BBBBBBBB",password:"NewPass2"},undefined,"1.1.5."+i);
 res("guessing a code 5 times kills it",(await call("POST","/api/resetpw",{username:"resetme",code:rc2.code,password:"NewPass2"},undefined,"1.1.6.1"))[0]===400);
 fine("team codes ignore capitals",(await call("POST","/api/signup",{agree:true,code:"TEST-CODE-123",username:"capscode",password:"Caps1234"},undefined,"1.1.7.1"))[0]===200);
+
+console.log("=== Nobody sees passwords ===");
+const [crS,cr]=await call("POST","/api/admin",{action:"create",user:"handout",name:"handout",password:"Hand1234"},lead.token);
+fine("making an account shows the password once",crS===200&&cr.password==="Hand1234");
+const [,lst2]=await call("GET","/api/admin",null,lead.token);
+const ho=(lst2.users||[]).find((u:any)=>u.user==="handout")||{};
+res("the account list showing a password",!ho.password&&!JSON.stringify(lst2).includes("Hand1234"));
+fine("the list says they still need to pick their own",ho.mustChange===true);
+const [,hoTok]=await call("POST","/api/login",{username:"handout",password:"Hand1234"},undefined,"1.1.8.1");
+fine("/api/me asks them to pick a password",(await call("GET","/api/me",null,hoTok.token))[1].mustChange===true);
+res("picking a too-short password",(await call("POST","/api/account",{action:"setpw",newPassword:"abc"},hoTok.token))[0]===400);
+const [spS,sp]=await call("POST","/api/account",{action:"setpw",newPassword:"MyOwn123"},hoTok.token);
+fine("they pick their own password and get a fresh login",spS===200&&!!sp.token&&(await call("GET","/api/me",null,sp.token))[1].mustChange===false);
+res("the lead's password after they picked their own",(await call("POST","/api/login",{username:"handout",password:"Hand1234"},undefined,"1.1.8.2"))[0]===401);
+res("changing a password without the current one later",(await call("POST","/api/account",{action:"setpw",newPassword:"Sneaky123"},sp.token))[0]===401);
+fine("changing it with the current one",(await call("POST","/api/account",{action:"setpw",password:"MyOwn123",newPassword:"MyOwn456"},sp.token))[0]===200);
+const [rsS2,rs2]=await call("POST","/api/admin",{action:"reset",user:"handout",password:"Again123"},lead.token);
+fine("a lead reset shows the new password once and asks them to pick again",rsS2===200&&rs2.password==="Again123"&&((await call("GET","/api/admin",null,lead.token))[1].users.find((u:any)=>u.user==="handout")||{}).mustChange===true);
