@@ -512,7 +512,7 @@ header .hd,header nav{max-width:720px;box-sizing:border-box;padding-left:max(4vw
       <p class="msg" style="margin:0 0 8px">Your scouting lead can email you a reset code. Enter it here and pick a new password.</p>
       <div class="f"><label for="rUser">Username</label><input id="rUser" autocomplete="username" autocapitalize="off" spellcheck="false"></div>
       <div class="f"><label for="rCode">Reset code</label><input id="rCode" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false"></div>
-      <div class="f"><label for="rPw">New password (6+ characters)</label><input id="rPw" type="password" autocomplete="new-password"></div>
+      <div class="f"><label for="rPw">New password (8+ characters)</label><input id="rPw" type="password" autocomplete="new-password"></div>
       <button class="save" id="rGo">Set new password</button>
       <p class="msg" id="rMsg"></p>
       <p class="msg" style="margin-top:10px"><button class="evlink lnk" id="rBack">← Back to sign in</button></p>
@@ -523,7 +523,7 @@ header .hd,header nav{max-width:720px;box-sizing:border-box;padding-left:max(4vw
   <section class="card gate" id="pwGate" hidden>
     <h2 class="tm" style="margin-top:0">Pick your own password</h2>
     <p class="msg" style="margin:0 0 12px">A lead set the password you just used. Choose a new one that only you know.</p>
-    <div class="f"><label for="pgPw">New password (6+ characters)</label><input id="pgPw" type="password" autocomplete="new-password"></div>
+    <div class="f"><label for="pgPw">New password (8+ characters)</label><input id="pgPw" type="password" autocomplete="new-password"></div>
     <div class="f"><label for="pgPw2">Type it again</label><input id="pgPw2" type="password" autocomplete="new-password"></div>
     <button class="save" id="pgGo">Save my password</button>
     <p class="msg" id="pgMsg"></p>
@@ -1537,7 +1537,7 @@ $("rGo").addEventListener("click",useCode);
 /* ---------- picking your own password after a lead set one ---------- */
 async function savePw(){
   const a=$("pgPw").value,b2=$("pgPw2").value;
-  if(a.length<6){$("pgMsg").textContent="Use at least 6 characters.";return}
+  if(a.length<8){$("pgMsg").textContent="Use at least 8 characters.";return}
   if(a!==b2){$("pgMsg").textContent="The two passwords don't match.";return}
   $("pgGo").disabled=true;$("pgMsg").textContent="Saving…";
   try{const d=await api("POST","/api/account",{action:"setpw",newPassword:a});

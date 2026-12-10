@@ -536,7 +536,7 @@ async function signup(req: Request, context: Context) {
   const user = name.toLowerCase();
   const pw = clip(body.password, 200);
   if (!USER_RE.test(user)) return json({ error: "Username: 3–20 letters, numbers or _" }, 400);
-  if (pw.length < 6) return json({ error: "Password needs at least 6 characters" }, 400);
+  if (pw.length < 8) return json({ error: "Password needs at least 8 characters" }, 400);
   // Names listed in ADMINS are for leads. Only the very first account (the owner setting up) may sign up as one;
   // after that the owner makes those accounts on the Accounts tab, so nobody with the team code can grab them.
   const envA = envAdmins();
@@ -571,7 +571,7 @@ async function resetPw(req: Request, context: Context) {
   const code = clip(body.code, 40).toUpperCase().replace(/[^A-Z0-9]/g, "");
   const pw = clip(body.password, 200);
   const bad = () => json({ error: "That username and reset code don't match, or the code ran out. Ask your scouting lead for a new one." }, 400);
-  if (pw.length < 6) { await forget(t.t); return json({ error: "New password needs at least 6 characters" }, 400); }
+  if (pw.length < 8) { await forget(t.t); return json({ error: "New password needs at least 8 characters" }, 400); }
   const rec = USER_RE.test(user) ? await getUser(user) : null;
   if (!rec || !rec.reset) return bad();
   if (Date.now() > rec.reset.exp || (rec.reset.tries || 0) >= 5) { delete rec.reset; await putUser(user, rec); return bad(); }
@@ -838,7 +838,7 @@ async function adminAction(req: Request, me: string, owner: string) {
     const user = name.toLowerCase();
     const pw = clip(body.password, 200);
     if (!USER_RE.test(user)) return json({ error: "Username: 3–20 letters, numbers or _" }, 400);
-    if (pw.length < 6) return json({ error: "Password needs at least 6 characters" }, 400);
+    if (pw.length < 8) return json({ error: "Password needs at least 8 characters" }, 400);
     const rec: UserRec = { name, salt: "", hash: "", created: new Date().toISOString(), tv: 0, mustChange: true, createdBy: me };
     setPw(rec, pw);
     const { modified } = await usersStore().setJSON(user, rec, { onlyIfNew: true });
@@ -886,7 +886,7 @@ async function adminAction(req: Request, me: string, owner: string) {
     }
     case "reset": {
       const pw = clip(body.password, 200);
-      if (pw.length < 6) return json({ error: "New password needs at least 6 characters" }, 400);
+      if (pw.length < 8) return json({ error: "New password needs at least 8 characters" }, 400);
       setPw(rec, pw);
       delete rec.assigned;
       rec.mustChange = true;
@@ -971,7 +971,7 @@ export default async (req: Request, context: Context) => {
       if (body.action === "setpw") {
         // Pick your own password. Right after a lead set one, no current password is needed.
         const np = clip(body.newPassword, 200);
-        if (np.length < 6) return json({ error: "Your new password needs at least 6 characters." }, 400);
+        if (np.length < 8) return json({ error: "Your new password needs at least 8 characters." }, 400);
         const fresh = await getUser(user);
         if (!fresh) return json({ error: "Please sign in" }, 401);
         if (!fresh.mustChange && !fresh.assigned) {

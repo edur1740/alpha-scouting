@@ -55,7 +55,7 @@ const big="A".repeat(2_000_000);
 const [bs,bj]=await call("POST","/api/notes",{notes:[{id:"bignote001",team:"5",text:big}]},k3.token);
 const bn=(await call("GET","/api/notes",null,lead.token))[1].notes.find((x:any)=>x.id==="bignote001");
 res("2 MB note to fill up storage",!bn||bn.text.length<=2000,"stored length = "+(bn?bn.text.length:0));
-res("taking over an existing username at sign-up",[403,409].includes((await call("POST","/api/signup",{agree:true,code:"test-code-123",username:"LEAD",password:"abcdef"},undefined,"3.3.3.4"))[0]));
+res("taking over an existing username at sign-up",[403,409].includes((await call("POST","/api/signup",{agree:true,code:"test-code-123",username:"LEAD",password:"abcdefgh"},undefined,"3.3.3.4"))[0]));
 
 console.log("=== Delete my account ===");
 const [,v1]=await call("POST","/api/signup",{agree:true,code:"test-code-123",username:"victim",password:"Victim123"},undefined,"4.4.4.1");
@@ -195,7 +195,7 @@ const codes=await Promise.all(Array.from({length:30},(_,i)=>call("POST","/api/si
 res("30 team-code guesses sent all at once",codes.filter(r=>r[0]===401).length<=6,`${codes.filter(r=>r[0]===401).length} checked`);
 fine("the real scout still logs in after the burst, from their own network",(await call("POST","/api/login",{username:"para1",password:"RightPass1"},undefined,"5.5.5.1"))[0]===200);
 // Lead names in ADMINS
-res("a scout signs up as a lead name from ADMINS (frank)",(await call("POST","/api/signup",{agree:true,code:"test-code-123",username:"Frank",password:"abcdef"},undefined,"5.5.7.1"))[0]===403);
+res("a scout signs up as a lead name from ADMINS (frank)",(await call("POST","/api/signup",{agree:true,code:"test-code-123",username:"Frank",password:"abcdefgh"},undefined,"5.5.7.1"))[0]===403);
 fine("the owner can still make frank's account",(await call("POST","/api/admin",{action:"create",user:"frank",password:"Frank123"},lead.token,"1.1.1.1"))[0]===200);
 // Malformed bodies
 for(const p of ["/api/picklist?event=evtest01","/api/schedule?event=evtest01","/api/events","/api/notes","/api/admin"]){
@@ -300,7 +300,7 @@ fine("the list says they still need to pick their own",ho.mustChange===true);
 const [,hoTok]=await call("POST","/api/login",{username:"handout",password:"Hand1234"},undefined,"1.1.8.1");
 fine("/api/me asks them to pick a password",(await call("GET","/api/me",null,hoTok.token))[1].mustChange===true);
 res("keeping the password the lead gave them",(await call("POST","/api/account",{action:"setpw",newPassword:"Hand1234"},hoTok.token))[0]===400);
-res("picking a too-short password",(await call("POST","/api/account",{action:"setpw",newPassword:"abc"},hoTok.token))[0]===400);
+res("picking a too-short password",(await call("POST","/api/account",{action:"setpw",newPassword:"Abc1234"},hoTok.token))[0]===400);
 const [spS,sp]=await call("POST","/api/account",{action:"setpw",newPassword:"MyOwn123"},hoTok.token);
 fine("they pick their own password and get a fresh login",spS===200&&!!sp.token&&(await call("GET","/api/me",null,sp.token))[1].mustChange===false);
 res("the lead's password after they picked their own",(await call("POST","/api/login",{username:"handout",password:"Hand1234"},undefined,"1.1.8.2"))[0]===401);
