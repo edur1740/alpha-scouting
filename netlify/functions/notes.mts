@@ -85,6 +85,8 @@ type UserRec = {
   // Shown to the owner so they can hand logins out.
   assigned?: string;
   createdBy?: string;
+  // A one-time reset code a lead emailed the person: only its scrambled form, an expiry and a try count.
+  reset?: { salt: string; hash: string; exp: number; tries: number };
   // Which version of the privacy page this person agreed to, and when.
   privacyOk?: string;
   privacyAt?: string;
@@ -526,7 +528,7 @@ async function signup(req: Request, context: Context) {
   if (!(await signupsOpen())) return json({ error: "Sign-up is closed. Ask your scouting lead for a login." }, 403);
   const codeTry = await tryOnce(limitKey("code", clientId(req, context)), LIMITS.code);
   if (codeTry.wait) return tooMany(codeTry.wait);
-  if (!code || clip(body.code, 100).trim() !== code) return json({ error: "Wrong team code" }, 401); // the try stays counted
+  if (!code || clip(body.code, 100).trim().toLowerCase() !== code.toLowerCase()) return json({ error: "Wrong team code" }, 401); // the try stays counted
   if (body.agree !== true) return json({ error: "Read the privacy page and tick the box to agree first." }, 400);
   await forget(codeTry.t);
   const name = clip(body.username, 20).trim();
@@ -559,6 +561,28 @@ async function signup(req: Request, context: Context) {
   return json({ token: await makeToken(user, 0), user, name, admin: isAdmin(user, rec, owner), owner: user === owner });
 }
 
+// Someone uses a reset code a lead emailed them, and picks their own new password.
+async function resetPw(req: Request, context: Context) {
+  const body = await readBody(req);
+  const t = await tryOnce(limitKey("resetcode", clientId(req, context)), LIMITS.code * 2);
+  if (t.wait) return tooMany(t.wait);
+  const user = clip(body.username, 20).trim().toLowerCase();
+  const code = clip(body.code, 40).toUpperCase().replace(/[^A-Z0-9]/g, "");
+  const pw = clip(body.password, 200);
+  const bad = () => json({ error: "That username and reset code don't match, or the code ran out. Ask your scouting lead for a new one." }, 400);
+  if (pw.length < 6) { await forget(t.t); return json({ error: "New password needs at least 6 characters" }, 400); }
+  const rec = USER_RE.test(user) ? await getUser(user) : null;
+  if (!rec || !rec.reset) return bad();
+  if (Date.now() > rec.reset.exp || (rec.reset.tries || 0) >= 5) { delete rec.reset; await putUser(user, rec); return bad(); }
+  const a = Buffer.from(hashPw(code, rec.reset.salt), "hex"), b = Buffer.from(rec.reset.hash, "hex");
+  if (a.length !== b.length || !timingSafeEqual(a, b)) { rec.reset.tries = (rec.reset.tries || 0) + 1; await putUser(user, rec); return bad(); }
+  if (rec.disabled) return json({ error: "This account is turned off. Ask your scouting lead." }, 403);
+  setPw(rec, pw); delete rec.assigned; delete rec.reset; rec.tv = (rec.tv ?? 0) + 1; await putUser(user, rec); // old logins are signed out
+  await forget(t.t);
+  const owner = await getOwner();
+  return json({ token: await makeToken(user, rec.tv), user, name: rec.name || user, admin: isAdmin(user, rec, owner), owner: user === owner });
+}
+
 async function login(req: Request, context: Context) {
   const body = await readBody(req);
   const user = clip(body.username, 20).trim().toLowerCase();
@@ -580,7 +604,7 @@ async function login(req: Request, context: Context) {
   if (a.length !== b.length || !timingSafeEqual(a, b)) return fail();
   // A correct password: this try doesn't count, and this network's count for this account is cleared.
   await Promise.all([forget(tries[0].t), forget(tries[2].t), clearTries(userNetKey)]);
-  if (rec.disabled) return json({ error: "This account is turned off. Ask an admin." }, 403);
+  if (rec.disabled) return json({ error: "This account is turned off. Ask your scouting lead." }, 403);
   const owner = await getOwner();
   return json({ token: await makeToken(user, rec.tv ?? 0), user, name: rec.name || user, admin: isAdmin(user, rec, owner), owner: user === owner });
 }
@@ -842,12 +866,21 @@ async function adminAction(req: Request, me: string, owner: string) {
   }
   if ((action === "promote" || action === "demote") && !iAmOwner)
     return json({ error: "Only the owner can add or remove admins" }, 403);
-  if (["reset", "signout", "disable", "enable", "delete"].includes(action) && !canManage)
+  if (["reset", "resetcode", "signout", "disable", "enable", "delete"].includes(action) && !canManage)
     return json({ error: self ? "You can't do that to your own account" : "Only the owner can change admin accounts" }, 403);
   if (target === owner && action !== "signout")
     return json({ error: "Give ownership to someone else first" }, 400);
 
   switch (action) {
+    case "resetcode": {
+      // A one-time code the lead emails to the person. Only a scrambled copy is kept, and no email address.
+      const alpha = "ABCDEFGHJKMNPQRSTUVWXYZ23456789";
+      const code = [...randomBytes(8)].map((x) => alpha[x % alpha.length]).join("");
+      const salt = randomBytes(16).toString("hex");
+      rec.reset = { salt, hash: hashPw(code, salt), exp: Date.now() + 48 * 3600e3, tries: 0 };
+      await putUser(target, rec);
+      return json({ ok: true, code, user: target, name: rec.name, message: `Reset code made for ${rec.name}. It works once, for 48 hours.` });
+    }
     case "reset": {
       const pw = clip(body.password, 200);
       if (pw.length < 6) return json({ error: "New password needs at least 6 characters" }, 400);
@@ -905,6 +938,7 @@ export default async (req: Request, context: Context) => {
   try {
     if (path === "/api/signup" && req.method === "POST") return await signup(req, context);
     if (path === "/api/login" && req.method === "POST") return await login(req, context);
+    if (path === "/api/resetpw" && req.method === "POST") return await resetPw(req, context);
 
     const who = await readToken(req);
     if (!who) return json({ error: "Please sign in" }, 401);
@@ -1078,6 +1112,6 @@ export default async (req: Request, context: Context) => {
 };
 
 export const config: Config = {
-  path: ["/api/notes", "/api/matches", "/api/picklist", "/api/signup", "/api/login", "/api/me", "/api/admin", "/api/schedule", "/api/events", "/api/myschedule", "/api/push", "/api/team", "/api/account", "/api/backup", "/api/agree"],
+  path: ["/api/notes", "/api/matches", "/api/picklist", "/api/signup", "/api/login", "/api/me", "/api/admin", "/api/schedule", "/api/events", "/api/myschedule", "/api/push", "/api/team", "/api/account", "/api/backup", "/api/agree", "/api/resetpw"],
   method: ["GET", "POST", "DELETE"],
 };

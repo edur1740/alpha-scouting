@@ -270,3 +270,22 @@ fine("an account a lead made is asked to agree on first sign-in",(await call("GE
 fine("agreeing to an old privacy page version is refused",(await call("POST","/api/agree",{version:"1999-01"},mb.token))[0]===409);
 res("agreeing without signing in",(await call("POST","/api/agree",{version:"2026-12"}))[0]===401);
 fine("agreeing saves",(await call("POST","/api/agree",{version:"2026-12"},mb.token))[0]===200&&(await call("GET","/api/me",null,mb.token))[1].privacyOk===true);
+
+console.log("=== Emailed reset codes ===");
+await call("POST","/api/admin",{action:"create",user:"resetme",name:"resetme",password:"Reset123"},lead.token);
+const [rcS,rc]=await call("POST","/api/admin",{action:"resetcode",user:"resetme"},lead.token);
+fine("a lead can make a reset code",rcS===200&&/^[A-Z2-9]{8}$/.test(rc.code));
+const [,scoutTok]=await call("POST","/api/login",{username:"resetme",password:"Reset123"},undefined,"1.1.4.1");
+res("a scout making a reset code for someone else",(await call("POST","/api/admin",{action:"resetcode",user:"agreer"},scoutTok.token))[0]===403);
+res("a wrong reset code",(await call("POST","/api/resetpw",{username:"resetme",code:"AAAAAAAA",password:"NewPass1"},undefined,"1.1.4.2"))[0]===400);
+fine("codes ignore spaces and capitals",(await call("POST","/api/resetpw",{username:"resetme",code:" "+rc.code.toLowerCase()+" ",password:"NewPass1"},undefined,"1.1.4.3"))[0]===200);
+res("using the same code twice",(await call("POST","/api/resetpw",{username:"resetme",code:rc.code,password:"Other123"},undefined,"1.1.4.4"))[0]===400);
+res("the old password after a reset",(await call("POST","/api/login",{username:"resetme",password:"Reset123"},undefined,"1.1.4.5"))[0]===401);
+res("old logins after a reset",(await call("GET","/api/me",null,scoutTok.token))[0]===401);
+fine("the new password works",(await call("POST","/api/login",{username:"resetme",password:"NewPass1"},undefined,"1.1.4.6"))[0]===200);
+const [,lst]=await call("GET","/api/admin",null,lead.token);
+fine("the owner can't see a password the person picked with a code",!((lst.users||[]).find((u:any)=>u.user==="resetme")||{}).password);
+const [,rc2]=await call("POST","/api/admin",{action:"resetcode",user:"resetme"},lead.token);
+for(let i=0;i<5;i++)await call("POST","/api/resetpw",{username:"resetme",code:"BBBBBBBB",password:"NewPass2"},undefined,"1.1.5."+i);
+res("guessing a code 5 times kills it",(await call("POST","/api/resetpw",{username:"resetme",code:rc2.code,password:"NewPass2"},undefined,"1.1.6.1"))[0]===400);
+fine("team codes ignore capitals",(await call("POST","/api/signup",{agree:true,code:"TEST-CODE-123",username:"capscode",password:"Caps1234"},undefined,"1.1.7.1"))[0]===200);

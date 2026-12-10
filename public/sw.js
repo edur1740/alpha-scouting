@@ -1,4 +1,4 @@
-const CACHE = "rock-notes-v23";
+const CACHE = "rock-notes-v24";
 const SHELL = ["/", "/index.html", "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/icon-180.png"];
 
 self.addEventListener("install", (e) => {
