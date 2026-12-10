@@ -147,6 +147,7 @@ a.chip{text-decoration:none}
 .joinbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--bon);color:var(--blueD);border:1px solid var(--blue);font-weight:600;border-radius:10px;padding:8px 8px 8px 14px;margin-bottom:12px}
 .joinbar a{color:var(--blueD);margin-left:auto}
 .joinbar button{min-height:36px;font-size:13px}
+.nbub{display:inline-block;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--or);color:#fff;font-size:11px;line-height:18px;text-align:center;margin-left:6px;font-weight:700;vertical-align:middle}.notif{padding:8px 0;border-bottom:1px solid var(--line)}.notif:last-child{border-bottom:0}.notif.new b{color:var(--orD)}.notif .msg{margin:2px 0 0}
 nav a.dotted::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--or);margin-left:6px;vertical-align:middle;box-shadow:0 0 0 2px #111}
 .crewstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
 .cstat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
@@ -524,7 +525,7 @@ header .hd,header nav{max-width:720px;box-sizing:border-box;padding-left:max(4vw
     <div class="brand"><svg class="bot" viewBox="0 0 12 14" shape-rendering="crispEdges" aria-hidden="true"><rect x="4" y="0" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="7" y="0" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="5" y="1" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="6" y="1" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="2" y="2" width="1" height="1" fill="#2a2a2a"/><rect x="3" y="2" width="1" height="1" fill="#2a2a2a"/><rect x="4" y="2" width="1" height="1" fill="#2a2a2a"/><rect x="5" y="2" width="1" height="1" fill="#2a2a2a"/><rect x="6" y="2" width="1" height="1" fill="#2a2a2a"/><rect x="7" y="2" width="1" height="1" fill="#2a2a2a"/><rect x="8" y="2" width="1" height="1" fill="#2a2a2a"/><rect x="9" y="2" width="1" height="1" fill="#2a2a2a"/><rect x="2" y="3" width="1" height="1" fill="#2a2a2a"/><rect x="3" y="3" width="1" height="1" style="fill:var(--b2,#1e6fe8)"/><rect x="4" y="3" width="1" height="1" style="fill:var(--b2,#1e6fe8)"/><rect x="5" y="3" width="1" height="1" style="fill:var(--b2,#1e6fe8)"/><rect x="6" y="3" width="1" height="1" style="fill:var(--b2,#1e6fe8)"/><rect x="7" y="3" width="1" height="1" style="fill:var(--b2,#1e6fe8)"/><rect x="8" y="3" width="1" height="1" style="fill:var(--b2,#1e6fe8)"/><rect x="9" y="3" width="1" height="1" fill="#2a2a2a"/><rect x="2" y="4" width="1" height="1" fill="#2a2a2a"/><rect x="3" y="4" width="1" height="1" style="fill:var(--b2,#1e6fe8)"/><rect x="4" y="4" width="1" height="1" fill="#ffffff"/><rect x="5" y="4" width="1" height="1" style="fill:var(--b2,#1e6fe8)"/><rect x="6" y="4" width="1" height="1" style="fill:var(--b2,#1e6fe8)"/><rect x="7" y="4" width="1" height="1" fill="#ffffff"/><rect x="8" y="4" width="1" height="1" style="fill:var(--b2,#1e6fe8)"/><rect x="9" y="4" width="1" height="1" fill="#2a2a2a"/><rect x="2" y="5" width="1" height="1" fill="#2a2a2a"/><rect x="3" y="5" width="1" height="1" style="fill:var(--b2,#1e6fe8)"/><rect x="4" y="5" width="1" height="1" style="fill:var(--b2,#1e6fe8)"/><rect x="5" y="5" width="1" height="1" style="fill:var(--b2,#1e6fe8)"/><rect x="6" y="5" width="1" height="1" style="fill:var(--b2,#1e6fe8)"/><rect x="7" y="5" width="1" height="1" style="fill:var(--b2,#1e6fe8)"/><rect x="8" y="5" width="1" height="1" style="fill:var(--b2,#1e6fe8)"/><rect x="9" y="5" width="1" height="1" fill="#2a2a2a"/><rect x="2" y="6" width="1" height="1" fill="#2a2a2a"/><rect x="3" y="6" width="1" height="1" fill="#2a2a2a"/><rect x="4" y="6" width="1" height="1" fill="#2a2a2a"/><rect x="5" y="6" width="1" height="1" fill="#2a2a2a"/><rect x="6" y="6" width="1" height="1" fill="#2a2a2a"/><rect x="7" y="6" width="1" height="1" fill="#2a2a2a"/><rect x="8" y="6" width="1" height="1" fill="#2a2a2a"/><rect x="9" y="6" width="1" height="1" fill="#2a2a2a"/><rect x="4" y="7" width="1" height="1" fill="#555"/><rect x="5" y="7" width="1" height="1" fill="#555"/><rect x="6" y="7" width="1" height="1" fill="#555"/><rect x="7" y="7" width="1" height="1" fill="#555"/><rect x="1" y="8" width="1" height="1" style="fill:var(--b2,#1e6fe8)"/><rect x="2" y="8" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="3" y="8" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="4" y="8" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="5" y="8" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="6" y="8" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="7" y="8" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="8" y="8" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="9" y="8" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="10" y="8" width="1" height="1" style="fill:var(--b2,#1e6fe8)"/><rect x="0" y="9" width="1" height="1" style="fill:var(--b2,#1e6fe8)"/><rect x="2" y="9" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="3" y="9" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="4" y="9" width="1" height="1" fill="#ffd166"/><rect x="5" y="9" width="1" height="1" fill="#ffd166"/><rect x="6" y="9" width="1" height="1" fill="#ffd166"/><rect x="7" y="9" width="1" height="1" fill="#ffd166"/><rect x="8" y="9" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="9" y="9" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="11" y="9" width="1" height="1" style="fill:var(--b2,#1e6fe8)"/><rect x="0" y="10" width="1" height="1" style="fill:var(--b2,#1e6fe8)"/><rect x="2" y="10" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="3" y="10" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="4" y="10" width="1" height="1" fill="#ffd166"/><rect x="5" y="10" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="6" y="10" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="7" y="10" width="1" height="1" fill="#ffd166"/><rect x="8" y="10" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="9" y="10" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="11" y="10" width="1" height="1" style="fill:var(--b2,#1e6fe8)"/><rect x="2" y="11" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="3" y="11" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="4" y="11" width="1" height="1" fill="#ffd166"/><rect x="5" y="11" width="1" height="1" fill="#ffd166"/><rect x="6" y="11" width="1" height="1" fill="#ffd166"/><rect x="7" y="11" width="1" height="1" fill="#ffd166"/><rect x="8" y="11" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="9" y="11" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="2" y="12" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="3" y="12" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="4" y="12" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="5" y="12" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="6" y="12" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="7" y="12" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="8" y="12" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="9" y="12" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="2" y="13" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="3" y="13" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="8" y="13" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="9" y="13" width="1" height="1" style="fill:var(--b1,#ff6a13)"/></svg><div><h1 id="hdName">Alpha Scouting</h1><div class="teams2" id="hdTeams"><a class="tb o" href="#team-144"><b>144</b>Operation Orange</a><a class="tb b" href="#team-325"><b>325</b>Respawn Robotics</a></div></div></div>
     <div class="who" id="who" hidden><span id="whoName"></span><button id="pvBtn" hidden>See as scout</button><button id="out">Sign out</button></div>
   </div>
-  <nav id="nav" hidden><a href="#scout" data-v="scout">Scout</a><a href="#teams" data-v="teams">Teams</a><a href="#events" data-v="events">Events</a><a href="#crew" data-v="crew">Scouts</a><a href="#myschedule" data-v="myschedule" id="navMy" hidden>My schedule</a><a href="#schedule" data-v="schedule" id="navSch" hidden>Schedule</a><a href="#picklist" data-v="picklist" id="navPick" hidden>Picklist</a><a href="#accounts" data-v="accounts" id="navAcc" hidden>Accounts</a></nav>
+  <nav id="nav" hidden><a href="#scout" data-v="scout">Scout</a><a href="#teams" data-v="teams">Teams</a><a href="#events" data-v="events">Events</a><a href="#crew" data-v="crew">Scouts</a><a href="#myschedule" data-v="myschedule" id="navMy" hidden>My schedule</a><a href="#schedule" data-v="schedule" id="navSch" hidden>Schedule</a><a href="#picklist" data-v="picklist" id="navPick" hidden>Picklist</a><a href="#accounts" data-v="accounts" id="navAcc" hidden>Accounts</a><a href="#notifs" data-v="notifs" id="navNot" hidden>Notifications<span class="nbub" id="notBub" hidden></span></a></nav>
 </header>
 <main>
   <!-- AUTH -->
@@ -602,7 +603,6 @@ header .hd,header nav{max-width:720px;box-sizing:border-box;padding-left:max(4vw
   <div id="app" hidden>
     <div class="upbar" id="upBar" hidden>Updating to the newest version…</div>
     <div class="joinbar" id="joinBar" hidden><span id="joinText"></span><a href="#accounts" id="joinGo">See accounts</a><button id="joinX">Dismiss</button></div>
-    <div class="joinbar" id="resetBar" hidden><span id="resetText"></span><a href="#accounts" id="resetGo">See accounts</a><button id="resetX">Dismiss</button></div>
     <div class="actbar" id="actBar" hidden></div>
     <div class="pvbar" id="pvBar" hidden><span>You're seeing the app the way a scout does.</span><button id="pvOff">Back to my view</button></div>
     <div class="hint" id="hint" hidden><span id="hintText"></span><button id="hintX">Got it</button></div>
@@ -647,6 +647,11 @@ header .hd,header nav{max-width:720px;box-sizing:border-box;padding-left:max(4vw
     </div>
 
     <!-- TEAM -->
+    <div id="v-notifs" hidden>
+      <section class="card"><h2 class="tm" style="margin:0 0 4px;font-size:22px">Notifications</h2>
+      <p class="msg" style="margin:0 0 8px">New people joining and every password reset. Only you see this, because you're the owner.</p>
+      <div id="notList"></div></section>
+    </div>
     <div id="v-crew" hidden>
       <div class="crewhd"><div><h2 class="tm" style="margin:0">Scouts</h2><p class="msg" id="crewSub" style="margin:2px 0 0"></p></div></div>
       <div class="crewstats" id="crewStats"></div>
@@ -692,7 +697,6 @@ header .hd,header nav{max-width:720px;box-sizing:border-box;padding-left:max(4vw
         <button id="uRefresh">Refresh</button>
       </div>
       <p class="msg" id="uMsg" style="margin:0 0 10px"></p>
-      <div id="resetLog" hidden></div>
       <div id="userList"></div>
     </div>
 
@@ -838,7 +842,7 @@ $("aGo").addEventListener("click",go);
 ["aTeam","aCode","aUser","aPw"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter")go()}));
 $("out").addEventListener("click",()=>{
   const waiting=pendingNotes().length+pendOps.filter(mineOnly).length+pendVotes.filter(mineOnly).length+pendSched.filter(mineOnly).length;
-  ["auth","pick","mySched","joinSeen","resetSeen","cachedNotes","events","curEv","matches","draft","siteAuth","siteTeams"].forEach(k=>store.del(k));$("actBar").hidden=true; // the next person may be on another team
+  ["auth","pick","mySched","joinSeen","notifSeen","cachedNotes","events","curEv","matches","draft","siteAuth","siteTeams"].forEach(k=>store.del(k));$("actBar").hidden=true; // the next person may be on another team
   notes=[];events=[];curEv=null;matchCache={};HOME=ROCK.map(t=>t.num);
   $("hdName").textContent="Alpha Scouting";document.title="Alpha Scouting";$("hdTeams").innerHTML=HD_TEAMS;
   applyTheme(null);
@@ -866,7 +870,7 @@ function setPreview(on){store.set("preview",on);applyRoles();setWho();evEdit=nul
 $("pvBtn").addEventListener("click",()=>setPreview(true));
 $("pvOff").addEventListener("click",()=>setPreview(false));
 function shareToken(){try{caches.open("rock-auth").then(c=>auth&&auth.token?c.put("/__auth",new Response(auth.token)):c.delete("/__auth"))}catch(e){}}
-function setWho(){$("whoName").textContent=auth.name+(auth.preview?" · Scout view":auth.owner?" · Owner":auth.admin?" · Admin":"");$("navAcc").hidden=!auth.admin;$("navSch").hidden=!(auth.admin||auth.scheduleOn);$("navMy").hidden=!(auth.admin||auth.scheduleOn);$("navPick").hidden=!(auth.admin||auth.pickView||auth.pickVote||auth.pickMove)}
+function setWho(){setTimeout(()=>{if(typeof renderNotifs==="function")renderNotifs()});$("whoName").textContent=auth.name+(auth.preview?" · Scout view":auth.owner?" · Owner":auth.admin?" · Admin":"");$("navAcc").hidden=!auth.admin;$("navSch").hidden=!(auth.admin||auth.scheduleOn);$("navMy").hidden=!(auth.admin||auth.scheduleOn);$("navPick").hidden=!(auth.admin||auth.pickView||auth.pickVote||auth.pickMove)}
 function start(){
   $("auth").hidden=true;$("app").hidden=false;$("nav").hidden=false;$("who").hidden=false;$("joinedTeams").hidden=true;
   applyRoles();setWho();if(auth.space)setSpace(auth.space);
@@ -1765,38 +1769,33 @@ $("siteBox").addEventListener("click",async e=>{
 });
 
 /* ---------- join alerts ---------- */
-let lastJoins=[];
-function showJoins(js){
-  lastJoins=js;
-  if(!auth.admin){$("joinBar").hidden=true;$("navAcc").classList.remove("dotted");return}
-  const seen=store.get("joinSeen","resetSeen",null);
-  if(seen===null){store.set("joinSeen","resetSeen",js[0]?js[0].created:"");return}
-  const fresh=js.filter(j=>j.created>seen&&j.user!==auth.user&&j.self!==false);
-  $("navAcc").classList.toggle("dotted",fresh.length>0);
-  if(!fresh.length){$("joinBar").hidden=true;return}
-  const names=fresh.map(j=>j.name);
-  $("joinText").textContent=(names.length>3?names.slice(0,3).join(", ")+` and ${names.length-3} more`:names.join(names.length===2?" and ":", "))+(names.length===1?" just joined.":" just joined.");
-  $("joinBar").hidden=false;
-}
-// The owner hears about every password reset: a banner for new ones, and the list on the Accounts tab.
-let lastResets=[];
+let lastJoins=[],lastResets=[];
 const resetLine=r=>r.kind==="used"?`${r.name} used a reset code to pick a new password`:r.kind==="code"?`${r.by} made a reset code for ${r.name}`:`${r.by} reset ${r.name}'s password`;
-function showResets(rs){
-  lastResets=rs||[];const box=$("resetLog");
-  if(!auth||!auth.owner){$("resetBar").hidden=true;if(box)box.hidden=true;return}
-  if(box){box.hidden=!lastResets.length;box.innerHTML=lastResets.length?`<h3 style="margin:14px 0 6px">Password resets</h3><p class="msg" style="margin:0 0 6px">Only you see this, because you're the owner.</p><ul style="margin:0 0 10px;padding-left:20px">${lastResets.map(r=>`<li>${esc(resetLine(r))} · ${esc(new Date(r.at).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}))}</li>`).join("")}</ul>`:""}
-  const seen=store.get("resetSeen",null);
-  if(seen===null){store.set("resetSeen",lastResets[0]?lastResets[0].at:"");return}
-  const fresh=lastResets.filter(r=>r.at>seen&&r.by!==auth.user);
-  if(!fresh.length){$("resetBar").hidden=true;return}
-  $("resetText").textContent=resetLine(fresh[0])+(fresh.length>1?` (and ${fresh.length-1} more)`:"")+".";
-  $("resetBar").hidden=false;
+function showJoins(js){lastJoins=js||[];$("joinBar").hidden=true;renderNotifs()}
+function showResets(rs){lastResets=rs||[];renderNotifs()}
+function markJoinsSeen(){}
+function notifItems(){
+  const me=auth&&auth.user;
+  return lastJoins.filter(j=>j.user!==me&&j.self!==false).map(j=>({at:j.created,text:`${j.name} made an account`}))
+    .concat(lastResets.filter(r=>r.by!==me).map(r=>({at:r.at,text:resetLine(r)})))
+    .sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,30);
 }
-function markResetsSeen(){if(lastResets[0])store.set("resetSeen",lastResets[0].at);$("resetBar").hidden=true}
-$("resetX").addEventListener("click",markResetsSeen);$("resetGo").addEventListener("click",markResetsSeen);
-function markJoinsSeen(){if(lastJoins[0])store.set("joinSeen","resetSeen",lastJoins[0].created);$("joinBar").hidden=true;$("navAcc").classList.remove("dotted")}
-$("joinX").addEventListener("click",markJoinsSeen);$("joinGo").addEventListener("click",markJoinsSeen);
-setInterval(()=>{if(auth&&auth.token)api("GET","/api/me").then(d=>{auth.scheduleOn=!!d.scheduleOn;auth.pickView=!!d.pickView;auth.pickVote=!!d.pickVote;auth.pickMove=!!d.pickMove;store.set("auth",auth);setWho();if(auth.admin)showJoins(d.joins||[]);showResets(d.resets||[])}).catch(()=>{})},60000);
+function renderNotifs(opening){
+  const show=!!(auth&&auth.owner);$("navNot").hidden=!show;
+  if(!show){$("notBub").hidden=true;return}
+  const items=notifItems();
+  let seen=store.get("notifSeen",null);
+  if(seen===null){seen=items[0]?items[0].at:"";store.set("notifSeen",seen)} // older things aren't new to you
+  const fresh=items.filter(i=>i.at>seen).length;
+  if(opening||location.hash==="#notifs"){
+    $("notList").innerHTML=items.length?items.map(i=>`<div class="notif${i.at>seen?" new":""}"><b>${esc(i.text)}</b><p class="msg">${esc(new Date(i.at).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}))}</p></div>`).join(""):`<div class="empty">Nothing yet.</div>`;
+    if(items[0])store.set("notifSeen",items[0].at);
+    $("notBub").hidden=true;return;
+  }
+  $("notBub").textContent=fresh>9?"9+":String(fresh);$("notBub").hidden=!fresh;
+  $("notBub").setAttribute("aria-label",fresh+" unread");
+}
+setInterval(()=>{if(auth&&auth.token)api("GET","/api/me").then(d=>{auth.scheduleOn=!!d.scheduleOn;auth.pickView=!!d.pickView;auth.pickVote=!!d.pickVote;auth.pickMove=!!d.pickMove;store.set("auth",auth);setWho();if(auth.admin)showJoins(d.joins||[]);showResets(d.resets||[]);renderNotifs()}).catch(()=>{})},60000);
 
 const b64u=s=>{const p="=".repeat((4-s.length%4)%4);const b=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from([...b].map(c=>c.charCodeAt(0)))};
 const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -1842,7 +1841,7 @@ function renderActBar(){
 }
 async function switchAuth(a){
   store.set("auth",a);store.set("preview",false);
-  ["cachedNotes","events","curEv","matches","pick","mySched","draft","joinSeen","resetSeen"].forEach(k=>store.del(k));
+  ["cachedNotes","events","curEv","matches","pick","mySched","draft","joinSeen"].forEach(k=>store.del(k));
   Object.keys(localStorage).filter(k=>k.startsWith("sched-")).forEach(k=>store.del(k));
   for(let i=0;i<60&&LOCAL.saving();i++)await new Promise(r=>setTimeout(r,100)); // let saving finish first
   location.hash="#scout";location.reload();
@@ -1959,7 +1958,7 @@ async function loadMine(){
 /* ---------- routing ---------- */
 function route(){
   const h=location.hash.slice(1);
-  let v=h.startsWith("team-")?"team":h.startsWith("event-")?"event":["teams","accounts","events","schedule","myschedule","crew","privacy","picklist"].includes(h)?h:"scout";
+  let v=h.startsWith("team-")?"team":h.startsWith("event-")?"event":["teams","accounts","events","schedule","myschedule","crew","privacy","picklist","notifs"].includes(h)?h:"scout";
   if(!(auth&&auth.token)){ // signed out: only the sign-in screen or the privacy page
     $("v-privacy").hidden=v!=="privacy";$("auth").hidden=v==="privacy";paintJoined();if(v==="privacy"){showPrivacy();window.scrollTo(0,0)}return;
   }
@@ -1972,14 +1971,16 @@ function route(){
   }else{$("app").hidden=false;$("nav").hidden=false}
   if(v==="myschedule"&&!(auth&&(auth.admin||auth.scheduleOn)))v="scout";
   if(v==="accounts"&&!(auth&&auth.admin))v="scout";
+  if(v==="notifs"&&!(auth&&auth.owner))v="scout";
   if(v==="schedule"&&!(auth&&(auth.admin||auth.scheduleOn)))v="scout";
   if(v==="picklist"&&!(auth&&(auth.admin||auth.pickView||auth.pickVote||auth.pickMove)))v="scout";
   if(v!=="schedule"&&pendSched.some(mineOnly))saveGrid();
-  ["scout","teams","team","accounts","events","event","schedule","myschedule","crew","privacy","picklist"].forEach(x=>$("v-"+x).hidden=v!==x);
+  ["scout","teams","team","accounts","events","event","schedule","myschedule","crew","privacy","picklist","notifs"].forEach(x=>$("v-"+x).hidden=v!==x);
   if(v==="picklist")openPicklist();
   if(v==="myschedule")loadMine();
   if(v==="crew")loadCrew();
   if(v==="privacy")showPrivacy();
+  if(v==="notifs")renderNotifs(true);
   if(v==="schedule")openSchedule();
   if(v==="events"){$("eMsg").textContent="";renderEvForm()}
   if(v==="accounts"){$("uMsg").textContent="";loadUsers();markJoinsSeen();loadSpaceBox();loadSiteBox()}
