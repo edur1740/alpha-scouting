@@ -754,7 +754,7 @@ header .hd,header nav{max-width:720px;box-sizing:border-box;padding-left:max(4vw
         <li><b>Only your own team.</b> Don't try to get into another team's space, guess passwords or codes, or break the app. If you find a problem, tell your team's lead.</li>
         <li class="multi"><b>Team spaces</b> are for real FIRST® Robotics Competition teams, and an adult mentor of the team must know about and OK the request. The person who runs the site can turn down or turn off a team space, or remove accounts, that break these terms.</li>
         <li><b>Not official.</b> Alpha Scouting isn't made, run or endorsed by FIRST® or The Blue Alliance. FIRST® and FIRST® Robotics Competition are trademarks of FIRST.</li>
-        <li><b>Password resets are for helping people get back in.</b> Leads can reset a scout's password or make a one-time reset code, and every reset shows up for the team's owner, with who did it and when. Never use a reset, or anyone's login, to get into someone else's account. Doing that breaks these terms: the owner can remove your account, and it may be against the law.</li>
+        <li><b>Password resets are for helping people get back in.</b> Leads can't set anyone's password. They can make a one-time reset code so the person picks a new password only they know, and every reset shows up for the team's owner, with who did it and when. Never use a reset, or anyone's login, to get into someone else's account. Doing that breaks these terms: the owner can remove your account, and it may be against the law.</li>
         <li><b>If something goes wrong.</b> If we find out someone got into the app's data, we'll tell team leads right away, sign everyone out and help everyone pick new passwords. Don't use a password here that you use anywhere else.</li>
         <li><b>Limits.</b> As far as the law allows, the students who run Alpha Scouting aren't responsible for lost notes, missed picks, or other problems that come from using it.</li>
         <li><b>Questions or worries.</b> Ask your team's lead or mentor. A parent or guardian can ask to have a student's account and notes deleted.</li>
@@ -1021,7 +1021,6 @@ function renderUsers(){
     const pwRow=canManage&&u.mustChange?`<div class="pwrow msg">Hasn't picked their own password yet. They'll be asked to when they sign in.</div>`:"";
     const acts=[
       canManage?`<button data-a="mailOpen">Email a reset code</button>`:"",
-      canManage?`<button data-a="resetOpen">Reset password</button>`:"",
       canManage?`<button data-a="signout">Sign out everywhere</button>`:"",
       iAmOwner&&!self&&!u.lockedAdmin?`<button data-a="${u.admin?"demote":"promote"}">${u.admin?"Remove admin":"Make admin"}</button>`:"",
       iAmOwner&&!self&&!u.disabled?`<button data-a="transferOpen">Make owner</button>`:"",
@@ -1032,7 +1031,6 @@ function renderUsers(){
         <div class="meta">${role==="owner"?`<span class="chip own">Owner</span>`:role==="admin"?`<span class="chip good">Admin</span>`:""}${u.disabled?`<span class="chip warn">Turned off</span>`:""}<span>${u.notes} note${u.notes===1?"":"s"}</span><span>Joined ${esc(new Date(u.created).toLocaleDateString([], {month:"short",day:"numeric",year:"numeric"}))}</span></div></div>
       ${pwRow}
       ${acts?`<div class="uacts">${acts}</div>`:""}
-      <div class="upanel" data-p="reset" hidden><div class="f"><label>New password for ${esc(u.name)}</label><input type="text" class="npw" autocomplete="off" value="${esc(genPw())}"></div><button data-a="reset" class="pri">Set password</button></div>
       <div class="upanel" data-p="mail" hidden><div class="f" style="flex:1 1 220px"><label>${esc(u.name)}'s email</label><input type="email" class="memail" autocomplete="off" placeholder="name@example.com"></div><button data-a="mailGo" class="pri">Write the email</button><p class="msg" style="margin:0;flex:1 1 100%">Alpha Scouting doesn't save this address. It only goes into the email, which opens in your own email app. ${esc(u.name)} uses the code to pick a new password only they know.</p><div class="mailout" style="flex:1 1 100%" hidden></div></div>
       <div class="upanel" data-p="transfer" hidden><p class="msg" style="margin:0;flex:1 1 220px">${esc(u.name)} becomes the owner. You become an admin.${auth.siteAdmin?` They also take over running the site: approving and removing other teams' spaces.`:""}</p><button data-a="transfer" class="danger">Yes, make ${esc(u.name)} owner</button></div>
       <div class="upanel" data-p="del" hidden><label class="chk"><input type="checkbox" class="withNotes"> Also delete their ${u.notes} note${u.notes===1?"":"s"}</label><button data-a="delete" class="danger">Yes, delete ${esc(u.name)}</button></div>

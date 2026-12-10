@@ -108,6 +108,8 @@ fine("the team's owner sees every password reset", ors.some((r) => r.user === "t
 res("a scout sees the reset list", !((await call("GET", "/api/me", null, bscout.token))[1].resets || []).length);
 res("team A's owner sees team B's resets", !JSON.stringify((await call("GET", "/api/me", null, aown.token))[1].resets || []).includes("temp1"));
 
+res("a lead types a new password for someone", (await call("POST", "/api/admin", { action: "reset", user: "temp1", password: "Known1234" }, bown.token))[0] === 400);
+
 console.log("=== Guessing ===");
 let st = []; for (let i = 0; i < 7; i++) st.push((await call("POST", "/api/login", { team: "3333", username: "bscout", password: "guess" + i }, null, "6.6.6.6"))[0]);
 res("7 password guesses from one network", st.slice(5).every((s) => s === 429), st.join(","));
