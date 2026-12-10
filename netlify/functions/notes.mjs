@@ -150,7 +150,7 @@ const signupsOpen = async () => (await getSettings()).signupsOpen;
   
 const COLOR_RE = /^#[0-9a-f]{6}$/;
 const LEGACY_SPACE        = {
-  id: LEGACY, name: "R.O.C.K.", status: "approved", created: "2026-11-24T00:00:00.000Z", contact: { name: "", email: "", note: "" },
+  id: LEGACY, name: "R.O.C.K.", status: "approved", created: "2026-11-24T00:00:00.000Z", contact: { name: "", email: "", note: "" }, site: "https://rock144.com",
   teams: [
     { num: "144", name: "Operation Orange", bg: "#ff6a13", fg: "#ffffff" },
     { num: "325", name: "Respawn Robotics", bg: "#1e6fe8", fg: "#ffffff" },
@@ -164,6 +164,7 @@ async function getSpace(id        )                        {
     const base = v ?? LEGACY_SPACE, keep = (base.teams || []).filter((t) => ["144", "325"].includes(t.num));
     return { ...base, status: "approved", teams: keep.length ? keep : ROCK_ONLY };
   }
+  if (v && id === LEGACY && v.site === undefined) return { ...v, site: LEGACY_SPACE.site }; // R.O.C.K.'s website unless the owner changes it
   return v ?? (id === LEGACY ? LEGACY_SPACE : null);
 }
 function cleanTeams(v         )             {
