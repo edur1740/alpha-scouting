@@ -602,6 +602,7 @@ header .hd,header nav{max-width:720px;box-sizing:border-box;padding-left:max(4vw
   <div id="app" hidden>
     <div class="upbar" id="upBar" hidden>Updating to the newest version…</div>
     <div class="joinbar" id="joinBar" hidden><span id="joinText"></span><a href="#accounts" id="joinGo">See accounts</a><button id="joinX">Dismiss</button></div>
+    <div class="joinbar" id="resetBar" hidden><span id="resetText"></span><a href="#accounts" id="resetGo">See accounts</a><button id="resetX">Dismiss</button></div>
     <div class="actbar" id="actBar" hidden></div>
     <div class="pvbar" id="pvBar" hidden><span>You're seeing the app the way a scout does.</span><button id="pvOff">Back to my view</button></div>
     <div class="hint" id="hint" hidden><span id="hintText"></span><button id="hintX">Got it</button></div>
@@ -691,6 +692,7 @@ header .hd,header nav{max-width:720px;box-sizing:border-box;padding-left:max(4vw
         <button id="uRefresh">Refresh</button>
       </div>
       <p class="msg" id="uMsg" style="margin:0 0 10px"></p>
+      <div id="resetLog" hidden></div>
       <div id="userList"></div>
     </div>
 
@@ -725,7 +727,7 @@ header .hd,header nav{max-width:720px;box-sizing:border-box;padding-left:max(4vw
       <h3>Who can see what</h3>
       <ul>
         <li><b>Everyone on the team</b> can see notes, who wrote them, the team list and the schedule.</li>
-        <li><b>Leads (owner and admins)</b> can also manage accounts. Nobody can see passwords.</li>
+        <li><b>Leads (owner and admins)</b> can also manage accounts. Nobody can see passwords. Every password reset (who did it, for whom, and when) is shown to the team's owner.</li>
         <li class="single"><b>The app's owner</b> can see everything leads can, and can download a backup of all notes and accounts.</li>
         <li class="single"><b>Outside the app:</b> whoever runs the app can open the saved data directly in Netlify, where the site stores it. Passwords are stored scrambled (hashed), so nobody can read them there either.</li>
         <li class="multi"><b>Other teams</b> using the app only ever see your team numbers, names and bumper colors. Never your notes, schedule, picklist or accounts.</li>
@@ -748,6 +750,7 @@ header .hd,header nav{max-width:720px;box-sizing:border-box;padding-left:max(4vw
         <li><b>Only your own team.</b> Don't try to get into another team's space, guess passwords or codes, or break the app. If you find a problem, tell your team's lead.</li>
         <li class="multi"><b>Team spaces</b> are for real FIRST® Robotics Competition teams, and an adult mentor of the team must know about and OK the request. The person who runs the site can turn down or turn off a team space, or remove accounts, that break these terms.</li>
         <li><b>Not official.</b> Alpha Scouting isn't made, run or endorsed by FIRST® or The Blue Alliance. FIRST® and FIRST® Robotics Competition are trademarks of FIRST.</li>
+        <li><b>Password resets are for helping people get back in.</b> Leads can reset a scout's password or make a one-time reset code, and every reset shows up for the team's owner, with who did it and when. Never use a reset, or anyone's login, to get into someone else's account. Doing that breaks these terms: the owner can remove your account, and it may be against the law.</li>
         <li><b>If something goes wrong.</b> If we find out someone got into the app's data, we'll tell team leads right away, sign everyone out and help everyone pick new passwords. Don't use a password here that you use anywhere else.</li>
         <li><b>Limits.</b> As far as the law allows, the students who run Alpha Scouting aren't responsible for lost notes, missed picks, or other problems that come from using it.</li>
         <li><b>Questions or worries.</b> Ask your team's lead or mentor. A parent or guardian can ask to have a student's account and notes deleted.</li>
@@ -835,7 +838,7 @@ $("aGo").addEventListener("click",go);
 ["aTeam","aCode","aUser","aPw"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter")go()}));
 $("out").addEventListener("click",()=>{
   const waiting=pendingNotes().length+pendOps.filter(mineOnly).length+pendVotes.filter(mineOnly).length+pendSched.filter(mineOnly).length;
-  ["auth","pick","mySched","joinSeen","cachedNotes","events","curEv","matches","draft","siteAuth","siteTeams"].forEach(k=>store.del(k));$("actBar").hidden=true; // the next person may be on another team
+  ["auth","pick","mySched","joinSeen","resetSeen","cachedNotes","events","curEv","matches","draft","siteAuth","siteTeams"].forEach(k=>store.del(k));$("actBar").hidden=true; // the next person may be on another team
   notes=[];events=[];curEv=null;matchCache={};HOME=ROCK.map(t=>t.num);
   $("hdName").textContent="Alpha Scouting";document.title="Alpha Scouting";$("hdTeams").innerHTML=HD_TEAMS;
   applyTheme(null);
@@ -868,7 +871,7 @@ function start(){
   $("auth").hidden=true;$("app").hidden=false;$("nav").hidden=false;$("who").hidden=false;$("joinedTeams").hidden=true;
   applyRoles();setWho();if(auth.space)setSpace(auth.space);
   shareToken();loadDir();
-  reRoute=true;api("GET","/api/me").then(d=>{if(d.space)setSpace(d.space);auth.siteAdmin=!!d.siteAdmin;auth.realAdmin=!!d.admin;auth.realOwner=!!d.owner;auth.scheduleOn=!!d.scheduleOn;auth.pickView=!!d.pickView;auth.pickVote=!!d.pickVote;auth.pickMove=!!d.pickMove;auth.name=d.name;auth.needAgree=d.privacyOk===false;auth.needPw=!!d.mustChange;if(d.siteAdmin&&!auth.actAs){store.set("siteAuth",{token:auth.token,user:auth.user,name:d.name,realAdmin:true,realOwner:!!d.owner});api("GET","/api/spaces").then(r=>saveSiteTeams(r.spaces)).catch(()=>{})}applyRoles();renderActBar();loadEvents();setWho();showJoins(d.joins||[]);if(auth.needAgree)route();
+  reRoute=true;api("GET","/api/me").then(d=>{if(d.space)setSpace(d.space);auth.siteAdmin=!!d.siteAdmin;auth.realAdmin=!!d.admin;auth.realOwner=!!d.owner;auth.scheduleOn=!!d.scheduleOn;auth.pickView=!!d.pickView;auth.pickVote=!!d.pickVote;auth.pickMove=!!d.pickMove;auth.name=d.name;auth.needAgree=d.privacyOk===false;auth.needPw=!!d.mustChange;if(d.siteAdmin&&!auth.actAs){store.set("siteAuth",{token:auth.token,user:auth.user,name:d.name,realAdmin:true,realOwner:!!d.owner});api("GET","/api/spaces").then(r=>saveSiteTeams(r.spaces)).catch(()=>{})}applyRoles();renderActBar();loadEvents();setWho();showJoins(d.joins||[]);showResets(d.resets||[]);if(auth.needAgree)route();
     if(["#picklist","#schedule","#myschedule","#accounts"].includes(location.hash))route();if(!auth.admin&&location.hash==="#accounts")location.hash="#scout"}).catch(()=>{});
   fillEventSelects();evBanner();
   route();showPending();refresh();
@@ -1766,8 +1769,8 @@ let lastJoins=[];
 function showJoins(js){
   lastJoins=js;
   if(!auth.admin){$("joinBar").hidden=true;$("navAcc").classList.remove("dotted");return}
-  const seen=store.get("joinSeen",null);
-  if(seen===null){store.set("joinSeen",js[0]?js[0].created:"");return}
+  const seen=store.get("joinSeen","resetSeen",null);
+  if(seen===null){store.set("joinSeen","resetSeen",js[0]?js[0].created:"");return}
   const fresh=js.filter(j=>j.created>seen&&j.user!==auth.user&&j.self!==false);
   $("navAcc").classList.toggle("dotted",fresh.length>0);
   if(!fresh.length){$("joinBar").hidden=true;return}
@@ -1775,9 +1778,25 @@ function showJoins(js){
   $("joinText").textContent=(names.length>3?names.slice(0,3).join(", ")+` and ${names.length-3} more`:names.join(names.length===2?" and ":", "))+(names.length===1?" just joined.":" just joined.");
   $("joinBar").hidden=false;
 }
-function markJoinsSeen(){if(lastJoins[0])store.set("joinSeen",lastJoins[0].created);$("joinBar").hidden=true;$("navAcc").classList.remove("dotted")}
+// The owner hears about every password reset: a banner for new ones, and the list on the Accounts tab.
+let lastResets=[];
+const resetLine=r=>r.kind==="used"?`${r.name} used a reset code to pick a new password`:r.kind==="code"?`${r.by} made a reset code for ${r.name}`:`${r.by} reset ${r.name}'s password`;
+function showResets(rs){
+  lastResets=rs||[];const box=$("resetLog");
+  if(!auth||!auth.owner){$("resetBar").hidden=true;if(box)box.hidden=true;return}
+  if(box){box.hidden=!lastResets.length;box.innerHTML=lastResets.length?`<h3 style="margin:14px 0 6px">Password resets</h3><p class="msg" style="margin:0 0 6px">Only you see this, because you're the owner.</p><ul style="margin:0 0 10px;padding-left:20px">${lastResets.map(r=>`<li>${esc(resetLine(r))} · ${esc(new Date(r.at).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}))}</li>`).join("")}</ul>`:""}
+  const seen=store.get("resetSeen",null);
+  if(seen===null){store.set("resetSeen",lastResets[0]?lastResets[0].at:"");return}
+  const fresh=lastResets.filter(r=>r.at>seen&&r.by!==auth.user);
+  if(!fresh.length){$("resetBar").hidden=true;return}
+  $("resetText").textContent=resetLine(fresh[0])+(fresh.length>1?` (and ${fresh.length-1} more)`:"")+".";
+  $("resetBar").hidden=false;
+}
+function markResetsSeen(){if(lastResets[0])store.set("resetSeen",lastResets[0].at);$("resetBar").hidden=true}
+$("resetX").addEventListener("click",markResetsSeen);$("resetGo").addEventListener("click",markResetsSeen);
+function markJoinsSeen(){if(lastJoins[0])store.set("joinSeen","resetSeen",lastJoins[0].created);$("joinBar").hidden=true;$("navAcc").classList.remove("dotted")}
 $("joinX").addEventListener("click",markJoinsSeen);$("joinGo").addEventListener("click",markJoinsSeen);
-setInterval(()=>{if(auth&&auth.token)api("GET","/api/me").then(d=>{auth.scheduleOn=!!d.scheduleOn;auth.pickView=!!d.pickView;auth.pickVote=!!d.pickVote;auth.pickMove=!!d.pickMove;store.set("auth",auth);setWho();if(auth.admin)showJoins(d.joins||[])}).catch(()=>{})},60000);
+setInterval(()=>{if(auth&&auth.token)api("GET","/api/me").then(d=>{auth.scheduleOn=!!d.scheduleOn;auth.pickView=!!d.pickView;auth.pickVote=!!d.pickVote;auth.pickMove=!!d.pickMove;store.set("auth",auth);setWho();if(auth.admin)showJoins(d.joins||[]);showResets(d.resets||[])}).catch(()=>{})},60000);
 
 const b64u=s=>{const p="=".repeat((4-s.length%4)%4);const b=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from([...b].map(c=>c.charCodeAt(0)))};
 const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -1823,7 +1842,7 @@ function renderActBar(){
 }
 async function switchAuth(a){
   store.set("auth",a);store.set("preview",false);
-  ["cachedNotes","events","curEv","matches","pick","mySched","draft","joinSeen"].forEach(k=>store.del(k));
+  ["cachedNotes","events","curEv","matches","pick","mySched","draft","joinSeen","resetSeen"].forEach(k=>store.del(k));
   Object.keys(localStorage).filter(k=>k.startsWith("sched-")).forEach(k=>store.del(k));
   for(let i=0;i<60&&LOCAL.saving();i++)await new Promise(r=>setTimeout(r,100)); // let saving finish first
   location.hash="#scout";location.reload();
