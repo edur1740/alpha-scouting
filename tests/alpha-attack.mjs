@@ -1,6 +1,18 @@
 // Outside-attacker tests for Alpha Scouting (many teams, each in its own team space).
 // Run with: sh tests/run-alpha.sh
-globalThis.Netlify = { env: { get: (k) => ({ ADMINS: "evan", TEAM_CODE: "" })[k] } };
+globalThis.Netlify = { env: { get: (k) => ({ ADMINS: "evan", TEAM_CODE: "", TBA_KEY: "test-key" })[k] } };
+let tbaCalls = 0;
+globalThis.fetch = async (url, o) => {
+  tbaCalls++;
+  if (!String(url).startsWith("https://www.thebluealliance.com/api/v3/event/2026ohcl")) return new Response("", { status: 404 });
+  if (o?.headers?.["X-TBA-Auth-Key"] !== "test-key") return new Response("", { status: 401 });
+  if (String(url).endsWith("/teams/keys")) return Response.json(["frc144", "frc325", "frc48", "frc1038", "frc2", "frc3", "frc9001"]);
+  return Response.json([
+    { comp_level: "qm", match_number: 1, alliances: { red: { team_keys: ["frc144", "frc325", "frc48"], score: 50 }, blue: { team_keys: ["frc1038", "frc2", "frc3"], score: 40 } }, time: 1800000000 },
+    { comp_level: "qm", match_number: 2, alliances: { red: { team_keys: ["frc2", "frc3", "frc48"], score: -1 }, blue: { team_keys: ["frc144", "frc325", "frc1038"], score: -1 } } },
+    { comp_level: "sf", match_number: 1, alliances: { red: { team_keys: ["frc1"] }, blue: { team_keys: ["frc2"] } } },
+  ]);
+};
 const { default: h } = await import("./.alpha-under-test.mjs");
 let ipN = 0;
 const call = async (m, p, b, tok, ip) => {
@@ -99,6 +111,17 @@ const g = await Promise.all(Array.from({ length: 12 }, (_, i) => call("POST", "/
 res("12 guesses sent at the same moment", g.filter((x) => x[0] === 401).length <= 5, g.map((x) => x[0]).join(","));
 st = []; for (let i = 0; i < 7; i++) st.push((await call("POST", "/api/signup", { code: "WRONG" + i, username: "spy" + i, password: "SpyPass11", agree: true }, null, "8.8.8.8"))[0]);
 res("guessing team codes", st.slice(5).every((s) => s === 429), st.join(","));
+
+console.log("=== The Blue Alliance ===");
+const evB = { id: "evtba00001", name: "Buckeye", start: "2026-03-01", end: "2026-03-03", location: "", teams: [], tba: "2026ohcl" };
+fine("a lead adds an event with a Blue Alliance code", (await call("POST", "/api/events", { events: [evB, { id: "evbad00001", name: "Typo", start: "", end: "", location: "", teams: [], tba: "2026zzzz" }], current: null }, bown.token))[0] === 200);
+const [mS, mB] = await call("GET", "/api/matches?event=evtba00001", null, bscout.token);
+fine("its qualification schedule fills in by itself", mS === 200 && mB.matches?.length === 2 && mB.matches[0].red.join() === "144,325,48" && mB.matches[0].rs === 50 && mB.matches[1].rs === null, JSON.stringify(mB).slice(0, 120));
+fine("its team list fills in too", ((await call("GET", "/api/events", null, bscout.token))[1].events.find((x) => x.id === "evtba00001")?.teams || []).includes("9001"));
+const before = tbaCalls; await call("GET", "/api/matches?event=evtba00001", null, bscout.token); await call("GET", "/api/matches?event=evtba00001", null, bown.token);
+fine("a whole team of phones doesn't hammer The Blue Alliance", tbaCalls === before);
+fine("a wrong event code says so", /doesn't know that event code/.test((await call("GET", "/api/matches?event=evbad00001", null, bscout.token))[1].error || ""));
+res("team A sees team B's event", !JSON.stringify((await call("GET", "/api/events", null, aown.token))[1]).includes("Buckeye"));
 
 console.log("=== Turned off and removed teams ===");
 await call("POST", "/api/spaces", { action: "suspend", id: A }, ev.token);

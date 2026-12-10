@@ -310,11 +310,70 @@ const teamNum = (k         ) => clip(k, 12).replace(/\D/g, "").slice(0, 6);
 async function readMatches(ev        )                             {
   return (await configStore().get(matchKey(ev), { type: "json" }))                     ;
 }
-async function getMatches(ev) {
+async function tba(path) {
+  const key = Netlify.env.get("TBA_KEY");
+  if (!key) throw Object.assign(new Error("no key"), { nokey: true });
+  const r = await fetch("https://www.thebluealliance.com/api/v3" + path, { headers: { "X-TBA-Auth-Key": key }, signal: AbortSignal.timeout(8000) });
+  if (r.status === 404) return null;
+  if (!r.ok) throw new Error("TBA " + r.status);
+  return r.json();
+}
+async function getMatches(ev, force = false) {
   const e = (await getEvents()).events.find((x) => x.id === ev);
+  if (e && e.tba) return await tbaMatches(e, force);
   const m = await readMatches(ev);
-  if (!e || !e.sched || !m) return { tba: "", fetched: null, matches: [], error: "" };
+  if (!e || !e.sched || !m || m.tba) return { tba: "", fetched: null, matches: [], error: "" };
   return { tba: "manual", fetched: m.fetched || null, matches: Array.isArray(m.matches) ? m.matches : [], error: "" };
+}
+async function tbaMatches(e, force) {
+  const ev = e.id;
+  const cached = await readMatches(ev);
+  const have = cached && cached.tba === e.tba ? cached : null;
+  const age = have?.fetched ? Date.now() - Date.parse(have.fetched) : Infinity;
+  if (have && age < (force ? 20_000 : FRESH_MS)) return have; // a refresh tap still waits 20 seconds between real fetches
+  // After a failed fetch, wait a minute before asking TBA again, so phones don't each wait on a site that's down.
+  if (have?.tried && Date.now() - Date.parse(have.tried) < 60_000) return have;
+  try {
+    const [raw, keys] = await Promise.all([tba(`/event/${e.tba}/matches/simple`), tba(`/event/${e.tba}/teams/keys`)]);
+    if (raw === null) {
+      const out = { tba: e.tba, fetched: have?.fetched ?? null, matches: have?.matches ?? [], error: "The Blue Alliance doesn't know that event code. Check it on the event's Edit page.", tried: new Date().toISOString() };
+      await configStore().setJSON(matchKey(ev), out);
+      return out;
+    }
+    if (!Array.isArray(raw)) throw new Error("TBA sent something that isn't a match list");
+    const matches = raw
+      .filter((m) => m?.comp_level === "qm" && Number(m.match_number) > 0)
+      .map((m) => {
+        m = obj(m);
+        const side = (c) => (Array.isArray(m.alliances?.[c]?.team_keys) ? m.alliances[c].team_keys : []).slice(0, 3).map(teamNum);
+        const score = (c) => (typeof m.alliances?.[c]?.score === "number" && m.alliances[c].score >= 0 ? m.alliances[c].score : null);
+        const t = m.actual_time ?? m.predicted_time ?? m.time;
+        return { n: Math.min(999, Number(m.match_number)), red: side("red"), blue: side("blue"), time: typeof t === "number" ? t : null, rs: score("red"), bs: score("blue") };
+      })
+      .sort((a, b) => a.n - b.n)
+      .slice(0, 400);
+    const out = { tba: e.tba, fetched: new Date().toISOString(), matches, error: "" };
+    await configStore().setJSON(matchKey(ev), out);
+    // Add any teams TBA lists to the event, so the Teams and Picklist pages are complete.
+    const found = new Set(e.teams);
+    (Array.isArray(keys) ? keys : []).forEach((k) => okNum(teamNum(k)) && found.add(okNum(teamNum(k))));
+    matches.forEach((m) => [...m.red, ...m.blue].forEach((t) => okNum(t) && found.add(okNum(t))));
+    if (found.size > e.teams.length) {
+      await updateJSON(configStore(), "events", (cur) => ({
+        events: (Array.isArray(cur?.events) ? cur.events : []).map((x) => (x.id === ev ? { ...x, teams: [...new Set([...x.teams, ...found])].slice(0, 120) } : x)),
+        current: cur?.current ?? null,
+      }));
+    }
+    return out;
+  } catch (err) {
+    if (!err?.nokey) console.error("TBA fetch failed", err);
+    const out = {
+      tba: e.tba, fetched: have?.fetched ?? null, matches: have?.matches ?? [],
+      error: err?.nokey ? "Match schedules from The Blue Alliance aren't set up on this site yet. Paste the match list instead." : "Couldn't reach The Blue Alliance. Showing the last copy we have.",
+    };
+    if (!err?.nokey) { out.tried = new Date().toISOString(); await configStore().setJSON(matchKey(ev), out).catch(() => {}); }
+    return out;
+  }
 }
 // One match per line: match number, Red 1-3, Blue 1-3, then optional Red and Blue scores.
 function parseMatches(text) {
@@ -1526,7 +1585,7 @@ async function inSpace(req         , context         , path        ) {
       const ev = url.searchParams.get("event") || "";
       if (!goodId(ev)) return json({ error: "Pick an event" }, 400);
       if (req.method === "POST") return await saveMatches(req, admin);
-      return json(await getMatches(ev));
+      return json(await getMatches(ev, url.searchParams.get("refresh") === "1"));
     }
     if (path === "/api/picklist") return await picklist(req, user, admin);
     if (path === "/api/events") {
