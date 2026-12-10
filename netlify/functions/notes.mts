@@ -59,6 +59,16 @@ const obj = (v: any): any => (v && typeof v === "object" && !Array.isArray(v) ? 
 const readBody = async (req: Request) => obj(await req.json().catch(() => null));
 // Read, change and write one blob without losing someone else's write made in between:
 // the write only lands if the blob hasn't changed since it was read, otherwise it tries again.
+// Every password reset is logged so the team's owner always knows about it.
+async function logReset(by, user, name, kind) {
+  await updateJSON(configStore(), "resets", (cur) => ({
+    list: [{ by, user, name: String(name || user).slice(0, 20), kind, at: new Date().toISOString() }, ...(Array.isArray(cur?.list) ? cur.list : [])].slice(0, 30),
+  })).catch((e) => console.error(e));
+}
+async function recentResets() {
+  const r = await configStore().get("resets", { type: "json" });
+  return Array.isArray(r?.list) ? r.list.slice(0, 15) : [];
+}
 async function updateJSON(store: any, key: string, fn: (cur: any) => any) {
   for (let i = 0; i < 8; i++) {
     const got: any = await store.getWithMetadata(key, { type: "json" });
@@ -578,7 +588,7 @@ async function resetPw(req: Request, context: Context) {
   const a = Buffer.from(hashPw(code, rec.reset.salt), "hex"), b = Buffer.from(rec.reset.hash, "hex");
   if (a.length !== b.length || !timingSafeEqual(a, b)) { rec.reset.tries = (rec.reset.tries || 0) + 1; await putUser(user, rec); return bad(); }
   if (rec.disabled) return json({ error: "This account is turned off. Ask your scouting lead." }, 403);
-  setPw(rec, pw); delete rec.assigned; delete rec.mustChange; delete rec.reset; rec.tv = (rec.tv ?? 0) + 1; await putUser(user, rec); // old logins are signed out
+  setPw(rec, pw); delete rec.assigned; delete rec.mustChange; delete rec.reset; rec.tv = (rec.tv ?? 0) + 1; await putUser(user, rec); await logReset(user, user, rec.name, "used"); // old logins are signed out
   await forget(t.t);
   const owner = await getOwner();
   return json({ token: await makeToken(user, rec.tv), user, name: rec.name || user, admin: isAdmin(user, rec, owner), owner: user === owner });
@@ -882,6 +892,7 @@ async function adminAction(req: Request, me: string, owner: string) {
       const salt = randomBytes(16).toString("hex");
       rec.reset = { salt, hash: hashPw(code, salt), exp: Date.now() + 48 * 3600e3, tries: 0 };
       await putUser(target, rec);
+      await logReset(me, target, rec.name, "code");
       return json({ ok: true, code, user: target, name: rec.name, message: `Reset code made for ${rec.name}. It works once, for 48 hours.` });
     }
     case "reset": {
@@ -892,6 +903,7 @@ async function adminAction(req: Request, me: string, owner: string) {
       rec.mustChange = true;
       rec.tv = (rec.tv ?? 0) + 1;
       await putUser(target, rec);
+      await logReset(me, target, rec.name, "reset");
       return json({ ok: true, password: pw, message: `${rec.name}'s password is now ${pw}. Give it to them now: it won't be shown again. They've been signed out and will pick their own password when they sign in.` });
     }
     case "signout": {
@@ -952,7 +964,7 @@ export default async (req: Request, context: Context) => {
 
     if (path === "/api/me") {
       const st = await getSettings();
-      return json({ user, name: rec.name || user, admin, owner: user === owner, scheduleOn: st.scheduleOn, pickView: st.pickView, pickVote: st.pickVote, pickMove: st.pickMove, joins: admin ? await recentJoins() : [], privacyOk: rec.privacyOk === PRIVACY_VERSION, mustChange: !!rec.mustChange || !!rec.assigned });
+      return json({ user, name: rec.name || user, admin, owner: user === owner, scheduleOn: st.scheduleOn, pickView: st.pickView, pickVote: st.pickVote, pickMove: st.pickMove, joins: admin ? await recentJoins() : [], resets: user === owner ? await recentResets() : [], privacyOk: rec.privacyOk === PRIVACY_VERSION, mustChange: !!rec.mustChange || !!rec.assigned });
     }
     if (path === "/api/agree" && req.method === "POST") {
       // Someone who already had an account agrees to the current privacy page.

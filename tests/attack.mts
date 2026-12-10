@@ -308,3 +308,6 @@ res("changing a password without the current one later",(await call("POST","/api
 fine("changing it with the current one",(await call("POST","/api/account",{action:"setpw",password:"MyOwn123",newPassword:"MyOwn456"},sp.token))[0]===200);
 const [rsS2,rs2]=await call("POST","/api/admin",{action:"reset",user:"handout",password:"Again123"},lead.token);
 fine("a lead reset shows the new password once and asks them to pick again",rsS2===200&&rs2.password==="Again123"&&((await call("GET","/api/admin",null,lead.token))[1].users.find((u:any)=>u.user==="handout")||{}).mustChange===true);
+const meRs=(await call("GET","/api/me",null,lead.token))[1].resets||[];
+fine("the owner sees password resets",meRs.some((r:any)=>r.user==="handout"&&r.kind==="reset")&&meRs.some((r:any)=>r.user==="resetme"&&r.kind==="code")&&meRs.some((r:any)=>r.user==="resetme"&&r.kind==="used"));
+res("a scout sees the password reset list",!((await call("GET","/api/me",null,sp.token))[1].resets||[]).length);
