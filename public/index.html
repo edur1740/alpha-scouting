@@ -1785,7 +1785,7 @@ function renderNotifs(opening){
   if(!show){$("notBub").hidden=true;return}
   const items=notifItems();
   let seen=store.get("notifSeen",null);
-  if(seen===null){seen=items[0]?items[0].at:"";store.set("notifSeen",seen)} // older things aren't new to you
+  if(seen===null){seen=new Date(Date.now()-7*864e5).toISOString();store.set("notifSeen",seen)} // first time on this phone: the last week counts as new
   const fresh=items.filter(i=>i.at>seen).length;
   if(opening||location.hash==="#notifs"){
     $("notList").innerHTML=items.length?items.map(i=>`<div class="notif${i.at>seen?" new":""}"><b>${esc(i.text)}</b><p class="msg">${esc(new Date(i.at).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}))}</p></div>`).join(""):`<div class="empty">Nothing yet.</div>`;
