@@ -977,6 +977,8 @@ export default async (req: Request, context: Context) => {
         if (!fresh.mustChange && !fresh.assigned) {
           if (!((() => { const a = Buffer.from(hashPw(clip(body.password, 200), fresh.salt), "hex"), b = Buffer.from(fresh.hash, "hex"); return a.length === b.length && timingSafeEqual(a, b); })())) return json({ error: "Your current password isn't right." }, 401);
         }
+        { const a = Buffer.from(hashPw(np, fresh.salt), "hex"), b = Buffer.from(fresh.hash, "hex");
+          if (a.length === b.length && timingSafeEqual(a, b)) return json({ error: "Pick a new password, not the one you were given." }, 400); }
         setPw(fresh, np);
         delete fresh.assigned; delete fresh.mustChange; fresh.tv = (fresh.tv ?? 0) + 1; // signs out other devices
         await usersStore().setJSON(user, fresh);

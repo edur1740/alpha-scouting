@@ -299,6 +299,7 @@ res("the account list showing a password",!ho.password&&!JSON.stringify(lst2).in
 fine("the list says they still need to pick their own",ho.mustChange===true);
 const [,hoTok]=await call("POST","/api/login",{username:"handout",password:"Hand1234"},undefined,"1.1.8.1");
 fine("/api/me asks them to pick a password",(await call("GET","/api/me",null,hoTok.token))[1].mustChange===true);
+res("keeping the password the lead gave them",(await call("POST","/api/account",{action:"setpw",newPassword:"Hand1234"},hoTok.token))[0]===400);
 res("picking a too-short password",(await call("POST","/api/account",{action:"setpw",newPassword:"abc"},hoTok.token))[0]===400);
 const [spS,sp]=await call("POST","/api/account",{action:"setpw",newPassword:"MyOwn123"},hoTok.token);
 fine("they pick their own password and get a fresh login",spS===200&&!!sp.token&&(await call("GET","/api/me",null,sp.token))[1].mustChange===false);
