@@ -726,11 +726,14 @@ header .hd,header nav{max-width:720px;box-sizing:border-box;padding-left:max(4vw
       <ul>
         <li><b>Everyone on the team</b> can see notes, who wrote them, the team list and the schedule.</li>
         <li><b>Leads (owner and admins)</b> can also manage accounts. Nobody can see passwords.</li>
+        <li class="single"><b>The app's owner</b> can see everything leads can, and can download a backup of all notes and accounts.</li>
+        <li class="single"><b>Outside the app:</b> whoever runs the app can open the saved data directly in Netlify, where the site stores it. Passwords are stored scrambled (hashed), so nobody can read them there either.</li>
         <li class="multi"><b>Other teams</b> using the app only ever see your team numbers, names and bumper colors. Never your notes, schedule, picklist or accounts.</li>
-        <li class="multi"><b>The person who runs the site</b> approves team spaces and can turn one off. They don't read teams' notes.</li>
+        <li class="multi"><b>The person who runs the site</b> sees, for every team: its name, team numbers, colors and website, how many accounts it has, when it joined, and the contact name, email and message from its request (plus the owner username while a request is waiting). They can approve, turn off or remove team spaces. The app doesn't show them any team's notes, accounts, schedule or picklist.</li>
+        <li class="multi"><b>Outside the app:</b> because they run the site, the person who runs it can open any saved data directly in Netlify, where the site stores it. Passwords are stored scrambled (hashed), so nobody can read them there either.</li>
       </ul>
       <p class="single">Everything is saved privately in the app owner's own storage, so it syncs between the owner's computer and phone. Nobody else can open it unless the owner shares it. Each device also remembers who's signed in and small settings.</p>
-      <p class="multi">Each team's notes, accounts and settings are kept in that team's own space, and only that team's members can open them. The person who runs the site can approve, turn off or remove team spaces, but can't open a team's notes from the app. Each device also remembers who's signed in and small settings.</p>
+      <p class="multi">Each team's notes, accounts and settings are kept in that team's own space, and only that team's members can open them. Each device also remembers who's signed in and small settings.</p>
       <h3>Reset codes</h3>
       <p>If you forget your password, a lead can email you a one-time reset code. They type your email address into their own email app; Alpha Scouting never saves it. The code works once and runs out after 48 hours, and only you know the new password you pick.</p>
       <h3>Deleting your data</h3>
