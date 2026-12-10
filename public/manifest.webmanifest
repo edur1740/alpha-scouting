@@ -1,7 +1,7 @@
 {
-  "name": "R.O.C.K. Scout Notes",
-  "short_name": "Scout Notes",
-  "description": "Scouting notes for Team 144 Operation Orange and Team 325 Respawn Robotics",
+  "name": "Alpha Scouting",
+  "short_name": "Alpha Scouting",
+  "description": "Scouting notes for FRC teams. Each team gets its own private space.",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#141414",
