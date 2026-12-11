@@ -1,6 +1,6 @@
 # BTR Scouting
 
-Scouting apps for The R.O.C.K. (FRC 144 Operation Orange and 325 Respawn Robotics).
+Scouting apps for BTR(FRC 144 Operation Orange and 325 Respawn Robotics).
 
 | Folder | What it is |
 |---|---|
