@@ -547,6 +547,7 @@ header .hd,header nav{max-width:720px;box-sizing:border-box;padding-left:max(4vw
     <p class="msg" id="aMsg"></p>
     <p class="msg" id="rLink" style="margin-top:10px"><button class="linkbtn" id="rOpen">Forgot password? Use a reset code</button></p>
     <p class="msg multi" style="margin-top:14px">Is your team new here? <button class="linkbtn" id="joinOpen">Ask for your team's own space</button></p>
+    <p class="msg multi" id="tryDemo" style="margin-top:8px">Just looking? <a href="demo/">Try a practice team</a> with made-up notes. No account needed.</p>
     </div>
     <div id="rBox" hidden>
       <h2 class="tm" style="margin:0 0 4px;font-size:22px">Use a reset code</h2>
@@ -1967,6 +1968,7 @@ async function loadMine(){
 
 /* ---------- routing ---------- */
 const UPDATES=[
+ {v:"2.1.8",date:"2026-12-11",title:"Practice team",items:["Anyone can try Alpha Scouting with a made-up team before starting their own. The link is at the bottom of the sign-in page. Nothing done there is saved anywhere."]},
  {v:"2.1.7",date:"2026-12-11",title:"Google sign-up fixed",items:["Alpha Scouting is now set up correctly with Google so it can show up in search."]},
  {v:"2.1.6",date:"2026-12-11",title:"Easier to find on Google",items:["Search engines can now find the Alpha Scouting sign-in page. Notes and accounts stay private."]},
  {v:"2.1.5",date:"2026-12-11",title:"Alpha Scouting logo on the sign-in page",items:["The sign-in page shows the Alpha Scouting logo, since every team uses it. The R.O.C.K. still gets the Butler Tech Robotics logo after signing in."]},
