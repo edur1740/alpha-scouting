@@ -1628,6 +1628,6 @@ async function inSpace(req         , context         , path        ) {
 }
 
 export const config = {
-  path: ["/api/notes", "/api/directory", "/api/space-request", "/api/space", "/api/spaces", "/api/matches", "/api/picklist", "/api/signup", "/api/login", "/api/me", "/api/admin", "/api/schedule", "/api/events", "/api/myschedule", "/api/push", "/api/team", "/api/account", "/api/backup"],
+  path: ["/api/notes", "/api/directory", "/api/space-request", "/api/space", "/api/spaces", "/api/matches", "/api/picklist", "/api/signup", "/api/login", "/api/me", "/api/admin", "/api/schedule", "/api/events", "/api/myschedule", "/api/push", "/api/team", "/api/account", "/api/backup", "/api/agree", "/api/resetpw"],
   method: ["GET", "POST", "DELETE"],
 };

@@ -136,6 +136,15 @@ await call("POST", "/api/spaces", { action: "suspend", id: A }, ev.token);
 res("team A's old login after it's turned off", (await call("GET", "/api/notes", null, ascout.token))[0] === 401);
 res("signing in to a turned-off team", (await call("POST", "/api/login", { team: "1111", username: "aown", password: "OwnerPass1" }))[0] !== 200);
 
+console.log("=== Netlify routes ===");
+{
+  const src = (await import("node:fs")).readFileSync(new URL("./.alpha-under-test.mjs", import.meta.url), "utf8");
+  const handled = [...new Set([...src.matchAll(/path === "(\/api\/[a-z-]+)"/g)].map((m) => m[1]))];
+  const listed = JSON.parse(src.match(/path: (\[[^\]]*\])/)[1]);
+  const missing = handled.filter((p) => !listed.includes(p));
+  fine("every route the server handles is reachable on Netlify", !missing.length, missing.join(", "));
+}
+
 console.log("----");
 console.log(bad ? `${bad} PROBLEM(S)` : "all good");
 process.exitCode = bad ? 1 : 0;
