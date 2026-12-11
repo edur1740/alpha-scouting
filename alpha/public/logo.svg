@@ -1,0 +1,19 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+  <defs>
+    <linearGradient id="sw" gradientUnits="userSpaceOnUse" gradientTransform="rotate(180 256 256)" x1="433.9" y1="261.4" x2="362.4" y2="113.3">
+      <stop offset="0" stop-color="#2f80ff" stop-opacity="0"/><stop offset="1" stop-color="#2f80ff" stop-opacity=".55"/>
+    </linearGradient>
+  </defs>
+  <rect width="512" height="512" rx="112" fill="#10182b"/>
+  <path d="M208.8,49.3 L235.1,45.0 L240.1,20.5 L271.9,20.5 L276.9,45.0 L303.2,49.3 L328.7,56.9 L343.9,37.0 L372.5,50.7 L366.4,75.0 L388.2,90.3 L407.9,108.1 L430.2,96.8 L450.0,121.6 L434.0,140.8 L447.0,164.0 L457.0,188.7 L482.0,188.1 L489.1,219.1 L466.3,229.4 L468.0,256.0 L466.3,282.6 L489.1,292.9 L482.0,323.9 L457.0,323.3 L447.0,348.0 L434.0,371.2 L450.0,390.4 L430.2,415.2 L407.9,403.9 L388.2,421.7 L366.4,437.0 L372.5,461.3 L343.9,475.0 L328.7,455.1 L303.2,462.7 L276.9,467.0 L271.9,491.5 L240.1,491.5 L235.1,467.0 L208.8,462.7 L183.3,455.1 L168.1,475.0 L139.5,461.3 L145.6,437.0 L123.8,421.7 L104.1,403.9 L81.8,415.2 L62.0,390.4 L78.0,371.2 L65.0,348.0 L55.0,323.3 L30.0,323.9 L22.9,292.9 L45.7,282.6 L44.0,256.0 L45.7,229.4 L22.9,219.1 L30.0,188.1 L55.0,188.7 L65.0,164.0 L78.0,140.8 L62.0,121.6 L81.8,96.8 L104.1,108.1 L123.8,90.3 L145.6,75.0 L139.5,50.7 L168.1,37.0 L183.3,56.9 Z" fill="none" stroke="#ff7a1a" stroke-width="10" stroke-linejoin="round" opacity=".9"/>
+  <circle cx="256" cy="256" r="178" fill="#0c1424" stroke="#2f80ff" stroke-width="10"/>
+  <circle cx="256" cy="256" r="124" fill="none" stroke="#2f80ff" stroke-width="5" opacity=".45"/>
+  <path d="M256 82V430M82 256H430" stroke="#2f80ff" stroke-width="4" opacity=".3"/>
+  <path transform="rotate(180 256 256)" d="M256,256 L362.4,113.3 A178,178 0 0 1 433.9,261.4 Z" fill="url(#sw)"/>
+  <path transform="rotate(180 256 256)" d="M342.4 167.7L357.7 119.7" stroke="#7fb2ff" stroke-width="7" stroke-linecap="round"/>
+  <circle cx="256" cy="256" r="104" fill="#0c1424"/>
+  <g id="al" transform="translate(16.5 -3.5)">
+    <path d="M318 196c-14 44-30 82-56 108-24 24-50 34-74 34-36 0-58-28-58-66 0-52 40-100 92-100 44 0 66 34 76 86 8 40 18 74 40 74 10 0 18-4 26-10" fill="none" stroke="#0c1424" stroke-width="58" stroke-linecap="round" stroke-linejoin="round"/>
+    <path d="M318 196c-14 44-30 82-56 108-24 24-50 34-74 34-36 0-58-28-58-66 0-52 40-100 92-100 44 0 66 34 76 86 8 40 18 74 40 74 10 0 18-4 26-10" fill="none" stroke="#ffffff" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+  </g>
+</svg>

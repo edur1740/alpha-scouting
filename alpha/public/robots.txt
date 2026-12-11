@@ -1,0 +1,4 @@
+# Search engines may list the sign-in page. Everything else needs an account.
+User-agent: *
+Allow: /
+Disallow: /api/

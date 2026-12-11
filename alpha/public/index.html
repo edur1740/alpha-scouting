@@ -1,0 +1,2150 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#111111"><meta name="color-scheme" content="light only">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="apple-mobile-web-app-title" content="Alpha Scouting">
+<title>Alpha Scouting</title>
+<meta name="description" content="A scouting app for FRC robotics teams where each team gets its own private space: write match notes on up to six robots at once with quick tags, browse every team's notes, manage events, a match-by-match scouting schedule and a picklist. Orange and blue clipboard look with bumper-style team numbers. Also called a scouting notebook or FRC scout tracker.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 512 512%22%3E  %3Cdefs%3E    %3ClinearGradient id=%22sw%22 gradientUnits=%22userSpaceOnUse%22 gradientTransform=%22rotate%28180 256 256%29%22 x1=%22433.9%22 y1=%22261.4%22 x2=%22362.4%22 y2=%22113.3%22%3E      %3Cstop offset=%220%22 stop-color=%22%232f80ff%22 stop-opacity=%220%22/%3E%3Cstop offset=%221%22 stop-color=%22%232f80ff%22 stop-opacity=%22.55%22/%3E    %3C/linearGradient%3E  %3C/defs%3E  %3Crect width=%22512%22 height=%22512%22 rx=%22112%22 fill=%22%2310182b%22/%3E  %3Cpath d=%22M208.8,49.3 L235.1,45.0 L240.1,20.5 L271.9,20.5 L276.9,45.0 L303.2,49.3 L328.7,56.9 L343.9,37.0 L372.5,50.7 L366.4,75.0 L388.2,90.3 L407.9,108.1 L430.2,96.8 L450.0,121.6 L434.0,140.8 L447.0,164.0 L457.0,188.7 L482.0,188.1 L489.1,219.1 L466.3,229.4 L468.0,256.0 L466.3,282.6 L489.1,292.9 L482.0,323.9 L457.0,323.3 L447.0,348.0 L434.0,371.2 L450.0,390.4 L430.2,415.2 L407.9,403.9 L388.2,421.7 L366.4,437.0 L372.5,461.3 L343.9,475.0 L328.7,455.1 L303.2,462.7 L276.9,467.0 L271.9,491.5 L240.1,491.5 L235.1,467.0 L208.8,462.7 L183.3,455.1 L168.1,475.0 L139.5,461.3 L145.6,437.0 L123.8,421.7 L104.1,403.9 L81.8,415.2 L62.0,390.4 L78.0,371.2 L65.0,348.0 L55.0,323.3 L30.0,323.9 L22.9,292.9 L45.7,282.6 L44.0,256.0 L45.7,229.4 L22.9,219.1 L30.0,188.1 L55.0,188.7 L65.0,164.0 L78.0,140.8 L62.0,121.6 L81.8,96.8 L104.1,108.1 L123.8,90.3 L145.6,75.0 L139.5,50.7 L168.1,37.0 L183.3,56.9 Z%22 fill=%22none%22 stroke=%22%23ff7a1a%22 stroke-width=%2210%22 stroke-linejoin=%22round%22 opacity=%22.9%22/%3E  %3Ccircle cx=%22256%22 cy=%22256%22 r=%22178%22 fill=%22%230c1424%22 stroke=%22%232f80ff%22 stroke-width=%2210%22/%3E  %3Ccircle cx=%22256%22 cy=%22256%22 r=%22124%22 fill=%22none%22 stroke=%22%232f80ff%22 stroke-width=%225%22 opacity=%22.45%22/%3E  %3Cpath d=%22M256 82V430M82 256H430%22 stroke=%22%232f80ff%22 stroke-width=%224%22 opacity=%22.3%22/%3E  %3Cpath transform=%22rotate%28180 256 256%29%22 d=%22M256,256 L362.4,113.3 A178,178 0 0 1 433.9,261.4 Z%22 fill=%22url%28%23sw%29%22/%3E  %3Cpath transform=%22rotate%28180 256 256%29%22 d=%22M342.4 167.7L357.7 119.7%22 stroke=%22%237fb2ff%22 stroke-width=%227%22 stroke-linecap=%22round%22/%3E  %3Ccircle cx=%22256%22 cy=%22256%22 r=%22104%22 fill=%22%230c1424%22/%3E  %3Cg id=%22al%22 transform=%22translate%2816.5 -3.5%29%22%3E    %3Cpath d=%22M318 196c-14 44-30 82-56 108-24 24-50 34-74 34-36 0-58-28-58-66 0-52 40-100 92-100 44 0 66 34 76 86 8 40 18 74 40 74 10 0 18-4 26-10%22 fill=%22none%22 stroke=%22%230c1424%22 stroke-width=%2258%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E    %3Cpath d=%22M318 196c-14 44-30 82-56 108-24 24-50 34-74 34-36 0-58-28-58-66 0-52 40-100 92-100 44 0 66 34 76 86 8 40 18 74 40 74 10 0 18-4 26-10%22 fill=%22none%22 stroke=%22%23ffffff%22 stroke-width=%2234%22 stroke-linecap=%22round%22 stroke-linejoin=%22round%22/%3E  %3C/g%3E%3C/svg%3E">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="icon" href="/logo.svg" type="image/svg+xml"><link rel="icon" href="/icon-192.png" type="image/png">
+<link rel="apple-touch-icon" href="/icon-180.png">
+<style>
+/*
+VOICE: quick, loud, thumb-first notebook for the stands.
+IDEA: a scout's notepad on a clipboard — orange header strip, torn-off note cards.
+PICTURE: the note composer at top, then the live feed of note cards grouped by team.
+COLOUR and TYPE: Operation Orange #ff6a13 on black/white; phone fonts (condensed headers), no outside font service.
+LAYOUT: one column up to 720px; composer, filters, feed.
+*/
+:root{--fb:system-ui,-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;--fh:"Roboto Condensed","Arial Narrow","Helvetica Neue",system-ui,sans-serif;color-scheme:light;--bg:#f4f2ef;--card:#fff;--ink:#141414;--mute:#666;--line:#e2ded8;--or:#ff6a13;--blue:#1e6fe8;--blueD:#1557c0;--bon:#e6effd;--orD:#c94700;--on:#fff1e8}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 var(--fb);overflow-x:clip}
+h1,h2{font-family:var(--fh)}
+header{background:#111;color:#fff;padding:14px max(4vw,14px) 12px;border-bottom:6px solid;border-image:linear-gradient(90deg,var(--s1,var(--or)) 0 50%,var(--s2,var(--blue)) 50% 100%) 1;position:relative;overflow:hidden}
+header::before{content:"";position:absolute;inset:0;background:radial-gradient(120% 90% at 0% 0%,color-mix(in srgb,var(--s1,#ff6a13) 28%,transparent),transparent 55%),radial-gradient(120% 90% at 100% 0%,color-mix(in srgb,var(--s2,#1e6fe8) 32%,transparent),transparent 55%);pointer-events:none}
+header>*{position:relative}
+header h1{margin:0;font-size:32px;line-height:1.05}
+header p{margin:2px 0 0;color:#cfcfcf;font-size:14px}
+.brand{display:flex;gap:12px;align-items:flex-start}
+.bot{width:44px;height:52px;flex:none;margin-top:2px;filter:drop-shadow(0 3px 0 rgba(0,0,0,.4))}
+@media(prefers-reduced-motion:no-preference){.bot{animation:hop 2.4s ease-in-out infinite}@keyframes hop{0%,80%,100%{transform:translateY(0)}88%{transform:translateY(-6px)}}}
+.teams2{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}
+.tb{display:inline-flex;align-items:center;gap:8px;border-radius:8px;padding:4px 10px 4px 4px;font-weight:600;font-size:14px;color:#fff;text-decoration:none}
+.tb b{font:700 18px/1 var(--fh);border-radius:5px;padding:4px 7px;color:#111}
+.tb.o{background:rgba(255,106,19,.18);box-shadow:inset 0 0 0 1px rgba(255,106,19,.6)}.tb.o b{background:var(--or)}
+.tb.b{background:rgba(30,111,232,.22);box-shadow:inset 0 0 0 1px rgba(30,111,232,.7)}.tb.b b{background:var(--blue);color:#fff}
+.tb img{height:26px;width:auto;border-radius:4px;display:block}
+main{max-width:720px;margin:0 auto;padding:16px max(4vw,12px) 40px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:14px 16px;margin-bottom:14px}
+.grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media(max-width:520px){.grid{grid-template-columns:repeat(2,minmax(0,1fr))}.grid .wide{grid-column:1/-1}}
+.f label{display:block;font-size:13px;color:var(--mute);font-weight:600;margin-bottom:3px}
+input,textarea,select{font:inherit;font-size:16px;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;min-height:44px}
+textarea{min-height:120px;resize:vertical;margin-top:10px}
+button{font:inherit;font-weight:600;min-height:44px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:var(--ink);cursor:pointer;padding:0 14px}
+button:focus-visible,input:focus-visible,textarea:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.tags{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.tags button{min-height:38px;border-radius:99px;font-size:14px}
+.tags button[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#141414}
+.save{width:100%;margin-top:12px;background:var(--or);border-color:var(--or);color:#141414;font-size:18px}
+.msg{font-size:14px;color:var(--mute);margin:8px 0 0}
+.status{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-bottom:12px}
+.dot{width:10px;height:10px;border-radius:50%;background:#999;display:inline-block}.dot.ok{background:#2bb24c}.dot.bad{background:#d62828}
+.tools{display:flex;gap:8px;flex-wrap:wrap;align-items:end;margin:22px 0 12px}
+.tools .f{flex:1 1 200px}
+h2.tm{font-size:24px;margin:20px 0 8px;display:flex;align-items:baseline;gap:10px}
+h2.tm small{font:500 14px var(--fb);color:var(--mute)}
+h2.tm.home{color:var(--orD)}
+.note{background:var(--card);border:1px solid var(--line);border-left:5px solid var(--or);border-radius:10px;padding:10px 12px;margin-bottom:8px}
+.note p{margin:4px 0 0;white-space:pre-wrap;overflow-wrap:anywhere}
+.meta{font-size:13px;color:var(--mute);display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.chip{background:var(--on);color:var(--orD);border-radius:99px;padding:0 9px;font-weight:600}
+.del{margin-left:auto;min-height:32px;font-size:13px;padding:0 10px}
+.empty{padding:28px;text-align:center;color:var(--mute);background:var(--card);border-radius:12px;border:1px dashed var(--line)}
+.gate{max-width:420px;margin:40px auto;text-align:center}
+.gate input{text-align:center;font-size:20px;margin:10px 0}
+.hint{font-size:14px;color:var(--mute);background:var(--card);border:1px dashed var(--line);border-radius:12px;padding:10px 12px;margin-bottom:14px;display:flex;gap:10px;align-items:center}
+.hint button{min-height:34px;margin-left:auto;font-size:13px}
+.hd{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+.who{display:flex;align-items:center;gap:8px;color:#cfcfcf;font-size:14px}
+.who button{min-height:34px;background:none;color:#fff;border-color:#444;font-size:13px}
+header{padding-bottom:0}
+nav{display:flex;flex-wrap:wrap;gap:4px;margin-top:10px}
+nav a{flex:none;color:#ddd;text-decoration:none;padding:10px 14px;font-weight:600;border-radius:8px 8px 0 0}
+@media(max-width:600px){nav a{padding:8px 10px;font-size:15px;border-radius:8px;margin-bottom:6px}nav a.on{border-radius:8px}}
+nav a.on{background:var(--or);color:#141414}
+nav a:focus-visible{outline:3px solid var(--or);outline-offset:2px}
+.gate .f{text-align:left;margin-top:10px}
+.gate input{text-align:left;font-size:16px;margin:0}
+.seg2{display:flex;gap:6px;margin-bottom:4px}
+.seg2 button{flex:1}
+.seg2 button[aria-pressed=true]{background:var(--or);border-color:var(--or);color:#141414}
+.mrow{display:grid;grid-template-columns:minmax(0,180px) minmax(0,1fr);gap:14px;align-items:center}
+@media(max-width:520px){.mrow{grid-template-columns:minmax(0,1fr)}}
+.slot{border-top:5px solid var(--or)}
+.slothd{display:flex;gap:10px;align-items:end}
+.slothd .f{flex:0 1 180px}
+.tnum{font:700 22px var(--fh)}
+.rm{margin-left:auto;min-height:36px;font-size:13px}
+.slot textarea{min-height:90px}
+.addrow{margin:-2px 0 14px}
+.addrow button{width:100%;border-style:dashed}
+.save.big{margin-top:0}
+.tgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:10px}
+.tcard{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px;color:var(--ink);text-decoration:none}
+.tcard:hover,.tcard:focus-visible{border-color:var(--or);outline:none}
+.tcard.home{border-left:5px solid var(--or)}
+.tnum2{font:700 30px/1 var(--fh)}
+.tcard.home .tnum2{color:var(--orD)}
+.tmeta{font-size:13px;color:var(--mute);margin:2px 0 6px}
+.chips{display:flex;flex-wrap:wrap;gap:4px}
+.chip.warn{background:#fde8e8;color:#b42318}
+.chip.good{background:#e6f6ea;color:#1a7f37}
+.snip{margin:8px 0 0;font-size:14px;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.ucard.off{opacity:.7}
+.chip.own{background:var(--or);color:#141414}
+.pwrow{display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:8px;font-size:15px}
+.pwrow.msg{font-size:13px}
+.pw{font:600 16px ui-monospace,Menlo,Consolas,monospace;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:4px 10px}
+.pwrow button{min-height:34px;font-size:13px}
+.uname{font:700 22px var(--fh)}
+.uacts{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.uacts button{min-height:38px;font-size:14px}
+.danger{color:#b42318;border-color:#f0b4ae}
+.pri{background:var(--or);border-color:var(--or);color:#141414}
+a.mailbtn{display:inline-flex;align-items:center;min-height:44px;padding:0 14px;border-radius:10px;background:var(--or);color:#141414;font-weight:600;text-decoration:none}
+.upanel{display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin-top:10px;padding-top:10px;border-top:1px solid var(--line)}
+.upanel .f{flex:1 1 200px}
+.chk{display:flex;gap:8px;align-items:center;font-size:15px;flex:1 1 200px}
+.chk input{width:22px;height:22px;min-height:0;flex:none}
+.tcard,.spcard,.uname,.tmeta,#evBanner,h1,h2,h3{overflow-wrap:anywhere;min-width:0}html.single .multi{display:none!important}html:not(.single) .single{display:none!important}
+#joinedTeams h2{font-size:22px;margin:0 0 2px}
+.jtlist{display:grid;gap:8px;margin-top:10px}
+.jt{display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--bg)}
+.jt .nums{display:flex;gap:4px;flex-wrap:wrap}
+.jchip{font:700 18px/1 var(--fh);padding:5px 8px;border-radius:6px;letter-spacing:.5px}
+.jt .jn{flex:1 1 140px;min-width:0}.jt .jn b{display:block;overflow-wrap:anywhere}
+.jt a{font-size:14px;overflow-wrap:anywhere}
+.actbar{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin-bottom:12px}
+.actbar .lbl{font-size:13px;color:var(--mute);font-weight:600;margin-right:2px}
+.actbar button{min-height:36px;border-radius:99px;font-size:14px;padding:0 12px}
+.actbar button[aria-pressed=true]{background:var(--ink);border-color:var(--ink);color:var(--bg)}
+.pvbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--or);color:#141414;font-weight:600;border-radius:10px;padding:8px 8px 8px 14px;margin-bottom:12px;position:sticky;top:6px;z-index:5}
+.pvbar button{margin-left:auto;min-height:38px;background:#141414;color:#fff;border-color:#141414}
+.mine{padding:10px 0;border-top:1px solid var(--line)}
+.mine:first-of-type{border-top:0}
+.mine .chips{margin-top:6px}
+.sl.mini{min-height:0;padding:3px 10px;border-radius:99px;font-weight:600;font-size:13px}
+a.chip{text-decoration:none}
+.upbar{position:fixed;left:50%;top:12px;transform:translateX(-50%);z-index:50;background:#111;color:#fff;border:2px solid var(--or);border-radius:99px;padding:8px 16px;font-weight:600;box-shadow:0 6px 20px rgba(0,0,0,.35)}
+.joinbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap;background:var(--bon);color:var(--blueD);border:1px solid var(--blue);font-weight:600;border-radius:10px;padding:8px 8px 8px 14px;margin-bottom:12px}
+.joinbar a{color:var(--blueD);margin-left:auto}
+.joinbar button{min-height:36px;font-size:13px}
+.nbub{display:inline-block;min-width:18px;height:18px;padding:0 5px;border-radius:9px;background:var(--or);color:#fff;font-size:11px;line-height:18px;text-align:center;margin-left:6px;font-weight:700;vertical-align:middle}.notif{padding:8px 0;border-bottom:1px solid var(--line)}.notif:last-child{border-bottom:0}.notif.new b{color:var(--orD)}.notif .msg{margin:2px 0 0}
+nav a.dotted::after{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--or);margin-left:6px;vertical-align:middle;box-shadow:0 0 0 2px #111}
+.crewstats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin:12px 0}
+.cstat{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.cstat b{display:block;font:700 26px/1.1 var(--fh);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cstat:nth-child(1) b{color:var(--orD)}.cstat:nth-child(2) b{color:var(--blueD)}
+.cstat span{font-size:13px;color:var(--mute)}
+.crewgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,260px),1fr));gap:10px}
+.mcard{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px}
+.mcard.me{border-color:var(--or)}
+.av{width:48px;height:48px;border-radius:12px;display:grid;place-items:center;font:700 20px var(--fh);flex:none;color:#fff}
+.av.o{background:linear-gradient(135deg,#ff6a13,#ff8f4a)}.av.b{background:linear-gradient(135deg,#1e6fe8,#4a8ff0)}
+.minfo b{font-size:17px}
+.minfo .meta{margin-top:4px}
+.prose h3{font:700 19px var(--fh);margin:18px 0 6px}
+.prose ul{margin:0 0 6px;padding-left:20px}.prose li{margin:4px 0}
+.prose p{margin:6px 0}
+.foot{text-align:center;margin:28px 0 8px;font-size:14px}.foot a{color:var(--mute)}
+.evbar label{font-weight:700;margin-right:8px}.evbar select{width:auto;max-width:100%;min-height:40px;padding:6px 10px;margin:4px 0}
+.evbar{background:#141414;color:#fff;border-radius:10px;padding:8px 12px;margin:0 0 12px;font-size:14px}
+.evbar b{color:var(--or)}
+.assign{margin:10px 0 0;padding:10px 12px;border-radius:10px;background:var(--on);color:var(--orD);font-weight:600}
+.evlink{color:var(--orD);font-weight:600}
+.slotgrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin-top:8px}
+.sl{border-radius:8px;padding:6px 8px;font-size:14px;min-height:44px}
+.sl small{display:block;font-size:11px;font-weight:700;opacity:.8}
+.sl.r{background:#fde8e8}.sl.b{background:#e3ecfb}
+.sl.me{outline:3px solid var(--or)}
+.sl select{min-height:40px;padding:6px;font-size:15px;margin-top:2px}
+.watch{display:flex;gap:6px;align-items:end;margin-top:6px}
+.watch input{max-width:110px}
+.form2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media(max-width:520px){.form2{grid-template-columns:minmax(0,1fr)}.slotgrid{grid-template-columns:repeat(3,minmax(0,1fr))}.sl{font-size:13px;padding:5px}}
+.switch{display:flex;gap:10px;align-items:center;font-weight:600}
+.switch input{width:22px;height:22px;min-height:0}
+.tcard.t325{border-left-color:var(--blue)}.tcard.t325 .tnum2,h2.tm.t325{color:var(--blueD)}
+.tcard.t325:hover,.tcard.t325:focus-visible{border-color:var(--blue)}
+nav a.on{background:linear-gradient(135deg,var(--or),#ff8a3d)}
+.slot{border-top-image:none}
+.slot:nth-child(even){border-top-color:var(--blue)}
+.status .dot.ok{background:var(--blue)}
+.evlink,.back{color:var(--blueD)}
+.who button{border-color:rgba(255,255,255,.25)}
+.back{display:inline-block;color:var(--orD);font-weight:600;text-decoration:none;padding:6px 0 4px}
+</style>
+<style id="demoPolish">
+@font-face{font-family:"Anton";src:url(fonts/Anton-Regular.woff) format("woff");font-display:swap}
+/* compact header: content starts in the first third of the phone screen */
+header{padding:10px max(4vw,12px) 0;border-bottom-width:4px}
+header::before{display:none}
+header h1{font-size:21px;letter-spacing:.01em}
+.brand{align-items:center;gap:10px}
+.brand .bot{width:26px;height:auto}
+.teams2{display:flex;gap:6px;margin-top:4px}
+.teams2 .tb{font-size:12px;padding:1px 8px 1px 1px}
+.teams2 .tb b{font-size:12px;padding:1px 6px}
+.who{margin-top:8px}
+/* nav: one swipeable row, underline marks where you are */
+nav{flex-wrap:nowrap;overflow-x:auto;gap:0;margin:8px calc(-1*max(4vw,12px)) 0;padding:0 max(4vw,12px);scrollbar-width:none}
+nav::-webkit-scrollbar{display:none}
+nav a,nav a.on{background:none!important;border-radius:0!important;margin:0!important;padding:10px 12px 12px!important;font-size:15px;color:#bdbdbd}
+nav a.on{color:#fff;box-shadow:inset 0 -3px 0 var(--or)}
+/* sign-in: robot bumpers on a clipboard */
+.bumpers{display:grid;gap:8px;margin:0 0 18px}
+.bumper{position:relative;display:flex;align-items:center;gap:12px;height:70px;padding:0 18px;border-radius:18px;text-align:left;
+  box-shadow:inset 0 6px 0 rgba(0,0,0,.18),inset 0 -6px 0 rgba(0,0,0,.22)}
+.bumper .num{font:400 50px/1 "Anton",Impact,sans-serif;color:#fff;transform:translateY(2px)}
+.bumper .who2{font-weight:700;font-size:13px;line-height:1.2;letter-spacing:.05em;text-transform:uppercase}
+.bumper.o{background:var(--or)}.bumper.o .who2{color:#141414}
+.bumper.b{background:var(--blue)}.bumper.b .who2{color:#fff}
+.bumper::before,.bumper::after{content:"";position:absolute;top:50%;width:5px;height:36px;margin-top:-18px;background:#b9bec6;border-radius:2px}
+.bumper::before{left:-2px}.bumper::after{right:-2px}
+.gate{position:relative;margin-top:28px}
+.gate::before{content:"";position:absolute;top:-9px;left:50%;width:88px;height:18px;margin-left:-44px;background:#8e949c;border-radius:4px 4px 2px 2px}
+/* scores */
+.tcard{position:relative}
+.score{position:absolute;top:10px;right:12px;text-align:right;line-height:1.1}
+.score b{display:block;font:400 28px/1 "Anton",Impact,sans-serif;color:var(--ink)}
+.score span{font-size:12px;color:var(--mute)}
+.verdict{display:inline-block;font-weight:700;font-size:12px;padding:2px 8px;border-radius:999px;margin-top:4px}
+.verdict.pick{background:#1f7a3a;color:#fff}.verdict.maybe{background:var(--on);color:var(--orD)}.verdict.avoid{background:#b3261e;color:#fff}
+.sortRow{display:flex;gap:8px;align-items:center;margin:0 0 10px;font-size:14px}
+.sortRow select{width:auto;flex:none}
+.scoreSum{display:flex;gap:16px;flex-wrap:wrap;margin:0 0 12px;padding:10px 12px;background:var(--card);border:1px solid var(--line);border-radius:12px}
+.scoreSum div{font-size:13px;color:var(--mute)}.scoreSum b{display:block;font:400 26px/1.1 "Anton",Impact,sans-serif;color:var(--ink)}
+
+/* ===== Pit-side theme*/
+header h1{letter-spacing:.03em}
+.chips{gap:5px}
+.verdict{border-radius:2px;text-transform:uppercase;letter-spacing:.04em}
+#crewStats{gap:0!important;background:#15171a;border-radius:6px;overflow:hidden}
+.cstat{background:transparent!important;border:0!important;border-radius:0!important;box-shadow:none!important;border-right:1px solid #33363b!important}
+.cstat:last-child{border-right:0!important}
+.cstat b{color:#ffb44d!important;font-family:var(--fh)!important;font-weight:400!important}
+.cstat span{color:#bdb6a6!important}
+/*: clipboards, notepads, bumpers and gaffer tape ===== */
+:root{color-scheme:light;--bg:#fbf9f4;--card:#f6f2e8;--ink:#15171a;--mute:#4a4740;--line:#cfc8b8;--board:#e4ddcd;--fh:"Anton",Impact,"Arial Narrow",sans-serif}
+body{background:var(--board)}
+main{padding-top:6px}
+/* section cards = paper on a clipboard */
+.card{position:relative;background:var(--card);border:0;border-radius:4px;box-shadow:0 1px 0 #c2b9a5,0 0 0 1px rgba(0,0,0,.06);margin-top:18px}
+.card::before{content:"";position:absolute;top:-8px;left:50%;width:84px;height:16px;margin-left:-42px;background:#8e949c;border-radius:3px 3px 2px 2px;box-shadow:inset 0 -3px 0 rgba(0,0,0,.18)}
+.card.gate::before{top:-9px}
+/* inputs: a line to write on */
+input,textarea,select{background:#fffdf8;border:0;border-bottom:2px solid var(--ink);border-radius:0;padding:8px 4px}
+input:focus,textarea:focus,select:focus{outline:none;border-bottom-color:var(--blue);box-shadow:0 2px 0 var(--blue)}
+textarea{background:#fffdf8 repeating-linear-gradient(transparent 0 27px,#d9e3f0 27px 28px);line-height:28px;border:1px solid var(--line);border-bottom:2px solid var(--ink)}
+/* buttons: chunky, like the sign-in button */
+button{border-radius:5px;border:2px solid var(--ink);background:#fffdf8;box-shadow:inset 0 -3px 0 rgba(0,0,0,.12)}
+button:active{box-shadow:none;transform:translateY(1px)}
+.save,.pri{background:var(--or)!important;border-color:var(--ink)!important;color:#141414!important}
+/* tags = strips of gaffer tape */
+.tags button{border-radius:2px;border:0;background:#2b2d31;color:#f3efe6;font-size:13px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;box-shadow:none;min-height:36px;padding:0 12px;
+  clip-path:polygon(0 8%,3% 0,97% 4%,100% 0,99% 92%,100% 100%,2% 96%,0 100%)}
+.tags button[aria-pressed=true]{background:var(--or);color:#141414}
+.chip{border-radius:2px;background:#2b2d31;color:#f3efe6;font-size:12px;font-weight:700;letter-spacing:.03em;text-transform:uppercase;padding:1px 7px}
+.chip.good{background:#1f7a3a;color:#fff}.chip.warn{background:#b3261e;color:#fff}.chip.own{background:var(--or);color:#141414}
+/* robot slots on the Scout tab = a bumper band across the top */
+.slot{border-top:0!important;padding-top:0;overflow:hidden}
+.slot::before{display:none}
+.slot .slothd{background:var(--or);margin:0 -16px 12px;padding:10px 16px;box-shadow:inset 0 5px 0 rgba(0,0,0,.15),inset 0 -5px 0 rgba(0,0,0,.2)}
+.slot .slothd label{color:#141414}
+.slot .slothd input.tnum{background:transparent;border-bottom-color:#141414;font:400 30px/1 var(--fh);color:#fff;padding:2px 0}
+.slot .slothd .rm{background:transparent;border-color:#141414}
+/* team cards = bumper plates */
+.tcard{border:0;border-radius:6px;padding:0 0 12px;overflow:hidden;background:var(--card);box-shadow:0 1px 0 #c2b9a5,0 0 0 1px rgba(0,0,0,.06)}
+.tcard:hover,.tcard:focus-visible{box-shadow:0 0 0 3px var(--or)}
+.tcard .tnum2{background:#2b2d31;color:#fff;font:400 34px/1 var(--fh);padding:12px 14px 10px;margin-bottom:8px;box-shadow:inset 0 5px 0 rgba(0,0,0,.25),inset 0 -5px 0 rgba(0,0,0,.3)}
+.tcard.home .tnum2{background:var(--or);color:#fff}.tcard.t325 .tnum2{background:var(--blue);color:#fff}
+.tcard>:not(.tnum2):not(.score){margin-left:14px;margin-right:14px}
+.tcard .score{top:9px}.tcard .score b{color:#fff;font-size:30px}.tcard .score span{color:#d9d4c8}
+.tcard .tmeta{color:var(--mute)}
+/* notes = ruled notepad sheets */
+.note{position:relative;background:#fffdf8 repeating-linear-gradient(transparent 0 25px,#d9e3f0 25px 26px);border:0;border-left:0;border-radius:2px;padding:10px 12px 10px 46px;box-shadow:0 1px 0 #c2b9a5,0 0 0 1px rgba(0,0,0,.06);line-height:26px}
+.note::before{content:"";position:absolute;top:0;bottom:0;left:34px;width:2px;background:#e8a0a0}
+.note::after{content:"";position:absolute;top:14px;left:11px;width:12px;height:12px;border-radius:50%;background:var(--board);box-shadow:0 26px 0 var(--board),0 52px 0 var(--board),inset 0 1px 2px rgba(0,0,0,.25)}
+.note .meta{line-height:1.6}
+.note .meta b{font:400 18px/1 var(--fh);letter-spacing:.02em}
+/* score strip on a team page = a scoreboard */
+.scoreSum{background:#15171a;border:0;border-radius:6px;color:#f3efe6}
+.scoreSum div{color:#bdb6a6}.scoreSum b{color:#ffb44d;font-size:30px}
+/* member cards on the Team tab = pit badges */
+.mcard{border:0;border-radius:6px;background:var(--card);box-shadow:0 1px 0 #c2b9a5,0 0 0 1px rgba(0,0,0,.06);position:relative;padding-top:18px}
+.mcard::before{content:"";position:absolute;top:6px;left:50%;width:30px;height:5px;margin-left:-15px;border-radius:3px;background:var(--board);box-shadow:inset 0 1px 2px rgba(0,0,0,.3)}
+.mcard.me{box-shadow:0 0 0 3px var(--or)}
+.av{border-radius:4px;font:400 22px var(--fh)}
+.av.o{background:var(--or)}.av.b{background:var(--blue)}
+/* headings in the field-number style */
+h2.tm,.uname{font-family:var(--fh);font-weight:400;letter-spacing:.01em}
+.empty{background:transparent;border:2px dashed #a89f8c;border-radius:4px;color:var(--mute)}
+.scoreSum b,.score b{font-variant-numeric:tabular-nums}
+</style>
+<style id="deAI">
+/* fewer effects: no clips except the sign-in clipboard, no punch holes, no tape */
+.card::before{display:none}.card.gate::before{display:block}
+.card{margin-top:12px;box-shadow:0 0 0 1px #d3cbb9}
+.note{padding-left:14px}.note::before,.note::after{display:none}
+.mcard::before{display:none}.mcard{padding-top:12px}
+/* type: the bumper font only on team numbers */
+:root{--fh:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header h1{font:700 19px/1.1 var(--fb);letter-spacing:0}
+h2.tm,.uname{font-family:var(--fb);font-weight:700;letter-spacing:0}
+.note .meta b{font:700 15px var(--fb)}
+.tcard .tnum2,.slot .slothd input.tnum,.bumper .num,.tcard .score b{font-family:"Anton",Impact,sans-serif}
+/* tags: plain toggle buttons with a clear on state */
+.tags button{clip-path:none;text-transform:none;letter-spacing:0;font-weight:600;font-size:14px;background:#fffdf8;color:var(--ink);border:2px solid #b9b09c;border-radius:5px;min-height:40px}
+.tags button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+.tags button[aria-pressed=true]::before{content:"✓ "}
+.chip{text-transform:none;letter-spacing:0;font-weight:600;font-size:12.5px;background:#e3dccb;color:var(--ink);border-radius:3px}
+.chip.good{background:#d6ecdc;color:#14522a}.chip.warn{background:#f6d9d6;color:#8a1c15}.chip.own{background:var(--or);color:#141414}
+.verdict{text-transform:none;letter-spacing:0}
+/* scout form: team number is a big plain box, not an orange slab */
+.slot{border-top:4px solid var(--or)!important;padding-top:12px}
+.slot .slothd{background:none;margin:0 0 10px;padding:0;box-shadow:none}
+.slot .slothd input.tnum{font-size:30px;color:var(--ink);background:#fffdf8;border:2px solid var(--ink);border-radius:5px;padding:6px 10px;max-width:160px}
+.slot .slothd{align-items:flex-end}.slot .slothd .rm{background:#fffdf8;margin-bottom:4px}
+/* member rows: no initials squares */
+.av{display:none}
+/* plain add button */
+.addrow button,#eNew{border-style:solid!important;background:#fffdf8}
+/* status: small, not a banner */
+.status{font-size:12px;margin-bottom:6px}.status .dot{width:7px;height:7px}
+/* team page: summary + match table */
+.sumline{margin:0 0 8px;font-size:16px}
+.mtable{width:100%;border-collapse:collapse;margin:0 0 14px;background:#fffdf8;font-size:15px;box-shadow:0 0 0 1px #d3cbb9}
+.mtable th{text-align:left;font-size:12px;color:var(--mute);font-weight:600;padding:6px 10px;border-bottom:2px solid var(--ink)}
+.mtable td{padding:7px 10px;border-bottom:1px solid #e3dccb;font-variant-numeric:tabular-nums}
+/* sign-in: smaller bumpers, one way in */
+.bumper{height:52px;border-radius:14px}.bumper .num{font-size:36px}.bumper .who2{font-size:11px}
+.bumpers{gap:6px;margin-bottom:14px}
+.seg2{display:none}
+.switchMode{display:block;margin:14px auto 0;background:none;border:0;box-shadow:none;color:var(--blueD);text-decoration:underline;font-weight:600;min-height:32px}
+</style>
+<style id="round2">
+.tagline{margin:0 0 4px;font-size:14px;color:var(--mute)}
+.call{font-style:normal;font-weight:700}.score .call.pick{color:#8be0a4}.score .call.avoid{color:#ff9d94}.score .call.maybe{color:#ffd08a}
+/* 2: events: no accent stripe; current event gets a dark band */
+#evList .tcard{padding-top:12px;border-left:0}
+#evList .tcard.home{padding-top:0}
+#evList .tcard.home::before{content:"Current event";display:block;background:#15171a;color:#f3efe6;font-weight:700;font-size:13px;padding:6px 14px;margin-bottom:10px}
+#evList .chip.own{display:none}
+/* 3: roles as plain text, no ring around you */
+#crewList .chip{background:none!important;color:var(--mute)!important;padding:0;font-size:13px}
+#crewList .mcard.me{box-shadow:0 0 0 1px #d3cbb9}
+/* 4: no tiny team pills above the big bumpers on sign-in */
+body:has(#auth:not([hidden])) .teams2{display:none}
+/* 5: tabs wrap instead of being cut off */
+nav{flex-wrap:wrap;overflow:visible}
+nav a,nav a.on{padding:9px 11px 11px!important}
+/* 6: writing lines line up with the text */
+textarea{padding:0 8px!important;line-height:28px;background-attachment:local}
+/* 7: team number uses the same write-on-the-line style, just bigger */
+.slot .slothd input.tnum{border:0;border-bottom:2px solid var(--ink);border-radius:0;background:#fffdf8;padding:4px 6px}
+/* 9: header lines up with the content column on a laptop */
+header .hd,header nav{max-width:720px;margin-left:auto;margin-right:auto}
+@media(min-width:900px){header .hd,header nav{max-width:980px}}
+@media(min-width:760px){header nav{padding:0}}
+</style>
+<style id="round3">
+/* 1: header team marks = mini bumpers, matching sign-in */
+.teams2 .tb{border-radius:6px;padding:0 8px 0 0;gap:6px;box-shadow:inset 0 2px 0 rgba(0,0,0,.18),inset 0 -2px 0 rgba(0,0,0,.25)!important;position:relative;font-size:11px;text-transform:uppercase;letter-spacing:.04em;font-weight:700}
+.teams2 .tb.o{background:var(--or)!important;color:#141414}.teams2 .tb.b{background:var(--blue)!important;color:#fff}
+.teams2 .tb b{background:none!important;color:#fff;font:400 15px/1 "Anton",Impact,sans-serif;padding:3px 0 3px 8px}
+/* 2: tag counts */
+.mtags{display:flex;flex-wrap:wrap;gap:4px;margin:0 0 6px}
+.mt{font-size:12.5px;font-weight:600;padding:1px 7px;border-radius:3px;background:#fffdf8;border:1px solid #c9c0ac;color:var(--ink)}
+.mt.bad{background:#f6d9d6;color:#8a1c15}
+/* 3: shorter phone header: small account row, one swipeable tab row with a fade at the edge */
+.who{font-size:12px;gap:6px;margin-top:6px}
+.who button{min-height:28px!important;font-size:12px!important;padding:0 9px;box-shadow:none}
+@media(max-width:600px){
+  body:not(:has(#auth:not([hidden]))) .teams2{display:none}
+  .hd{flex-wrap:nowrap;align-items:center}
+  .who #whoName{display:none}
+  nav{flex-wrap:nowrap;overflow-x:auto;-webkit-mask-image:linear-gradient(90deg,#000 85%,transparent);mask-image:linear-gradient(90deg,#000 85%,transparent);padding-right:36px!important}
+}
+.who button{white-space:nowrap;flex-shrink:0}
+@media(max-width:600px){header h1{font-size:16px;white-space:nowrap}.brand{gap:7px;min-width:0;flex:1 1 0}.brand>div{min-width:0}.who{flex-shrink:0}.brand .bot{width:20px}.who{gap:4px}.who button{padding:0 7px}}
+/* 4: tag toggles: good and bad calls look different */
+.tags button[data-tag="Pick them"]{border-color:color-mix(in srgb,var(--or) 75%,#fff)}
+.tags button[data-tag="Avoid"],.tags button[data-tag="Broke down"],.tags button[data-tag="Penalties"]{border-color:#d9a19b}
+.tags button[data-tag="Pick them"][aria-pressed=true]{background:var(--or);border-color:var(--or);color:#141414}
+.tags button[data-tag="Avoid"][aria-pressed=true],.tags button[data-tag="Broke down"][aria-pressed=true],.tags button[data-tag="Penalties"][aria-pressed=true]{background:#b3261e;border-color:#b3261e;color:#fff}
+/* 5: links in the theme's ink with an orange underline */
+.evlink,.switchMode,a.evlink{color:var(--ink)!important;text-decoration:underline;text-decoration-color:var(--or);text-decoration-thickness:2px;text-underline-offset:3px}
+/* 6: calls use the palette: pick = orange, avoid = soft red */
+.score .call.pick{color:#ffb44d}.score .call.maybe{color:#e8e2d4}.score .call.avoid{color:#ff9d94}
+/* 7: remove = a small x lined up with the number box */
+.slot .slothd{align-items:flex-end}
+.slot .slothd .rm{font-size:0;width:40px;min-height:40px;padding:0;margin:0 0 2px}
+.slot .slothd .rm::after{content:"×";font-size:22px;line-height:1}
+</style>
+<style id="round4">
+/* 1: notes are plain sheets, no ruled lines through the header */
+.note{background:#fffdf8!important;line-height:1.5}
+/* 2: phone tabs wrap into two tidy rows instead of being cut off */
+@media(max-width:600px){nav{flex-wrap:wrap!important;overflow:visible!important;-webkit-mask-image:none!important;mask-image:none!important;padding-right:0!important}nav a,nav a.on{padding:8px 10px 10px!important;font-size:14.5px}}
+/* 3: remove is a quiet text link in the card corner */
+.slot{position:relative}
+.slot .slothd .rm{position:absolute;top:8px;right:10px;width:auto;min-height:30px;margin:0;padding:0 4px;border:0;background:none!important;box-shadow:none;font-size:13px;color:var(--mute);text-decoration:underline}
+.slot .slothd .rm::after{content:none}
+/* 6: scouts table */
+.crewt tr.me td{background:#fff3e6}
+.crewt td:nth-child(3){font-variant-numeric:tabular-nums}
+</style>
+<style id="round5">
+/* 1: phone tabs line up with the logo */
+@media(max-width:600px){header{padding-left:0!important;padding-right:0!important}header nav{margin:4px 0 0 2px!important;padding:0!important;max-width:none}}
+/* 4: header and content share one column on a laptop */
+header .hd,header nav{max-width:720px;box-sizing:border-box;padding-left:max(4vw,12px);padding-right:max(4vw,12px)}
+@media(min-width:900px){header .hd,header nav{max-width:1000px}}
+@media(min-width:760px){header{padding-left:0;padding-right:0}header nav{padding-left:calc(max(4vw,12px) - 12px)!important}}
+/* 2: events: counts as plain text, small New event button */
+#evList .chips{gap:0}#evList .chip{background:none!important;padding:0;border:0;font-size:14px;color:var(--mute);font-weight:400}
+#evList .chip+.chip::before{content:", "}#evList .chip.own+.chip::before{content:none}
+#evForm .addrow{display:flex;justify-content:flex-end}#eNew{width:auto!important;min-height:38px;font-size:14px}
+/* 3: team page heading row */
+.thead{display:flex;align-items:center;gap:10px;justify-content:space-between}.thead h2{margin:0}
+.thead #copyTeam{min-height:36px;font-size:14px;flex:none}
+.mtags{margin-bottom:10px}
+/* 5: sort label stacked like the other fields */
+.sortRow{display:block}.sortRow label{display:block;font-size:14px;font-weight:600;color:var(--mute);margin-bottom:2px}
+</style>
+<style id="round6">
+/* team page title = the same bumper plate as the card you tapped */
+.thead{background:#2b2d31;color:#fff;border-radius:6px;padding:10px 12px;margin-bottom:10px;box-shadow:inset 0 5px 0 rgba(0,0,0,.25),inset 0 -5px 0 rgba(0,0,0,.3)}
+.thead h2{font:400 34px/1 "Anton",Impact,sans-serif!important;color:#fff!important}
+.thead h2 small{font:600 14px var(--fb);color:#d9d4c8}
+.thead #copyTeam{background:#fffdf8}
+.thead.home{background:var(--or)}.thead.t325{background:var(--blue)}
+.sortRow{margin-top:14px}
+</style>
+<style id="contrastfix">
+.bumper.o{background:#e05500}
+.thead.home:not(.t325){background:#e05500}.thead.home:not(.t325) h2 small{color:#141414}
+.tcard.home:not(.t325) .tnum2{background:#e05500}
+.back,a.back{color:#9a3600!important}
+</style>
+<style id="team-spaces">
+/* each team's own bumper colors: --tb (bumper) and --tf (number), set per team in #tcVars */
+.tcard.tc .tnum2{background:var(--tb)!important;color:var(--tf)!important}
+.tcard.home.tc{border-left-color:var(--tb)!important}
+.thead.tc{background:var(--tb)!important}.thead.tc h2,.thead.tc h2 small{color:var(--tf)!important}
+.pk.tc .tn{display:inline-block;background:var(--tb);color:var(--tf);border-radius:6px;padding:4px 6px;text-align:center}
+.pk.home.tc{box-shadow:inset 5px 0 0 var(--tb)}
+.teams2 .tb.tc{background:var(--tb)!important;color:var(--tf)!important}.teams2 .tb.tc b{color:var(--tf)!important}
+.bumper.tc{background:var(--tb)}.bumper.tc .num,.bumper.tc .who2{color:var(--tf)}
+.tname{display:block;font-size:12px;color:var(--mute);font-weight:600;margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* sign-in extras and the team editor */
+.linkbtn{background:none;border:0;color:var(--blueD);text-decoration:underline;font-weight:600;padding:0;min-height:36px;cursor:pointer}
+.trow{display:grid;grid-template-columns:90px 1fr auto auto auto;gap:8px;align-items:end;margin-bottom:8px}
+.trow input[type=color]{width:52px;min-width:52px;height:44px;padding:2px;cursor:pointer}
+.trow .rm{min-width:44px;padding:0}
+@media(max-width:560px){.trow{grid-template-columns:80px 1fr;}.trow .cl{grid-column:span 1}.trow .rm{grid-column:span 2}}
+.spcard{border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px;background:var(--card)}
+.spcard h3{margin:0 0 4px;font-size:17px}
+.spcard .bumpers{margin:6px 0 8px}
+.codebox{font:700 22px/1.2 ui-monospace,Menlo,Consolas,monospace;letter-spacing:.06em;background:var(--bg);border:1px dashed var(--line);border-radius:10px;padding:8px 12px;display:inline-block;margin:4px 0 8px;user-select:all}
+.badge{display:inline-block;font-size:12px;font-weight:700;border-radius:99px;padding:2px 8px;background:var(--bg);border:1px solid var(--line)}
+@media(max-width:600px){.brand>div{min-width:0;overflow:hidden}header h1{overflow:hidden;text-overflow:ellipsis}}
+.badge.wait{background:#fff4d6;border-color:#e9c46a}.badge.off{background:#fde8e8;border-color:#e5a3a3}.badge.ok{background:#e3f4e8;border-color:#8fcf9f}
+</style>
+<style id="tcVars"></style>
+<style id="matches-picklist">
+/* match-by-match schedule */
+.qcard{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px;margin-bottom:10px}
+.qcard.done{opacity:.62}
+.qcard.next{border:2px solid var(--or)}
+.qhd{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:6px}
+.qhd b{font:400 22px/1 "Anton",Impact,sans-serif}
+.qhd .when{font-size:13px;color:var(--mute)}
+.qhd button{margin-left:auto;min-height:34px;font-size:13px}
+.ggrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+@media(min-width:700px){.ggrid{grid-template-columns:repeat(6,minmax(0,1fr))}}
+.gcell{border-radius:8px;padding:5px 6px;min-width:0;font-size:14px}
+.gcell.r{background:#fde8e8}.gcell.b{background:#e3ecfb}
+.gcell.me{outline:3px solid var(--or)}
+.gcell .gt{display:block;font-weight:700;font-size:15px}
+.gcell select{min-height:36px;padding:4px 2px;font-size:14px;background:#fffdf8}
+.savebar{position:sticky;bottom:10px;z-index:6;display:flex;align-items:center;gap:10px;background:#111;color:#fff;border:2px solid var(--or);border-radius:12px;padding:10px 14px;margin-top:10px;font-size:14px;font-weight:600}
+.savebar.warn{border-color:#ff9d94}
+.whot{margin:0!important}.whot .sl.mini{display:inline-block;white-space:nowrap;margin:2px 0}.whot td{vertical-align:top}.whot td:last-child{line-height:2}.whot tr.me td:first-child b{color:var(--orD)}
+/* picklist */
+.pk{display:flex;align-items:center;gap:8px;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:6px 10px 6px 4px;margin-bottom:8px}
+.pk.home{box-shadow:inset 5px 0 0 var(--or)}
+.pk.off{padding-left:12px}
+.pk.dragging{position:relative;z-index:3;border-color:var(--or);box-shadow:0 8px 20px rgba(0,0,0,.25)!important}
+.pk .grip{flex:none;width:34px;min-width:34px;min-height:44px;padding:0;border:0;background:none;box-shadow:none;color:var(--mute);font-size:22px;line-height:1;cursor:grab;touch-action:none}
+.pk .grip:active{cursor:grabbing}
+.pk .rk{flex:none;width:26px;text-align:center;font:400 20px/1 "Anton",Impact,sans-serif;color:var(--orD)}
+.pk .tn{flex:none;width:64px;font:400 26px/1 "Anton",Impact,sans-serif;color:var(--ink);text-decoration:none}
+.pk .pinfo{flex:1;min-width:0;font-size:13px;color:var(--mute);line-height:1.35}
+.pk .pinfo .l1{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pk .vt .u{color:#1f7a3a;font-weight:600}.pk .vt .d{color:#b3261e;font-weight:600}
+.pk .pbtns{flex:none;display:flex;gap:4px;align-items:center}
+.pk .pbtns button{min-height:40px;padding:0 10px;font-size:14px}
+.pk .pbtns .ib{min-width:40px;padding:0;font-size:16px}
+.vote.up[aria-pressed=true]{background:#1f7a3a;border-color:#1f7a3a;color:#fff}
+.vote.down[aria-pressed=true]{background:#b3261e;border-color:#b3261e;color:#fff}
+.pkh{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:18px 0 8px}.pkh h2{margin:0;font-size:22px}.pkh button{margin-left:auto;min-height:36px;font-size:13px}
+.pkhelp{font-size:13px;color:var(--mute);margin:-4px 0 8px}
+@media(max-width:560px){
+.pk{flex-wrap:wrap;row-gap:4px}.pk .tn{width:auto;min-width:46px;font-size:24px}
+.pk.wrap .pbtns{width:100%;padding-left:4px}
+.pk:not(.wrap) .pbtns{margin-left:auto}
+.pk:not(.wrap) .pinfo{order:9;flex-basis:100%;padding:0 4px 4px}
+.pk:not(.wrap) .pinfo .l1{white-space:normal}}
+</style>
+<style>.demobar{position:sticky;top:0;z-index:50;background:#15171A;color:#F3EFE6;font:500 12px/1.3 system-ui,sans-serif;padding:6px 12px;border-bottom:1px solid #333;display:flex;flex-wrap:wrap;gap:6px 10px;align-items:center}
+.demobar b{color:#ff8a45}.demobtns{display:flex;gap:6px;flex-wrap:wrap;align-items:center}.demobar button{font:600 12px system-ui,sans-serif;border:0;border-radius:5px;padding:4px 8px;background:#F3EFE6;color:#15171A;cursor:pointer}</style>
+<script>window.LOCAL={ready:Promise.resolve(),mode:()=>"db",saving:()=>false,empty:()=>false,onChange:()=>{}};</script>
+<script>try{if(localStorage.getItem("alphaDark")==="1")document.documentElement.classList.add("dark")}catch(e){}</script>
+</head>
+<body>
+<header>
+  <div class="hd">
+    <div class="brand"><svg class="bot" viewBox="0 0 12 14" shape-rendering="crispEdges" aria-hidden="true"><rect x="4" y="0" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="7" y="0" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="5" y="1" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="6" y="1" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="2" y="2" width="1" height="1" fill="#2a2a2a"/><rect x="3" y="2" width="1" height="1" fill="#2a2a2a"/><rect x="4" y="2" width="1" height="1" fill="#2a2a2a"/><rect x="5" y="2" width="1" height="1" fill="#2a2a2a"/><rect x="6" y="2" width="1" height="1" fill="#2a2a2a"/><rect x="7" y="2" width="1" height="1" fill="#2a2a2a"/><rect x="8" y="2" width="1" height="1" fill="#2a2a2a"/><rect x="9" y="2" width="1" height="1" fill="#2a2a2a"/><rect x="2" y="3" width="1" height="1" fill="#2a2a2a"/><rect x="3" y="3" width="1" height="1" style="fill:var(--b2,#1e6fe8)"/><rect x="4" y="3" width="1" height="1" style="fill:var(--b2,#1e6fe8)"/><rect x="5" y="3" width="1" height="1" style="fill:var(--b2,#1e6fe8)"/><rect x="6" y="3" width="1" height="1" style="fill:var(--b2,#1e6fe8)"/><rect x="7" y="3" width="1" height="1" style="fill:var(--b2,#1e6fe8)"/><rect x="8" y="3" width="1" height="1" style="fill:var(--b2,#1e6fe8)"/><rect x="9" y="3" width="1" height="1" fill="#2a2a2a"/><rect x="2" y="4" width="1" height="1" fill="#2a2a2a"/><rect x="3" y="4" width="1" height="1" style="fill:var(--b2,#1e6fe8)"/><rect x="4" y="4" width="1" height="1" fill="#ffffff"/><rect x="5" y="4" width="1" height="1" style="fill:var(--b2,#1e6fe8)"/><rect x="6" y="4" width="1" height="1" style="fill:var(--b2,#1e6fe8)"/><rect x="7" y="4" width="1" height="1" fill="#ffffff"/><rect x="8" y="4" width="1" height="1" style="fill:var(--b2,#1e6fe8)"/><rect x="9" y="4" width="1" height="1" fill="#2a2a2a"/><rect x="2" y="5" width="1" height="1" fill="#2a2a2a"/><rect x="3" y="5" width="1" height="1" style="fill:var(--b2,#1e6fe8)"/><rect x="4" y="5" width="1" height="1" style="fill:var(--b2,#1e6fe8)"/><rect x="5" y="5" width="1" height="1" style="fill:var(--b2,#1e6fe8)"/><rect x="6" y="5" width="1" height="1" style="fill:var(--b2,#1e6fe8)"/><rect x="7" y="5" width="1" height="1" style="fill:var(--b2,#1e6fe8)"/><rect x="8" y="5" width="1" height="1" style="fill:var(--b2,#1e6fe8)"/><rect x="9" y="5" width="1" height="1" fill="#2a2a2a"/><rect x="2" y="6" width="1" height="1" fill="#2a2a2a"/><rect x="3" y="6" width="1" height="1" fill="#2a2a2a"/><rect x="4" y="6" width="1" height="1" fill="#2a2a2a"/><rect x="5" y="6" width="1" height="1" fill="#2a2a2a"/><rect x="6" y="6" width="1" height="1" fill="#2a2a2a"/><rect x="7" y="6" width="1" height="1" fill="#2a2a2a"/><rect x="8" y="6" width="1" height="1" fill="#2a2a2a"/><rect x="9" y="6" width="1" height="1" fill="#2a2a2a"/><rect x="4" y="7" width="1" height="1" fill="#555"/><rect x="5" y="7" width="1" height="1" fill="#555"/><rect x="6" y="7" width="1" height="1" fill="#555"/><rect x="7" y="7" width="1" height="1" fill="#555"/><rect x="1" y="8" width="1" height="1" style="fill:var(--b2,#1e6fe8)"/><rect x="2" y="8" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="3" y="8" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="4" y="8" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="5" y="8" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="6" y="8" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="7" y="8" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="8" y="8" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="9" y="8" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="10" y="8" width="1" height="1" style="fill:var(--b2,#1e6fe8)"/><rect x="0" y="9" width="1" height="1" style="fill:var(--b2,#1e6fe8)"/><rect x="2" y="9" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="3" y="9" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="4" y="9" width="1" height="1" fill="#ffd166"/><rect x="5" y="9" width="1" height="1" fill="#ffd166"/><rect x="6" y="9" width="1" height="1" fill="#ffd166"/><rect x="7" y="9" width="1" height="1" fill="#ffd166"/><rect x="8" y="9" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="9" y="9" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="11" y="9" width="1" height="1" style="fill:var(--b2,#1e6fe8)"/><rect x="0" y="10" width="1" height="1" style="fill:var(--b2,#1e6fe8)"/><rect x="2" y="10" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="3" y="10" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="4" y="10" width="1" height="1" fill="#ffd166"/><rect x="5" y="10" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="6" y="10" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="7" y="10" width="1" height="1" fill="#ffd166"/><rect x="8" y="10" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="9" y="10" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="11" y="10" width="1" height="1" style="fill:var(--b2,#1e6fe8)"/><rect x="2" y="11" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="3" y="11" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="4" y="11" width="1" height="1" fill="#ffd166"/><rect x="5" y="11" width="1" height="1" fill="#ffd166"/><rect x="6" y="11" width="1" height="1" fill="#ffd166"/><rect x="7" y="11" width="1" height="1" fill="#ffd166"/><rect x="8" y="11" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="9" y="11" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="2" y="12" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="3" y="12" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="4" y="12" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="5" y="12" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="6" y="12" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="7" y="12" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="8" y="12" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="9" y="12" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="2" y="13" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="3" y="13" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="8" y="13" width="1" height="1" style="fill:var(--b1,#ff6a13)"/><rect x="9" y="13" width="1" height="1" style="fill:var(--b1,#ff6a13)"/></svg><div><h1 id="hdName">Alpha Scouting</h1><div class="teams2" id="hdTeams"><a class="tb o" href="#team-144"><b>144</b>Operation Orange</a><a class="tb b" href="#team-325"><b>325</b>Respawn Robotics</a></div></div></div>
+    <div class="who" id="who" hidden><span id="whoName"></span><button id="pvBtn" hidden>See as scout</button><button id="out">Sign out</button></div>
+    <button type="button" id="darkBtn" class="modeBtn" aria-pressed="false"></button>
+  </div>
+  <nav id="nav" hidden><a href="#scout" data-v="scout">Scout</a><a href="#teams" data-v="teams">Teams</a><a href="#events" data-v="events">Events</a><a href="#crew" data-v="crew">Scouts</a><a href="#myschedule" data-v="myschedule" id="navMy" hidden>My schedule</a><a href="#schedule" data-v="schedule" id="navSch" hidden>Schedule</a><a href="#picklist" data-v="picklist" id="navPick" hidden>Picklist</a><a href="#accounts" data-v="accounts" id="navAcc" hidden>Accounts</a><a href="#notifs" data-v="notifs" id="navNot" hidden>Notifications<span class="nbub" id="notBub" hidden></span></a></nav>
+</header>
+<main>
+  <!-- AUTH -->
+  <section class="card gate" id="auth" hidden>
+    <div class="bumpers" id="authBumpers" aria-hidden="true"><div class="bumper o"><span class="num">144</span><span class="who2">Operation<br>Orange</span></div><div class="bumper b"><span class="num">325</span><span class="who2">Respawn<br>Robotics</span></div></div>
+    <div id="signBox">
+    <div class="seg2"><button id="tIn" aria-pressed="true">Sign in</button><button id="tUp" aria-pressed="false">Create account</button></div>
+    <div class="f multi" id="teamF"><label for="aTeam">Team number</label><input id="aTeam" inputmode="numeric" autocomplete="off" placeholder="e.g. 144"></div>
+    <div class="f" id="codeF" hidden><label for="aCode">Team code</label><input id="aCode" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+    <div class="f"><label for="aUser">Username</label><input id="aUser" autocomplete="username" autocapitalize="off" spellcheck="false"></div>
+    <div class="f"><label for="aPw">Password</label><input id="aPw" type="password" autocomplete="current-password"></div>
+    <div class="f" id="agreeF" hidden><label class="chk"><input type="checkbox" id="aAgree"> <span>I'm 13 or older, and I've read the <a href="#privacy" class="evlink">privacy page and terms</a> and agree to them</span></label></div>
+    <button class="save" id="aGo">Sign in</button>
+    <p class="msg" id="aMsg"></p>
+    <p class="msg" id="rLink" style="margin-top:10px"><button class="linkbtn" id="rOpen">Forgot password? Use a reset code</button></p>
+    <p class="msg multi" style="margin-top:14px">Is your team new here? <button class="linkbtn" id="joinOpen">Ask for your team's own space</button></p>
+    </div>
+    <div id="rBox" hidden>
+      <h2 class="tm" style="margin:0 0 4px;font-size:22px">Use a reset code</h2>
+      <p class="msg" style="margin:0 0 8px">Your scouting lead can email you a reset code. Enter it here and pick a new password.</p>
+      <div class="f multi"><label for="rTeam">Team number</label><input id="rTeam" inputmode="numeric" autocomplete="off" placeholder="e.g. 144"></div>
+      <div class="f"><label for="rUser">Username</label><input id="rUser" autocomplete="username" autocapitalize="off" spellcheck="false"></div>
+      <div class="f"><label for="rCode">Reset code</label><input id="rCode" autocomplete="one-time-code" autocapitalize="characters" spellcheck="false"></div>
+      <div class="f"><label for="rPw">New password (8+ characters)</label><input id="rPw" type="password" autocomplete="new-password"></div>
+      <button class="save" id="rGo">Set new password</button>
+      <p class="msg" id="rMsg"></p>
+      <p class="msg" style="margin-top:10px"><button class="linkbtn" id="rBack">← Back to sign in</button></p>
+    </div>
+    <div id="joinBox" hidden>
+      <h2 class="tm" style="margin:0 0 4px">Start your team</h2>
+      <p class="msg" style="margin:0 0 12px">Your team gets its own private space: your own scouts, notes, schedule and picklist. Other teams only ever see your team numbers, names and bumper colors. Each request is checked by hand, usually within a few days.</p>
+      <div class="f"><label for="jName">Team name</label><input id="jName" maxlength="40" placeholder="e.g. The Robo Raptors"></div>
+      <div class="f"><label for="jSite">Team website (optional)</label><input id="jSite" type="url" inputmode="url" maxlength="200" autocapitalize="off" spellcheck="false" placeholder="https://yourteam.org"></div>
+      <h3 style="margin:14px 0 6px">Team numbers and bumpers</h3>
+      <p class="msg" style="margin:0 0 8px">Add each FRC team that will share this space, with its bumper and number colors.</p>
+      <div id="jTeams"></div>
+      <div class="addrow" style="margin:0 0 10px"><button id="jAddTeam">+ Add another team number</button></div>
+      <div class="bumpers" id="jPreview" aria-hidden="true"></div>
+      <h3 style="margin:14px 0 6px">Your owner login</h3>
+      <div class="grid" style="align-items:end"><div class="f"><label for="jUser">Owner username</label><input id="jUser" autocomplete="off" autocapitalize="off" spellcheck="false"></div>
+      <div class="f"><label for="jPw">Owner password</label><input id="jPw" type="password" autocomplete="new-password" placeholder="8+ characters"></div></div>
+      <h3 style="margin:14px 0 6px">So we can reach you</h3>
+      <div class="grid"><div class="f"><label for="jContact">Your name</label><input id="jContact" maxlength="60"></div>
+      <div class="f"><label for="jEmail">Email (optional)</label><input id="jEmail" type="email" maxlength="120"></div></div>
+      <div class="f" style="margin-top:10px"><label for="jNote">Anything we should know? (optional)</label><textarea id="jNote" maxlength="300" style="min-height:70px;margin-top:0"></textarea></div>
+      <label class="chk" style="margin-top:12px;align-items:flex-start"><input type="checkbox" id="jAgree" style="margin-top:2px"> <span style="text-align:left">Our team's adult mentor knows about and OKs this request, and we agree to the <a href="#privacy" target="_blank" class="evlink">privacy policy and terms of use</a>.</span></label>
+      <button class="save" id="jGo">Send request</button>
+      <p class="msg" id="jMsg"></p>
+      <p class="msg"><button class="linkbtn" id="joinBack">← Back to sign in</button></p>
+    </div>
+    
+  </section>
+
+  <section class="card multi" id="joinedTeams" hidden></section>
+
+  <section class="card gate" id="pwGate" hidden>
+    <h2 class="tm" style="margin-top:0">Pick your own password</h2>
+    <p class="msg" style="margin:0 0 12px">A lead set the password you just used. Choose a new one that only you know.</p>
+    <div class="f"><label for="pgPw">New password (8+ characters)</label><input id="pgPw" type="password" autocomplete="new-password"></div>
+    <div class="f"><label for="pgPw2">Type it again</label><input id="pgPw2" type="password" autocomplete="new-password"></div>
+    <button class="save" id="pgGo">Save my password</button>
+    <p class="msg" id="pgMsg"></p>
+  </section>
+
+  <section class="card gate" id="agreeGate" hidden>
+    <h2 class="tm" style="margin-top:0">One quick thing</h2>
+    <p class="msg" style="margin:0 0 12px">Before you keep scouting, read what this app stores about you and who can see it.</p>
+    <p style="margin:0 0 12px"><a href="#privacy" class="evlink">Read the privacy page and terms</a></p>
+    <div class="f"><label class="chk"><input type="checkbox" id="gAgree"> <span>I've read the privacy page and terms and agree to them</span></label></div>
+    <button class="save" id="gGo">I agree</button>
+    <p class="msg" id="gMsg"></p>
+    <p class="msg" style="margin-top:14px">Don't agree? <a href="#" id="gOut" class="evlink">Sign out</a>, or delete your account from the bottom of the privacy page.</p>
+  </section>
+
+  <div id="app" hidden>
+    <div class="upbar" id="upBar" hidden>Updating to the newest version…</div>
+    <div class="joinbar" id="joinBar" hidden><span id="joinText"></span><a href="#accounts" id="joinGo">See accounts</a><button id="joinX">Dismiss</button></div>
+    <div class="actbar" id="actBar" hidden></div>
+    <div class="pvbar" id="pvBar" hidden><span>You're seeing the app the way a scout does.</span><button id="pvOff">Back to my view</button></div>
+    <div class="hint" id="hint" hidden><span id="hintText"></span><button id="hintX">Got it</button></div>
+    <div class="status"><span class="dot" id="dot"></span><span id="conn">Connecting…</span><span id="pend"></span></div>
+
+    <!-- SCOUT -->
+    <div id="v-scout">
+      <p class="evbar" id="evBar" hidden></p>
+      <section class="card">
+        <div class="mrow">
+          <div class="f"><label for="match">Match # (optional)</label><input id="match" inputmode="numeric"></div>
+          <p class="msg" style="margin:0">Fill in one box per robot you're watching. Empty boxes are skipped.</p>
+        </div>
+        <p class="assign" id="assign" hidden></p>
+      </section>
+      <div id="slots"></div>
+      <div class="addrow"><button id="addSlot">+ Add another team</button></div>
+      <button class="save big" id="save">Save notes</button>
+      <p class="msg" id="msg"></p>
+    </div>
+
+    <!-- ALL TEAMS -->
+    <div id="v-teams" hidden>
+      <div class="tools">
+        <div class="f"><label for="evF">Event</label><select id="evF"></select></div>
+        <div class="f"><label for="q">Find a team or word</label><input id="q" placeholder="e.g. 325 or climb"></div>
+        <button id="copyAll">Copy notes</button>
+      </div>
+      <div class="tags" id="ftags"></div>
+      <div id="teamList"></div>
+    </div>
+
+    <!-- EVENTS -->
+    <div id="v-events" hidden>
+      <p class="msg" id="eMsg" style="margin:0 0 10px"></p>
+      <div id="evForm"></div>
+      <div id="evList"></div>
+    </div>
+    <div id="v-event" hidden>
+      <a href="#events" class="back">← All events</a>
+      <div id="evPage"></div>
+    </div>
+
+    <!-- TEAM -->
+    <div id="v-notifs" hidden>
+      <section class="card"><h2 class="tm" style="margin:0 0 4px;font-size:22px">Notifications</h2>
+      <p class="msg" style="margin:0 0 8px">New people joining and every password reset. Only you see this, because you're the owner.</p>
+      <div id="notList"></div></section>
+    </div>
+    <div id="v-crew" hidden>
+      <div class="crewhd"><div><h2 class="tm" style="margin:0">Scouts</h2><p class="msg" id="crewSub" style="margin:2px 0 0"></p></div></div>
+      <div class="crewstats" id="crewStats"></div>
+      <div id="crewList"></div>
+    </div>
+
+    <!-- MY SCHEDULE -->
+    <div id="v-myschedule" hidden>
+      <h2 class="tm" style="margin-top:0">My schedule</h2>
+      <div id="myList"></div>
+    </div>
+
+    <!-- SCHEDULE -->
+    <div id="v-schedule" hidden>
+      <div class="tools">
+        <div class="f"><label for="sEv">Event</label><select id="sEv"></select></div>
+      </div>
+      <div id="schOwner"></div>
+      <p class="msg" id="sMsg" style="margin:0 0 10px"></p>
+      <div id="schMine"></div>
+      <div id="schForm"></div>
+      <div id="schList"></div>
+      <div id="schGrid" hidden></div>
+      <div class="savebar" id="gBar" hidden></div>
+    </div>
+
+    <!-- PICKLIST -->
+    <div id="v-picklist" hidden>
+      <div class="tools">
+        <div class="f"><label for="pEv">Event</label><select id="pEv"></select></div>
+      </div>
+      <div id="pkAdmin"></div>
+      <p class="msg" id="pkMsg" style="margin:0 0 10px"></p>
+      <div id="pkList"></div>
+    </div>
+
+    <!-- ACCOUNTS (admins) -->
+    <div id="v-accounts" hidden>
+      <div id="siteBox"></div>
+      <div id="spaceBox"></div>
+      <div class="tools">
+        <div class="f"><label for="uq">Find a scout</label><input id="uq" placeholder="Name"></div>
+        <button id="uRefresh">Refresh</button>
+      </div>
+      <p class="msg" id="uMsg" style="margin:0 0 10px"></p>
+      <div id="userList"></div>
+    </div>
+
+    <!-- ONE TEAM -->
+    <div id="v-team" hidden>
+      <a href="#teams" class="back">← All teams</a>
+      <div id="teamPage"></div>
+    </div>
+  </div>
+  <!-- WHAT'S NEW -->
+  <div id="v-updates" hidden>
+    <a href="#scout" class="back" onclick="if(history.length>1){history.back();return false}">← Back</a>
+    <h1 class="tm" style="margin:6px 0 10px">What's new</h1>
+    <div id="updList"></div>
+  </div>
+  <!-- PRIVACY + MY ACCOUNT -->
+  <div id="v-privacy" hidden>
+    <a href="#scout" class="back" id="privBack">← Back</a>
+    <section class="card prose">
+      <h2 class="tm" style="margin-top:0">Privacy: what this app stores</h2>
+      <p>Alpha Scouting is a scouting tool made by The R.O.C.K. (Team 144 Operation Orange and Team 325 Respawn Robotics). <span class="multi">Each team that uses it has its own private space: other teams only see its team numbers, names and bumper colors. </span>It's free, has no ads, and doesn't track you.</p>
+      <h3>What we store</h3>
+      <ul>
+        <li><b>Your account:</b> the username you pick (often your first and last name) and your password. Passwords are scrambled so nobody can read them back, not even team leads. If a lead sets a password for you, you pick your own the first time you sign in.</li>
+        <li><b>What you scout:</b> your notes, tags, team and match numbers, and the time you saved them.</li>
+        <li><b>Team setup:</b> events, team lists, the scouting schedule and the picklist that leads enter.</li>
+        <li><b>Picklist votes:</b> if leads turn voting on, the teams you mark "Pick" or "Don't pick". Only leads can see who voted which way.</li>
+        <li class="multi"><b>If your team asks for its own space:</b> the team name, team numbers and bumper colors (these are public), the owner login, and the contact name, email (optional) and message you give. Only the person who runs the site sees the contact details.</li>
+        <li><b>Security:</b> to stop password guessing, we keep a short record of wrong logins, tied to a scrambled version of your network address. Only the last 15 minutes of it is ever used.</li>
+      </ul>
+      <h3>What we don't do</h3>
+      <ul>
+        <li>We don't ask scouts for an email, phone number, birthday, location, contacts or photos.<span class="multi"> (The only optional email is the contact for a team asking for its own space.)</span></li>
+        <li>No ads, no tracking, no cookies, and no outside services that follow you around. Match lists are typed or pasted in by leads.</li>
+        <li>Your information is never sold or shared outside the team.</li>
+      </ul>
+      <p>Your phone keeps you signed in and remembers small settings (like your name in forms). Signing out removes your login from the phone.</p>
+      <h3>Who can see what</h3>
+      <ul>
+        <li><b>Everyone on the team</b> can see notes, who wrote them, the team list and the schedule.</li>
+        <li><b>Leads (owner and admins)</b> can also manage accounts. Nobody can see passwords. Every password reset (who did it, for whom, and when) is shown to the team's owner.</li>
+        <li class="single"><b>The app's owner</b> can see everything leads can, and can download a backup of all notes and accounts.</li>
+        <li class="single"><b>Outside the app:</b> whoever runs the app can open the saved data directly in Netlify, where the site stores it. Passwords are stored scrambled (hashed), so nobody can read them there either.</li>
+        <li class="multi"><b>Other teams</b> using the app only ever see your team numbers, names and bumper colors. Never your notes, schedule, picklist or accounts.</li>
+        <li class="multi"><b>The person who runs the site</b> sees, for every team: its name, team numbers, colors and website, how many accounts it has, when it joined, and the contact name, email and message from its request (plus the owner username while a request is waiting). They can approve, turn off or remove team spaces. The app doesn't show them any team's notes, accounts, schedule or picklist.</li>
+        <li class="multi"><b>Outside the app:</b> because they run the site, the person who runs it can open any saved data directly in Netlify, where the site stores it. Passwords are stored scrambled (hashed), so nobody can read them there either.</li>
+      </ul>
+      <p class="single">Everything is saved privately in the app owner's own storage, so it syncs between the owner's computer and phone. Nobody else can open it unless the owner shares it. Each device also remembers who's signed in and small settings.</p>
+      <p class="multi">Each team's notes, accounts and settings are kept in that team's own space, and only that team's members can open them. Each device also remembers who's signed in and small settings.</p>
+      <h3>Reset codes</h3>
+      <p>If you forget your password, a lead can email you a one-time reset code. They type your email address into their own email app; Alpha Scouting never saves it. The code works once and runs out after 48 hours, and only you know the new password you pick.</p>
+      <h3>Deleting your data</h3>
+      <p>You can delete your account any time below. You choose whether your notes go with it. A team lead can also delete accounts.<span class="multi"> A team's owner can ask the person who runs the site to delete their whole team space.</span> If you need help, ask your scouting lead.</p>
+            <p class="msg">Alpha Scouting is for high school robotics teams; you must be 13 or older to make an account. It is not affiliated with or endorsed by FIRST®.</p>
+    </section>
+    <section class="card prose" id="terms">
+      <h2 class="tm" style="margin-top:0">Terms of use</h2>
+      <ul>
+        <li><b>Free and as is.</b> Alpha Scouting is a free student project. It may have bugs, go down, or change, and we can't promise your data will always be there. Download backups (Accounts tab) before big events.</li>
+        <li><b>Keep notes about robots and play.</b> Write about how teams and robots perform, not personal comments about students, mentors or anyone else. Leads can delete notes that cross the line.</li>
+        <li><b>Only your own team.</b> Don't try to get into another team's space, guess passwords or codes, or break the app. If you find a problem, tell your team's lead.</li>
+        <li class="multi"><b>Team spaces</b> are for real FIRST® Robotics Competition teams, and an adult mentor of the team must know about and OK the request. The person who runs the site can turn down or turn off a team space, or remove accounts, that break these terms.</li>
+        <li><b>Not official.</b> Alpha Scouting isn't made, run or endorsed by FIRST® or The Blue Alliance. FIRST® and FIRST® Robotics Competition are trademarks of FIRST.</li>
+        <li><b>Password resets are for helping people get back in.</b> Leads can't set anyone's password. They can make a one-time reset code so the person picks a new password only they know, and every reset shows up for the team's owner, with who did it and when. Never use a reset, or anyone's login, to get into someone else's account. Doing that breaks these terms: the owner can remove your account, and it may be against the law.</li>
+        <li><b>If something goes wrong.</b> If we find out someone got into the app's data, we'll tell team leads right away, sign everyone out and help everyone pick new passwords. Don't use a password here that you use anywhere else.</li>
+        <li><b>Limits.</b> As far as the law allows, the students who run Alpha Scouting aren't responsible for lost notes, missed picks, or other problems that come from using it.</li>
+        <li><b>Questions or worries.</b> Ask your team's lead or mentor. A parent or guardian can ask to have a student's account and notes deleted.</li>
+        <li><b>Agreeing.</b> Creating an account, or tapping "I agree," means you've read the privacy page and these terms and agree to them.</li>
+        <li><b>Changes.</b> These terms may be updated; the date below shows the latest version. If a change matters, the app will ask you to agree again.</li>
+      </ul>
+      <p class="msg">Last updated December 2026.</p>
+    </section>
+    <section class="card" id="meCard" hidden>
+      <h2 class="tm" style="margin-top:0;font-size:22px">My account</h2>
+      <p class="msg" style="margin:0 0 10px">Signed in as <b id="meName"></b>.</p>
+      <button id="delOpen" class="danger">Delete my account</button>
+      <div class="upanel" id="delPanel" hidden>
+        <div class="f"><label for="delPw">Type your password to confirm</label><input id="delPw" type="password" autocomplete="current-password"></div>
+        <label class="chk"><input type="checkbox" id="delNotes"> Also delete my notes</label>
+        <button id="delGo" class="danger">Yes, delete my account</button>
+      </div>
+      <p class="msg" id="delMsg"></p>
+    </section>
+  </div>
+  <p class="foot"><a href="#privacy">Privacy, terms &amp; my account</a> · <a href="#updates">What's new<span class="udot" id="updDot" hidden></span></a><br><span class="msg" id="appVer"></span><br><span class="msg">Not affiliated with FIRST®.</span></p>
+  <p class="foot" id="instRow"><button id="instBtn" hidden></button> <span id="instTxt" class="msg"></span></p>
+</main>
+
+<script>
+{
+const APP_V="a1";
+/* ---------- teams: names and bumper colors ----------
+   HOME = the signed-in team space's own numbers. DIR = every approved team's number, name and bumper
+   colors (the only thing team spaces can see of each other), used to color team numbers everywhere. */
+const ROCK=[{num:"144",name:"Operation Orange",bg:"#ff6a13",fg:"#ffffff"},{num:"325",name:"Respawn Robotics",bg:"#1e6fe8",fg:"#ffffff"}];
+let DIR=[],HOME=["144","325"];const HD_TEAMS=document.getElementById("hdTeams").innerHTML;
+const spaceId=()=>{const p=auth&&auth.token?auth.token.split("."):[];return p.length===5?p[0]:"rock"};
+const myU=()=>auth?(spaceId()==="rock"?auth.user:spaceId()+"/"+auth.user):""; // who owns an unsent change on this phone
+const teamInfo=t=>(auth&&auth.space&&(auth.space.teams||[]).find(x=>x.num===t))||DIR.find(x=>x.num===t)||null;
+const homeCls=t=>(HOME.includes(t)?"home ":"")+(teamInfo(t)?"tc tc-"+t:"");
+const tname=t=>{const x=teamInfo(t);return x?x.name:""};
+const okColor=c=>/^#[0-9a-f]{6}$/.test(c||"");
+const TAGS=["Fast scorer","Accurate","Strong climber","Good auto","Defender","Pick them","Avoid","Broke down","Penalties"];
+const MAX_SLOTS=6;
+const $=id=>document.getElementById(id);
+const SINGLE=!!window.SINGLE_TEAM; // the R.O.C.K.-only app: no team spaces
+if(SINGLE)document.documentElement.classList.add("single");
+const esc=s=>String(s??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"})[c]);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}},del(k){try{localStorage.removeItem(k)}catch(e){}}};
+let auth=store.get("auth",null);DIR=store.get("dir",[]);
+let notes=store.get("cachedNotes",[]),pending=store.get("pendingBatches",[]),filt=new Set(),timer=null,mode="in";
+
+async function api(method,path,body,qs=""){
+  const h={"content-type":"application/json"};if(auth)h.authorization="Bearer "+auth.token;
+  const r=await fetch(path+qs,{method,headers:h,body:body?JSON.stringify(body):undefined});
+  const d=await r.json().catch(()=>({}));
+  if(!r.ok)throw {status:r.status,error:d.error||"Something went wrong"};
+  return d;
+}
+
+/* ---------- auth ---------- */
+function setMode(m){mode=m;$("tIn").setAttribute("aria-pressed",m==="in");$("tUp").setAttribute("aria-pressed",m==="up");$("agreeF").hidden=m!=="up";$("codeF").hidden=m!=="up";$("teamF").hidden=m==="up";authBumpers();$("aGo").textContent=m==="in"?"Sign in":"Create account";$("aPw").autocomplete=m==="in"?"current-password":"new-password";$("aMsg").textContent="";const sl=document.querySelector(".switchMode");if(sl)sl.textContent=m==="up"?"Already have an account? Sign in":"New scout? Create an account"}
+$("tIn").addEventListener("click",()=>setMode("in"));$("tUp").addEventListener("click",()=>setMode("up"));
+function showAuth(m){$("agreeGate").hidden=true;$("pwGate").hidden=true;$("auth").hidden=false;$("app").hidden=true;$("nav").hidden=true;$("who").hidden=true;clearInterval(timer);if(m)$("aMsg").textContent=m;paintJoined()}
+// Sign-in page: every team using the app, with its website if it has one.
+let SPACES=store.get("spaces",[]);
+const siteHost=u=>{try{return new URL(u).hostname.replace(/^www\./,"")}catch(e){return ""}};
+function paintJoined(){
+  const el=$("joinedTeams");if(!el)return;
+  const show=!SINGLE&&!$("auth").hidden&&SPACES.length>0;el.hidden=!show;if(!show)return;
+  el.innerHTML=`<h2 class="tm">Teams using ${esc(document.title.replace(/^.*· /,""))}</h2><p class="msg" style="margin:0">${SPACES.length} team space${SPACES.length===1?"":"s"}. Each team's notes stay private to that team.</p>
+    <div class="jtlist">${SPACES.map(x=>`<div class="jt"><div class="nums">${(x.teams||[]).map(t=>`<span class="jchip" style="background:${okColor(t.bg)?t.bg:"#555b66"};color:${okColor(t.fg)?t.fg:"#ffffff"}">${esc(t.num)}</span>`).join("")}</div>
+      <div class="jn"><b>${esc(x.name)}</b>${x.site&&/^https?:\/\//.test(x.site)&&siteHost(x.site)?`<a class="evlink" href="${esc(x.site)}" target="_blank" rel="noopener noreferrer">${esc(siteHost(x.site))}</a>`:""}</div></div>`).join("")}</div>`;
+}
+async function go(){
+  const u=$("aUser").value.trim(),p=$("aPw").value;
+  if(!u||!p){$("aMsg").textContent="Fill in your username and password.";return}
+  if(mode==="up"&&!$("aAgree").checked){$("aMsg").textContent="Read the privacy page and tick the box to agree first.";return}
+  $("aMsg").textContent=mode==="in"?"Signing in…":"Creating account…";
+  try{
+    const team=SINGLE?"":$("aTeam").value.replace(/\D/g,"");
+    const d=mode==="in"?await api("POST","/api/login",{team,username:u,password:p}):await api("POST","/api/signup",{code:$("aCode").value.trim(),username:u,password:p,agree:true});
+    if(mode==="in")store.set("lastTeam",team);
+    auth={token:d.token,user:d.user,name:d.name,realAdmin:!!d.admin,realOwner:!!d.owner};store.set("preview",false);applyRoles();$("aPw").value="";start();
+  }catch(e){$("aMsg").textContent=e.status?e.error:"Can't connect. Check your internet and try again."}
+}
+$("aGo").addEventListener("click",go);
+["aTeam","aUser","aPw","aCode"].forEach(id=>$(id).addEventListener("input",()=>{if(!/…$/.test($("aMsg").textContent))$("aMsg").textContent=""}));
+["aTeam","aCode","aUser","aPw"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter")go()}));
+$("out").addEventListener("click",()=>{
+  const waiting=pendingNotes().length+pendOps.filter(mineOnly).length+pendVotes.filter(mineOnly).length+pendSched.filter(mineOnly).length;
+  ["auth","pick","mySched","joinSeen","notifSeen","cachedNotes","events","curEv","matches","draft","siteAuth","siteTeams"].forEach(k=>store.del(k));$("actBar").hidden=true; // the next person may be on another team
+  notes=[];events=[];curEv=null;matchCache={};HOME=ROCK.map(t=>t.num);
+  $("hdName").textContent="Alpha Scouting";document.title="Alpha Scouting";$("hdTeams").innerHTML=HD_TEAMS;
+  applyTheme(null);
+  Object.keys(localStorage).filter(k=>k.startsWith("sched-")).forEach(k=>store.del(k)); // leads' views of the schedule
+  pk=null;pkCache={};grid=null;store.set("preview",false);auth=null;shareToken();
+  $("delGo").disabled=false;$("delPanel").hidden=true;$("delMsg").textContent="";$("delPw").value="";
+  clearTimeout(draftT);$("match").value="";resetSlots();store.del("draft"); // the next person starts with a clean Scout page
+  ["pkAdmin","pkList","pkMsg","schGrid","schMine","schList","schForm","schOwner","userList","myList","spaceBox","siteBox"].forEach(id=>{$(id).innerHTML=""}); // nothing of the last person's screens stays behind
+  setMode("in");showReset(false);
+  showAuth(waiting?`Signed out. ${waiting} unsaved change${waiting===1?"":"s"} will send the next time you sign in on this phone.`:"");
+});
+
+// "See as scout": the UI acts as a plain scout; real roles are kept so you can switch back.
+function applyRoles(){
+  if(auth.realAdmin===undefined){auth.realAdmin=!!auth.admin;auth.realOwner=!!auth.owner}
+  const pv=!!auth.realAdmin&&store.get("preview",false);
+  auth.admin=pv?false:auth.realAdmin;auth.owner=pv?false:auth.realOwner;auth.preview=pv;
+  store.set("auth",auth);
+  $("pvBar").hidden=!pv;$("pvBtn").hidden=!auth.realAdmin||pv;
+  if(typeof evBanner==="function"&&$("evBar"))evBanner();
+}
+function setPreview(on){store.set("preview",on);applyRoles();setWho();evEdit=null;schEdit=null;
+  if(on&&location.hash==="#accounts")location.hash="#scout";else route();
+  if(location.hash==="#events")renderEvForm();window.scrollTo(0,0)}
+$("pvBtn").addEventListener("click",()=>setPreview(true));
+$("pvOff").addEventListener("click",()=>setPreview(false));
+function shareToken(){try{caches.open("rock-auth").then(c=>auth&&auth.token?c.put("/__auth",new Response(auth.token)):c.delete("/__auth"))}catch(e){}}
+function setWho(){setTimeout(()=>{if(typeof renderNotifs==="function")renderNotifs()});$("whoName").textContent=auth.name+(auth.preview?" · Scout view":auth.owner?" · Owner":auth.admin?" · Admin":"");$("navAcc").hidden=!auth.admin;$("navSch").hidden=!(auth.admin||auth.scheduleOn);$("navMy").hidden=!(auth.admin||auth.scheduleOn);$("navPick").hidden=!(auth.admin||auth.pickView||auth.pickVote||auth.pickMove)}
+function start(){
+  $("auth").hidden=true;$("app").hidden=false;$("nav").hidden=false;$("who").hidden=false;$("joinedTeams").hidden=true;
+  applyRoles();setWho();if(auth.space)setSpace(auth.space);
+  shareToken();loadDir();
+  reRoute=true;api("GET","/api/me").then(d=>{if(d.space)setSpace(d.space);auth.siteAdmin=!!d.siteAdmin;auth.realAdmin=!!d.admin;auth.realOwner=!!d.owner;auth.scheduleOn=!!d.scheduleOn;auth.pickView=!!d.pickView;auth.pickVote=!!d.pickVote;auth.pickMove=!!d.pickMove;auth.name=d.name;auth.needAgree=d.privacyOk===false;auth.needPw=!!d.mustChange;if(d.siteAdmin&&!auth.actAs){store.set("siteAuth",{token:auth.token,user:auth.user,name:d.name,realAdmin:true,realOwner:!!d.owner});api("GET","/api/spaces").then(r=>saveSiteTeams(r.spaces)).catch(()=>{})}applyRoles();renderActBar();loadEvents();setWho();showJoins(d.joins||[]);showResets(d.resets||[]);if(auth.needAgree)route();
+    if(["#picklist","#schedule","#myschedule","#accounts"].includes(location.hash))route();if(!auth.admin&&location.hash==="#accounts")location.hash="#scout"}).catch(()=>{});
+  fillEventSelects();evBanner();
+  route();showPending();refresh();
+  clearInterval(timer);timer=setInterval(refresh,15000);installHint();
+}
+
+/* ---------- sync ---------- */
+function setConn(ok,t){$("dot").className="dot "+(ok?"ok":ok===false?"bad":"");$("conn").textContent=t}
+// Each waiting batch remembers who wrote it, so on a shared phone it's only ever sent as that person.
+// (Batches saved by older versions are plain arrays and count as the current user's.)
+const batchOwner=b=>Array.isArray(b)?myU():b.u;
+const batchNotes=b=>Array.isArray(b)?b:b.notes;
+const mineOnly=x=>auth&&(!x.u||x.u===myU());
+function pendingNotes(){return pending.filter(b=>auth&&batchOwner(b)===myU()).flatMap(batchNotes)}
+function showPending(){const n=pendingNotes().length;$("pend").textContent=n?`· ${n} note${n>1?"s":""} waiting to sync`:""}
+async function refresh(){
+  try{const d=await api("GET","/api/notes");checkForce(d.force);notes=d.notes;store.set("cachedNotes",notes);setConn(LOCAL.mode()==="db"?true:undefined,LOCAL.mode()==="db"?(LOCAL.saving()?"Saving…":"Synced "+new Date().toLocaleTimeString([],{hour:"numeric",minute:"2-digit"})):"Saved on this device only");if(pending.length)await flush();if(pendOps.some(mineOnly))flushOps();if(pendVotes.some(mineOnly))flushVotes();if(pendSched.some(mineOnly))saveGrid();else pollSchedule();if(location.hash==="#picklist"&&pk&&!drag&&!pendOps.some(mineOnly)&&Date.now()-pkLoaded>15000)openPicklist(true);renderAll()}
+  catch(e){if(e.status===401){store.del("auth");auth=null;shareToken();showAuth("Please sign in again.");return}setConn(false,"Offline · notes save on this phone")}
+}
+async function flush(){
+  const left=[];
+  for(const batch of pending){
+    if(!auth||batchOwner(batch)!==myU()){left.push(batch);continue} // someone else's: wait for them to sign in
+    try{await api("POST","/api/notes",{notes:batchNotes(batch)})}catch(e){if(e.status===401)return;if(!e.status||e.status>=500)left.push(batch)}}
+  pending=left;store.set("pendingBatches",pending);showPending();
+}
+const newId=()=>(Date.now().toString(36)+Math.random().toString(36).slice(2,10)).replace(/[^a-z0-9]/g,"");
+
+/* ---------- scout: several teams at once ---------- */
+let slots=[];
+const blankSlot=()=>({team:"",text:"",tags:[]});
+function resetSlots(){slots=[blankSlot(),blankSlot(),blankSlot()];renderSlots()}
+function renderSlots(){
+  $("slots").innerHTML=slots.map((s,i)=>`<section class="card slot" data-i="${i}">
+    <div class="slothd"><div class="f"><label for="t${i}">Team #</label><input id="t${i}" class="tnum" data-k="team" inputmode="numeric" value="${esc(s.team)}"></div>${slots.length>1?`<button class="rm" data-rm="${i}" aria-label="Remove this team">Remove</button>`:""}</div>
+    <div class="tags">${TAGS.map(t=>`<button data-tag="${esc(t)}" aria-pressed="${s.tags.includes(t)}">${esc(t)}</button>`).join("")}</div>
+    <textarea data-k="text" placeholder="What did this robot do?">${esc(s.text)}</textarea></section>`).join("");
+  $("addSlot").hidden=slots.length>=MAX_SLOTS;
+}
+$("slots").addEventListener("input",e=>{const c=e.target.closest(".slot");if(!c||!e.target.dataset.k)return;slots[+c.dataset.i][e.target.dataset.k]=e.target.value});
+$("slots").addEventListener("click",e=>{
+  const c=e.target.closest(".slot");if(!c)return;const s=slots[+c.dataset.i];
+  const rm=e.target.closest("[data-rm]");if(rm){slots.splice(+rm.dataset.rm,1);renderSlots();return}
+  const b=e.target.closest("[data-tag]");if(!b)return;const t=b.dataset.tag;
+  s.tags=s.tags.includes(t)?s.tags.filter(x=>x!==t):s.tags.concat(t);b.setAttribute("aria-pressed",s.tags.includes(t));
+});
+$("addSlot").addEventListener("click",()=>{if(slots.length<MAX_SLOTS){slots.push(blankSlot());renderSlots();$("t"+(slots.length-1)).focus()}});
+
+$("save").addEventListener("click",async()=>{
+  const match=$("match").value.trim().slice(0,10);
+  const filled=slots.filter(s=>s.text.trim()||s.tags.length); // a team # alone isn't a note
+  if(!filled.length){$("msg").textContent=slots.some(s=>s.team.trim())?"Add a tag or a note for at least one team.":"Fill in at least one team.";return}
+  const nums=filled.map(s=>s.team.replace(/\D/g,"")).filter(Boolean),twice=nums.find((n,i)=>nums.indexOf(n)!==i);
+  if(twice){$("msg").textContent=`Team ${twice} is in two boxes. Put all your notes on a team in one box.`;return}
+  const missing=filled.find(s=>!s.team.replace(/\D/g,""));
+  const badNum=slots.find(x=>x.team&&!/^\d{1,5}$/.test(String(x.team).trim()));
+  if(badNum){$("msg").textContent=`"${String(badNum.team).trim().slice(0,12)}" isn't a team number. Use numbers only, like 144.`;return}
+  if(missing){$("msg").textContent="Every box with a note needs a team #.";return}
+  const now=new Date().toISOString();
+  const batch=filled.map(s=>({id:newId(),team:s.team.replace(/\D/g,""),match,tags:s.tags,text:s.text.trim().slice(0,2000),event:curEv||"",at:now})); // event and time as written, even if it syncs later
+  const teams=batch.map(b=>b.team).join(", ");
+  try{await api("POST","/api/notes",{notes:batch});$("msg").textContent=`Saved notes on ${teams}.`;refresh()}
+  catch(e){
+    if(e.status===401){showAuth("Please sign in again.");return}
+    if(e.status&&e.status<500){$("msg").textContent=e.error;return}
+    pending.push({u:myU(),notes:batch});store.set("pendingBatches",pending);showPending();$("msg").textContent=`No connection, so notes on ${teams} are saved on this phone and will sync later.`;
+  }
+  $("match").value=/^\d+$/.test(match)?String(+match+1):"";resetSlots();updateAssign();window.scrollTo({top:0,behavior:"smooth"});
+});
+
+/* ---------- all teams ---------- */
+const allNotes=()=>notes.concat(pendingNotes().filter(p=>!notes.some(n=>n.id===p.id)).map(p=>({...p,scout:auth?auth.name:"",author:auth?auth.user:"",at:p.at||new Date().toISOString(),local:true})));
+function teamsSummary(ev){
+  const by={};
+  allNotes().filter(n=>!ev||n.event===ev).forEach(n=>{const t=String(n.team);const a=by[t]||(by[t]={team:t,notes:[],tags:{}});a.notes.push(n);(n.tags||[]).forEach(x=>a.tags[x]=(a.tags[x]||0)+1)});
+  Object.values(by).forEach(a=>a.notes.sort((x,y)=>String(y.at).localeCompare(String(x.at))));
+  return by;
+}
+const tagChips=tags=>Object.entries(tags).sort((a,b)=>b[1]-a[1]).map(([t,c])=>`<span class="chip ${t==="Avoid"||t==="Broke down"?"warn":t==="Pick them"?"good":""}">${esc(t)}${c>1?` ×${c}`:""}</span>`).join("");
+$("ftags").innerHTML=TAGS.map(t=>`<button data-tag="${esc(t)}" aria-pressed="false">${esc(t)}</button>`).join("");
+$("ftags").addEventListener("click",e=>{const b=e.target.closest("button");if(!b)return;const t=b.dataset.tag;filt.has(t)?filt.delete(t):filt.add(t);b.setAttribute("aria-pressed",filt.has(t));renderTeams()});
+$("q").addEventListener("input",renderTeams);$("evF").addEventListener("change",renderTeams);
+
+
+const BAD=new Set(["Broke down","Penalties","Avoid"]);
+const tagLine=tags=>{const e=Object.entries(tags).sort((a,b)=>(BAD.has(a[0])-BAD.has(b[0]))||(b[1]-a[1]));return e.length?`<p class="mtags">${e.map(([t,c])=>`<span class="mt${BAD.has(t)?" bad":""}">${esc(t)}${c>1?` ×${c}`:""}</span>`).join("")}</p>`:""};
+function renderTeams(){
+  const ev=$("evF").value,by=teamsSummary(ev),q=$("q").value.trim().toLowerCase();
+  const E=events.find(e=>e.id===ev);if(E)E.teams.forEach(t=>{if(!by[t])by[t]={team:t,notes:[],tags:{}}});
+  let list=Object.values(by).filter(a=>(!q||a.team.startsWith(q)||a.notes.some(n=>String(n.text||"").toLowerCase().includes(q)||(n.tags||[]).some(t=>t.toLowerCase().includes(q))))&&[...filt].every(t=>a.tags[t]));
+  list.sort((a,b)=>(HOME.includes(b.team)-HOME.includes(a.team))||(+a.team-+b.team));
+  if(!list.length){$("teamList").innerHTML=`<div class="empty">${E?"No teams added to this event yet.":notes.length?"No teams match.":"No notes yet. Scout a match and teams show up here."}</div>`;return}
+  $("teamList").innerHTML=`<div class="tgrid">${list.map(a=>{const last=a.notes.find(n=>n.text);return `<a class="tcard ${homeCls(a.team)}" href="#team-${esc(a.team)}"><div class="tnum2">${esc(a.team)}</div>${tname(a.team)?`<span class="tname">${esc(tname(a.team))}</span>`:""}<div class="tmeta">${a.notes.length?`${a.notes.length} note${a.notes.length>1?"s":""}`:"No notes yet"}</div>${tagLine(a.tags)}${last?`<p class="snip">${esc(last.text)}</p>`:""}</a>`}).join("")}</div>`;
+}
+
+function renderTeam(t){
+  const a=teamsSummary()[t];
+  const evs=events.filter(e=>e.teams.includes(t));
+  const evLine=evs.length?`<p class="msg" style="margin:0 0 10px">At: ${evs.map(e=>`<a class="evlink" href="#event-${esc(e.id)}">${esc(e.name)}</a>`).join(", ")}</p>`:"";
+  if(!a){$("teamPage").innerHTML=`<h2 class="tm">Team ${esc(t)}</h2>${evLine}<div class="empty">No notes on this team yet.</div>`;return}
+  $("teamPage").innerHTML=`<div class="thead ${homeCls(t)}"><h2 class="tm ${homeCls(t)}">Team ${esc(t)}${tname(t)?" · "+esc(tname(t)):""} <small>${a.notes.length} note${a.notes.length>1?"s":""}</small></h2><button id="copyTeam">Copy notes</button></div>${evLine}
+  ${tagLine(a.tags)}
+  
+  
+  ${a.notes.map(n=>`<div class="note"><div class="meta">${n.match?`<b>Match ${esc(n.match)}</b>`:""}${n.event&&evName(n.event)?`<span class="chip">${esc(evName(n.event))}</span>`:""}<span>${esc(n.scout||"")}</span><span>${esc(new Date(n.at).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}))}</span>${(n.tags||[]).map(x=>`<span class="chip">${esc(x)}</span>`).join("")}${n.local?`<span>· sending…</span>`:(auth.admin||!n.author||n.author===auth.user)?`<button class="del" data-id="${esc(n.id)}">Delete</button>`:""}</div>${n.text?`<p>${esc(n.text)}</p>`:""}</div>`).join("")}`;
+  $("copyTeam").addEventListener("click",()=>copyText(lines(a.notes),$("copyTeam"),"Copy notes"));
+}
+$("teamPage").addEventListener("click",async e=>{
+  const b=e.target.closest(".del");if(!b)return;
+  if(b.dataset.armed!=="1"){b.dataset.armed="1";b.textContent="Tap again to delete";setTimeout(()=>{b.dataset.armed="";b.textContent="Delete"},3000);return}
+  try{await api("DELETE","/api/notes",null,"?id="+encodeURIComponent(b.dataset.id));notes=notes.filter(n=>n.id!==b.dataset.id);store.set("cachedNotes",notes);renderAll()}catch(err){b.textContent=err.error||"Couldn't delete"}
+});
+
+const lines=list=>list.slice().sort((a,b)=>(+a.team-+b.team)||String(a.at).localeCompare(String(b.at))).map(n=>`Team ${n.team}${n.match?` (match ${n.match})`:""}${n.tags&&n.tags.length?` [${n.tags.join(", ")}]`:""}: ${n.text||""}${n.scout?` — ${n.scout}`:""}`).join("\n");
+async function copyText(txt,btn,label){try{await navigator.clipboard.writeText(txt);btn.textContent="Copied!"}catch(e){btn.textContent="Copy blocked"}setTimeout(()=>btn.textContent=label,1600)}
+$("copyAll").addEventListener("click",()=>copyText(lines(allNotes()),$("copyAll"),"Copy all notes"));
+
+/* ---------- accounts (owner + admins) ---------- */
+let users=[],iAmOwner=false,signups=true;
+const genPw=()=>{const w=["bolt","gear","swerve","climb","fuel","hub","tower","bumper","robot","match"];return w[Math.floor(Math.random()*w.length)]+(1000+Math.floor(Math.random()*9000))};
+async function loadUsers(){
+  try{const d=await api("GET","/api/admin");users=d.users;iAmOwner=!!d.owner;signups=d.signupsOpen!==false;renderUsers()}
+  catch(e){$("uMsg").textContent=e.status===403?"Only admins can see accounts.":"Couldn't load accounts."}
+}
+function roleOf(u){return u.isOwner?"owner":u.admin?"admin":"scout"}
+function renderUsers(){
+  const q=$("uq").value.trim().toLowerCase();
+  const rank={owner:0,admin:1,scout:2};
+  const list=users.filter(u=>!q||u.name.toLowerCase().includes(q)||u.user.includes(q)).sort((a,b)=>(rank[roleOf(a)]-rank[roleOf(b)])||a.name.localeCompare(b.name));
+  const top=`<section class="card"><h2 class="tm" style="margin:0 0 8px;font-size:22px">Create an account</h2>
+    <div class="upanel" style="border:0;padding:0;margin:0"><div class="f"><label for="cUser">Username</label><input id="cUser" autocapitalize="off" spellcheck="false"></div><div class="f"><label for="cPw">Password</label><input id="cPw" autocomplete="off" value="${esc(genPw())}"></div><button id="cGo" class="pri">Create</button></div>
+    <label class="chk" style="margin-top:12px"><input type="checkbox" id="sOpen" ${signups?"checked":""}> Let scouts make their own accounts with the team code</label></section>
+  <section class="card" id="alertCard" hidden></section>
+  ${iAmOwner?`<section class="card"><h2 class="tm" style="margin:0 0 4px;font-size:22px">Update everyone</h2><p class="msg" style="margin:0 0 10px">Reloads the app on every phone that has it open, so everyone gets your latest changes. Anything they're typing is kept.</p><button id="forceGo" class="pri">Update everyone's app now</button></section>
+  <section class="card"><h2 class="tm" style="margin:0 0 4px;font-size:22px">Backups</h2><p class="msg" style="margin:0 0 10px">Saves every note, event, schedule and account to one file on this device. Keep a copy somewhere safe after each event day. No passwords are readable in it.</p>
+    <div class="uacts"><button id="bkGo" class="pri">Download backup</button><button id="bkPick">Restore from a backup…</button></div>
+    <input type="file" id="bkFile" accept="application/json,.json" hidden>
+    <p class="msg" id="bkMsg" style="margin:8px 0 0">${esc(lastBackupText())}</p>
+    <div class="upanel" id="bkConfirm" hidden><p class="msg" style="margin:0;flex:1 1 220px" id="bkInfo"></p><button id="bkYes" class="pri">Restore</button><button id="bkNo">Cancel</button></div></section>`:""}`;
+  const cards=list.map(u=>{
+    const self=u.user===auth.user,role=roleOf(u);
+    const canManage=iAmOwner?!self:role==="scout";
+    const pwRow=canManage&&u.mustChange?`<div class="pwrow msg">Hasn't picked their own password yet. They'll be asked to when they sign in.</div>`:"";
+    const acts=[
+      canManage?`<button data-a="mailOpen">Email a reset code</button>`:"",
+      canManage?`<button data-a="signout">Sign out everywhere</button>`:"",
+      iAmOwner&&!self&&!u.lockedAdmin?`<button data-a="${u.admin?"demote":"promote"}">${u.admin?"Remove admin":"Make admin"}</button>`:"",
+      iAmOwner&&!self&&!u.disabled?`<button data-a="transferOpen">Make owner</button>`:"",
+      canManage&&!u.lockedAdmin?`<button data-a="${u.disabled?"enable":"disable"}">${u.disabled?"Turn back on":"Turn off"}</button>`:"",
+      canManage&&!u.lockedAdmin?`<button data-a="delOpen" class="danger">Delete account</button>`:""].join("");
+    return `<section class="card ucard ${u.disabled?"off":""}" data-u="${esc(u.user)}">
+      <div><b class="uname">${esc(u.name)}</b>${self?` <span class="msg">(you)</span>`:""}
+        <div class="meta">${role==="owner"?`<span class="chip own">Owner</span>`:role==="admin"?`<span class="chip good">Admin</span>`:""}${u.disabled?`<span class="chip warn">Turned off</span>`:""}<span>${u.notes} note${u.notes===1?"":"s"}</span><span>Joined ${esc(new Date(u.created).toLocaleDateString([], {month:"short",day:"numeric",year:"numeric"}))}</span></div></div>
+      ${pwRow}
+      ${acts?`<div class="uacts">${acts}</div>`:""}
+      <div class="upanel" data-p="mail" hidden><div class="f" style="flex:1 1 220px"><label>${esc(u.name)}'s email</label><input type="email" class="memail" autocomplete="off" placeholder="name@example.com"></div><button data-a="mailGo" class="pri">Write the email</button><p class="msg" style="margin:0;flex:1 1 100%">Alpha Scouting doesn't save this address. It only goes into the email, which opens in your own email app. ${esc(u.name)} uses the code to pick a new password only they know.</p><div class="mailout" style="flex:1 1 100%" hidden></div></div>
+      <div class="upanel" data-p="transfer" hidden><p class="msg" style="margin:0;flex:1 1 220px">${esc(u.name)} becomes the owner. You become an admin.${auth.siteAdmin?` They also take over running the site: approving and removing other teams' spaces.`:""}</p><button data-a="transfer" class="danger">Yes, make ${esc(u.name)} owner</button></div>
+      <div class="upanel" data-p="del" hidden><label class="chk"><input type="checkbox" class="withNotes"> Also delete their ${u.notes} note${u.notes===1?"":"s"}</label><button data-a="delete" class="danger">Yes, delete ${esc(u.name)}</button></div>
+    </section>`}).join("");
+  setTimeout(renderAlerts,0);
+  $("userList").innerHTML=top+`<p class="msg" style="margin:4px 0 8px">${users.length} account${users.length===1?"":"s"}</p>`+(list.length?cards:`<div class="empty">No scouts match.</div>`);
+}
+$("uq").addEventListener("input",renderUsers);
+$("uRefresh").addEventListener("click",()=>{$("uMsg").textContent="";loadUsers()});
+async function act(body,btn){
+  if(btn)btn.disabled=true;
+  try{const d=await api("POST","/api/admin",body);$("uMsg").textContent=d.message||"Done.";await loadUsers();if(body.action==="transfer")api("GET","/api/me").then(m=>{auth.realOwner=!!m.owner;auth.realAdmin=!!m.admin;auth.siteAdmin=!!m.siteAdmin;applyRoles();setWho();if(!auth.siteAdmin){$("siteBox").innerHTML="";store.del("siteAuth");store.del("siteTeams");renderActBar()}loadSpaceBox();route()});if(body.action==="delete"&&body.withNotes)refresh()}
+  catch(err){$("uMsg").textContent=err.error||"That didn't work.";if(btn)btn.disabled=false}
+  window.scrollTo({top:0,behavior:"smooth"});
+}
+$("userList").addEventListener("change",e=>{if(e.target.id==="sOpen")act({action:"signups",open:e.target.checked});if(e.target.id==="bkFile")pickBackup(e.target)});
+/* ---------- backups (owner) ---------- */
+let bkData=null;const pl=(n,w)=>`${n} ${w}${n===1?"":"s"}`;
+function lastBackupText(){const t=store.get("lastBackup",null);if(!t)return "You haven't downloaded a backup on this device yet.";const d=Math.floor((Date.now()-Date.parse(t))/864e5);return "Last backup downloaded on this device: "+new Date(t).toLocaleDateString([], {month:"short",day:"numeric",year:"numeric"})+(d>=7?` (${d} days ago)`:"")}
+async function downloadBackup(btn){
+  btn.disabled=true;$("bkMsg").textContent="Making backup…";
+  try{const d=await api("GET","/api/backup");
+    const url=URL.createObjectURL(new Blob([JSON.stringify(d,null,1)],{type:"application/json"}));
+    const a=document.createElement("a");a.href=url;a.download=`${SINGLE?"rock-scout-notes":"alpha-scouting"}-backup-${new Date(d.made).toLocaleDateString("en-CA")}.json`;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(url),5000);
+    store.set("lastBackup",d.made);$("bkMsg").textContent=`Saved ${pl(d.notes.length,"note")}, ${pl(d.users.length,"account")} and ${pl(d.events.events.length,"event")}. `+lastBackupText()}
+  catch(err){$("bkMsg").textContent=err.error||"Couldn't make a backup. Check your connection."}
+  btn.disabled=false;
+}
+async function pickBackup(input){
+  const f=input.files[0];input.value="";if(!f)return;bkData=null;$("bkConfirm").hidden=true;$("bkMsg").textContent="";
+  try{const d=JSON.parse(await f.text());if(d.app!=="rock-scout-notes")throw 0;
+    if((typeof d.space==="string"?d.space:"rock")!==((auth.space&&auth.space.id)||"rock")){$("bkMsg").textContent="That backup is from a different team's space, so it can't be restored here.";return}
+    bkData=d;
+    $("bkInfo").textContent=`Backup from ${new Date(d.made).toLocaleString([], {month:"short",day:"numeric",year:"numeric",hour:"numeric",minute:"2-digit"})}: ${pl(d.notes.length,"note")}, ${pl(d.users.length,"account")}, ${pl(d.events.events.length,"event")}. Only things missing from the app are added back, including notes deleted since the backup was made. Nothing is overwritten.`;
+    $("bkConfirm").hidden=false}
+  catch(e){$("bkMsg").textContent="That file isn't a backup from this app."}
+}
+async function restoreBackup(btn){
+  if(!bkData)return;btn.disabled=true;$("bkMsg").textContent="Restoring…";
+  try{const d=await api("POST","/api/backup",bkData);bkData=null;$("bkConfirm").hidden=true;await loadUsers();$("bkMsg").textContent=d.message;refresh();loadEvents()}
+  catch(err){$("bkMsg").textContent=err.error||"Restore didn't work.";btn.disabled=false}
+}
+$("userList").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-a],#cGo,#forceGo,#bkGo,#bkPick,#bkYes,#bkNo");if(!b)return;
+  if(b.id==="forceGo"){await act({action:"forceUpdate"},b);return}
+  if(b.id==="bkGo"){await downloadBackup(b);return}
+  if(b.id==="bkPick"){$("bkFile").click();return}
+  if(b.id==="bkYes"){await restoreBackup(b);return}
+  if(b.id==="bkNo"){bkData=null;$("bkConfirm").hidden=true;return}
+  if(b.id==="cGo"){const u=$("cUser").value.trim(),pw=$("cPw").value;if(!u){$("uMsg").textContent="Type a username.";return}await act({action:"create",user:u,password:pw},b);return}
+  const card=b.closest(".ucard"),user=card.dataset.u,a=b.dataset.a;
+  if(a==="mailGo"){
+    const inp=card.querySelector(".memail"),to=inp.value.trim(),out=card.querySelector(".mailout");
+    if(!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(to)){out.hidden=false;out.innerHTML=`<p class="msg" style="margin:0">${to?"That doesn't look like an email address. Check it and try again.":"Type their email address first."}</p>`;return}
+    b.disabled=true;
+    try{
+      const d=await api("POST","/api/admin",{action:"resetcode",user});
+      const team=HOME[0]||"144",app="Alpha Scouting";
+      const subj="Your Alpha Scouting reset code";
+      const text=`Hi ${d.name},\n\nHere's a one-time reset code for ${app}: ${d.code}\n\nTo use it, open Alpha Scouting and tap "Forgot password? Use a reset code" on the sign-in screen. Enter:${SINGLE?"":`\n  Team number: ${team}`}\n  Username: ${d.user}\n  Reset code: ${d.code}\nThen pick a new password. Only you will know it.\n\nThe code works once and runs out in 48 hours. If you didn't ask for this, you can ignore this email.\n`;
+      const href="mailto:"+encodeURIComponent(to)+"?subject="+encodeURIComponent(subj)+"&body="+encodeURIComponent(text);
+      inp.value="";out.dataset.t=`To: ${to}\nSubject: ${subj}\n\n${text}`;out.hidden=false;
+      out.innerHTML=`<p class="msg" style="margin:0 0 8px">Reset code for ${esc(d.name)}: <b>${esc(d.code)}</b>. It works once, for 48 hours.</p><div class="uacts"><a class="pri mailbtn" href="${esc(href)}" target="_blank" rel="noopener">Open in my email app</a><button data-a="mailCopy">Copy the email</button></div><p class="msg" style="margin:8px 0 0">If your email app doesn't open, copy the email and send it to ${esc(to)} yourself.</p>`;
+    }catch(err){out.hidden=false;out.innerHTML=`<p class="msg" style="margin:0">${esc(err.error||"That didn't work.")}</p>`}
+    b.disabled=false;return;
+  }
+  if(a==="mailCopy"){const t=card.querySelector(".mailout").dataset.t||"";try{await navigator.clipboard.writeText(t);b.textContent="Copied!"}catch(err){b.textContent="Copy blocked"}setTimeout(()=>b.textContent="Copy the email",1500);return}
+  if(a==="showPw"){const c=card.querySelector(".pw");const shown=c.textContent!=="••••••••";c.textContent=shown?"••••••••":c.dataset.pw;b.textContent=shown?"Show":"Hide";return}
+  if(a==="copyPw"){const pw=card.querySelector(".pw").dataset.pw;try{await navigator.clipboard.writeText(pw);b.textContent="Copied!"}catch(err){b.textContent="Copy blocked"}setTimeout(()=>b.textContent="Copy",1500);return}
+  if(a.endsWith("Open")){const p=card.querySelector(`[data-p="${a.slice(0,-4)}"]`);card.querySelectorAll(".upanel").forEach(x=>{if(x!==p)x.hidden=true});p.hidden=!p.hidden;return}
+  const body={action:a,user};
+  if(a==="reset")body.password=card.querySelector(".npw").value;
+  if(a==="delete")body.withNotes=card.querySelector(".withNotes").checked;
+  await act(body,b);
+});
+
+/* ---------- events ---------- */
+let events=store.get("events",[]),curEv=store.get("curEv",null),evEdit=null;
+const evName=id=>(events.find(e=>e.id===id)||{}).name||"";
+const fmtD=d=>d?new Date(d+"T12:00").toLocaleDateString([], {month:"short",day:"numeric",year:"numeric"}):"";
+const evDates=e=>e.start?(e.end&&e.end!==e.start?`${fmtD(e.start)} – ${fmtD(e.end)}`:fmtD(e.start)):"";
+let reRoute=false; // set at sign-in: the page on screen was drawn before this person's events arrived
+async function loadEvents(){
+  try{const d=await api("GET","/api/events");events=d.events;curEv=todaysEvent();store.set("events",events);store.set("curEv",curEv)}catch(e){}
+  fillEventSelects();evBanner();renderAll();loadMySched();
+  if(reRoute){reRoute=false;route()}
+}
+function fillEventSelects(){
+  const sorted=events.slice().sort((a,b)=>(b.id===curEv)-(a.id===curEv)||String(b.start).localeCompare(String(a.start)));
+  const opts=sorted.map(e=>`<option value="${esc(e.id)}">${esc(e.name)}${e.id===curEv?" (current)":""}</option>`).join("");
+  const keep=$("evF").value;$("evF").innerHTML=`<option value="">All events</option>`+opts;$("evF").value=events.some(e=>e.id===keep)?keep:"";
+  for(const id of ["sEv","pEv"]){const ks=$(id).value;$(id).innerHTML=opts||`<option value="">No events yet</option>`;$(id).value=events.some(e=>e.id===ks)?ks:(curEv||(sorted[0]||{}).id||"")}
+}
+// Today's event: the one whose dates include today. New notes are tagged with it automatically.
+const localDay=()=>{const d=new Date();return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
+function todaysEvent(){const t=localDay();const e=events.find(x=>x.start&&x.start<=t&&t<=(x.end||x.start));return e?e.id:null}
+function evBanner(){
+  curEv=todaysEvent();const n=evName(curEv),bar=$("evBar");
+  bar.hidden=!n;if(n)bar.innerHTML=`Today's event: <b>${esc(n)}</b> · new notes are tagged with it`;
+}
+setInterval(()=>{if(auth&&todaysEvent()!==curEv){evBanner();fillEventSelects()}},60000); // the day can change while the app is open
+async function saveEvents(list,current,msg){
+  try{const d=await api("POST","/api/events",{events:list,current});events=d.events;curEv=todaysEvent();store.set("events",events);store.set("curEv",curEv);$("eMsg").textContent=msg||"Saved.";fillEventSelects();evBanner();return true}
+  catch(e){$("eMsg").textContent=e.error||"Couldn't save.";return false}
+}
+const parseTeams=s=>[...new Set(String(s).split(/[^0-9]+/).filter(Boolean))];
+function evFormHtml(e){
+  return `<section class="card"><h2 class="tm" style="margin:0 0 8px;font-size:22px">${e.id?"Edit event":"New event"}</h2>
+  <div class="form2"><div class="f"><label for="eName">Name</label><input id="eName" value="${esc(e.name||"")}" placeholder="e.g. Buckeye Regional"></div>
+  <div class="f"><label for="eLoc">Location</label><input id="eLoc" value="${esc(e.location||"")}" placeholder="City or venue"></div>
+  <div class="f"><label for="eStart">Starts <span class="msg" style="font-weight:400">(notes on these days are tagged with this event)</span></label><input id="eStart" type="date" value="${esc(e.start||"")}"></div>
+  <div class="f"><label for="eEnd">Ends</label><input id="eEnd" type="date" value="${esc(e.end||"")}"></div></div>
+  <div class="f" style="margin-top:10px"><label for="eTba">The Blue Alliance event code (optional)</label><input id="eTba" value="${esc(e.tba||"")}" placeholder="e.g. 2026ohcl" autocapitalize="off" autocomplete="off" spellcheck="false"><p class="msg" style="margin:4px 0 0">It's the last part of the event's address on thebluealliance.com. With it, the match schedule and team list fill in by themselves, so you don't need to paste a match list.</p></div>
+  <div class="f" style="margin-top:10px"><label for="eMatches">Match list (optional)</label><textarea id="eMatches" placeholder="1  144 325 48  1038 2 3" autocapitalize="off" autocomplete="off" spellcheck="false">${esc(matchText(e.id))}</textarea><p class="msg" style="margin:4px 0 0">One qualification match per line: the match number, then Red 1, 2, 3 and Blue 1, 2, 3. Add the red and blue scores at the end once it's played. You can paste the table from The Blue Alliance or FRC Events. With a match list, you can assign scouts match by match.</p></div>
+  <div class="f" style="margin-top:10px"><label for="eTeams">Teams at this event (numbers, separated by spaces or commas)</label><textarea id="eTeams" placeholder="144 325 48 1038 …">${esc((e.teams||[]).join(" "))}</textarea></div>
+  <div class="uacts"><button class="pri" id="eSave">${e.id?"Save event":"Add event"}</button><button id="eCancel">Cancel</button></div></section>`;
+}
+function renderEvForm(){$("evForm").innerHTML=auth&&auth.admin?(evEdit?evFormHtml(evEdit):`<div class="addrow"><button id="eNew">+ New event</button></div>`):""}
+function renderEvents(){
+  const list=events.slice().sort((a,b)=>(b.id===curEv)-(a.id===curEv)||String(b.start).localeCompare(String(a.start)));
+  $("evList").innerHTML=list.length?`<div class="tgrid">${list.map(e=>{const n=notes.filter(x=>x.event===e.id).length;return `<a class="tcard ${e.id===curEv?"home":""}" href="#event-${esc(e.id)}"><div class="uname">${esc(e.name)}</div><div class="tmeta">${esc([evDates(e),e.location].filter(Boolean).join(" · "))}</div><div class="chips">${e.id===curEv?`<span class="chip own">Current</span>`:""}<span class="chip">${e.teams.length} team${e.teams.length===1?"":"s"}</span><span class="chip">${n} note${n===1?"":"s"}</span></div></a>`}).join("")}</div>`:`<div class="empty">No events yet.${auth&&auth.admin?" Add your first one above.":" Your scouting lead will add them."}</div>`;
+}
+$("evForm").addEventListener("click",async e=>{
+  if(e.target.id==="eNew"){evEdit={};renderEvForm();$("eName").focus();return}
+  if(e.target.id==="eCancel"){evEdit=null;renderEvForm();return}
+  if(e.target.id==="eSave"){
+    const mtxt=$("eMatches").value,mchanged=mtxt.trim()!==matchText(evEdit.id).trim();
+    if(!evEdit.id)evEdit.id=newId().slice(0,16);
+    const ev={...evEdit,name:$("eName").value.trim(),location:$("eLoc").value.trim(),start:$("eStart").value,end:$("eEnd").value,teams:parseTeams($("eTeams").value),tba:$("eTba").value.trim().toLowerCase().replace(/^.*\/event\//,"").replace(/[^a-z0-9]/g,"")};
+    if(!ev.name){$("eMsg").textContent="Give the event a name.";return}
+    if(ev.start&&ev.end&&ev.end<ev.start){$("eMsg").textContent="The end date is before the start date.";return}
+    const oddTeams=$("eTeams").value.split(/[\s,;]+/).filter(x=>x&&!/^\d{1,5}$/.test(x));
+    if(oddTeams.length){$("eMsg").textContent=`"${oddTeams[0].slice(0,12)}" isn't a team number. List team numbers only, separated by spaces or commas.`;return}
+    const list=events.some(x=>x.id===ev.id)?events.map(x=>x.id===ev.id?ev:x):events.concat(ev);
+    if(!ev.id)ev.id="ev"+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
+    const cur=null; // today's event comes from the event dates
+    if(await saveEvents(list,cur,`Saved ${ev.name}.`)){
+      if(mchanged){try{const m=await api("POST","/api/matches",{text:mtxt},"?event="+encodeURIComponent(ev.id));matchCache[ev.id]=m;store.set("matches",matchCache);await loadEvents();$("eMsg").textContent=`Saved ${ev.name}.`+(m.count?` ${m.count} match${m.count===1?"":"es"} in its match list.`:" Its match list is empty.")+(m.skipped&&m.skipped.length?` Skipped line${m.skipped.length===1?"":"s"} ${m.skipped.slice(0,8).join(", ")}${m.skipped.length>8?"…":""}: each line needs a match number and six different team numbers.`:"")}
+        catch(x){$("eMsg").textContent=`Saved ${ev.name}, but not its match list: `+(x.error||"something went wrong.");return}}
+      evEdit=null;renderEvForm();renderAll()}
+  }
+});
+function renderEvent(id){
+  const e=events.find(x=>x.id===id);
+  if(!e){$("evPage").innerHTML=`<div class="empty">That event doesn't exist anymore.</div>`;return}
+  const by=teamsSummary(id);e.teams.forEach(t=>{if(!by[t])by[t]={team:t,notes:[],tags:{}}});
+  const teams=Object.values(by).sort((a,b)=>(HOME.includes(b.team)-HOME.includes(a.team))||(+a.team-+b.team));
+  const admin=auth&&auth.admin;
+  $("evPage").innerHTML=`<h2 class="tm">${esc(e.name)} ${e.id===curEv?`<span class="chip own">Current</span>`:""}</h2>
+  <p class="msg" style="margin:0 0 10px">${esc([evDates(e),e.location,e.sched?matchesOf(e.id).length+" matches in the match list":""].filter(Boolean).join(" · "))}</p>
+  <div class="uacts" style="margin:0 0 14px">${admin?`<button data-ea="edit">Edit</button><button data-ea="del" class="danger">Delete event</button>`:""}${(admin||auth.scheduleOn)?`<button data-ea="sched">Scouting schedule</button>`:""}</div>
+  ${teams.length?`<div class="tgrid">${teams.map(a=>`<a class="tcard ${homeCls(a.team)}" href="#team-${esc(a.team)}"><div class="tnum2">${esc(a.team)}</div>${tname(a.team)?`<span class="tname">${esc(tname(a.team))}</span>`:""}<div class="tmeta">${a.notes.length?`${a.notes.length} note${a.notes.length>1?"s":""} here`:"No notes yet"}</div><div class="chips">${tagChips(a.tags)}</div></a>`).join("")}</div>`:`<div class="empty">No teams added yet.${admin?" Tap Edit to add them.":""}</div>`}`;
+}
+$("evPage").addEventListener("click",async ev=>{
+  const b=ev.target.closest("[data-ea]");if(!b)return;const id=location.hash.slice(7),e=events.find(x=>x.id===id);if(!e)return;
+  const a=b.dataset.ea;
+  if(a==="sched"){$("sEv").value=id;location.hash="#schedule";return}
+  if(a==="edit"){evEdit={...e};location.hash="#events";return}
+  if(a==="current"){await saveEvents(events,e.id===curEv?null:e.id,e.id===curEv?`${e.name} is no longer the current event.`:`${e.name} is now the current event. New notes will be tagged with it.`);renderEvent(id);loadMySched();return}
+  if(a==="del"){if(b.dataset.armed!=="1"){b.dataset.armed="1";b.textContent="Tap again to delete";setTimeout(()=>{b.dataset.armed="";b.textContent="Delete event"},3000);return}
+    if(await saveEvents(events.filter(x=>x.id!==id),curEv===id?null:curEv,`Deleted ${e.name}. Its notes are kept.`))location.hash="#events";}
+});
+
+/* ---------- schedule ---------- */
+const SLOTS=[["R1","Red 1"],["R2","Red 2"],["R3","Red 3"],["B1","Blue 1"],["B2","Blue 2"],["B3","Blue 3"]];
+const slotName=s=>(SLOTS.find(x=>x[0]===s)||[,s])[1];
+let sched={on:false,blocks:[],names:{}},mySched=store.get("mySched",{ev:null,blocks:[]}),schEdit=null;
+const rangeTxt=b=>b.to>b.from?`Matches ${b.from}–${b.to}`:`Match ${b.from}`;
+function myParts(b){const me=auth.user;return {keys:SLOTS.filter(([k])=>b.slots[k]===me).map(([k])=>k),slots:SLOTS.filter(([k])=>b.slots[k]===me).map(([,n])=>n),teams:(b.watches||[]).filter(w=>w.scout===me).map(w=>w.team)}}
+async function loadMySched(){
+  if(!auth||!(auth.admin||auth.scheduleOn)||!curEv){mySched={ev:curEv,blocks:[]};updateAssign();return}
+  try{const d=await api("GET","/api/schedule",null,"?event="+encodeURIComponent(curEv));mySched={ev:curEv,blocks:d.blocks||[]};store.set("mySched",mySched)}catch(e){}
+  await loadMatches(curEv);
+  updateAssign();
+}
+function updateAssign(){
+  const m=parseInt($("match").value);
+  const b=Number.isFinite(m)?mySched.blocks.find(x=>m>=x.from&&m<=x.to):null;
+  const p=b?myParts(b):null;
+  if(!p||(!p.slots.length&&!p.teams.length)){$("assign").hidden=true;return}
+  $("assign").hidden=false;
+  const slotTeams=p.keys.map(k=>teamAt(curEv,m,k));
+  $("assign").textContent=`Match ${m}: you're scouting `+[...p.slots.map((n,i)=>slotTeams[i]?`${n} (team ${slotTeams[i]})`:n),...p.teams.map(t=>"team "+t)].join(" and ")+".";
+  const have=new Set(slots.map(s=>s.team.trim()));let changed=false;
+  [...slotTeams.filter(Boolean),...p.teams].filter(t=>!have.has(t)).forEach(t=>{const empty=slots.find(s=>!s.team.trim()&&!s.text.trim()&&!s.tags.length);if(empty){empty.team=t;changed=true}});
+  if(changed)renderSlots();
+}
+$("match").addEventListener("input",updateAssign);
+
+async function openSchedule(){
+  fillEventSelects();
+  const ev=$("sEv").value;
+  $("sMsg").textContent=ev?"":"Add an event first, then build its schedule.";
+  try{sched=await api("GET","/api/schedule",null,"?event="+encodeURIComponent(ev||"none"));store.set("sched-"+(ev||"none"),sched)}
+  catch(e){const c=store.get("sched-"+(ev||"none"),null);if(c){sched=c;$("sMsg").textContent="Offline · showing the last copy on this phone."}else $("sMsg").textContent=e.error||"Couldn't load the schedule."}
+  grid=null; // rebuilt from the server's copy plus my unsent changes
+  auth.scheduleOn=!!sched.on;store.set("auth",auth);setWho();
+  if(useGrid()){renderSchedule();await loadMatches(ev);if($("sEv").value!==ev)return}
+  renderSchedule();
+}
+$("sEv").addEventListener("change",()=>{grid=null;schEdit=null;openSchedule()});
+function scoutOptions(sel){
+  const names=Object.entries(sched.names||{}).sort((a,b)=>a[1].localeCompare(b[1]));
+  return `<option value="">—</option>`+names.map(([u,n])=>`<option value="${esc(u)}" ${u===sel?"selected":""}>${esc(n)}</option>`).join("");
+}
+const nm=u=>u?((sched.names||{})[u]||u):"";
+function renderSchedule(){
+  const admin=auth.admin,ev=$("sEv").value;
+  $("schOwner").innerHTML=auth.owner?`<section class="card"><label class="switch"><input type="checkbox" id="schOn" ${sched.on?"checked":""}> Show the Schedule tab to all scouts</label><p class="msg" style="margin:6px 0 0">${sched.on?"Scouts can see the schedule and get reminders on the Scout tab.":"Only you and admins can see this tab right now."}</p></section>`:(admin&&!sched.on?`<p class="msg">Scouts can't see this tab yet. The owner can turn it on.</p>`:"");
+  const g=useGrid();$("schGrid").hidden=!g;$("schForm").hidden=g;$("schList").hidden=g;if(!g)$("gBar").hidden=true;
+  if(g){renderGrid();return}
+  const blocks=sched.blocks||[];
+  const mine=blocks.map(b=>({b,p:myParts(b)})).filter(x=>x.p.slots.length||x.p.teams.length);
+  $("schMine").innerHTML=ev?whoHtml(gridFromBlocks(ev,blocks).assign,null):"";
+  $("schForm").innerHTML=admin&&ev?(schEdit?schFormHtml(schEdit):`<div class="addrow"><button id="schNew">+ Schedule matches</button></div><p class="msg" style="margin:0 0 12px">Tip: paste this event's match list (Events → Edit) and you can assign scouts match by match here.</p>`):"";
+  $("schList").innerHTML=blocks.length?blocks.map(b=>`<section class="card"><div class="slothd" style="align-items:center"><b class="uname" style="font-size:20px">${esc(rangeTxt(b))}</b>${admin?`<button class="rm" data-se="${esc(b.id)}">Edit</button><button class="rm danger" data-sd="${esc(b.id)}" style="margin-left:6px">Delete</button>`:""}</div>
+    ${b.note?`<p class="msg" style="margin:2px 0 0">${esc(b.note)}</p>`:""}
+    <div class="slotgrid">${SLOTS.map(([k,n])=>`<div class="sl ${k[0]==="R"?"r":"b"} ${b.slots[k]===auth.user?"me":""}"><small>${n}</small>${esc(nm(b.slots[k]))||"—"}</div>`).join("")}</div>
+    ${(b.watches||[]).length?`<p style="margin:8px 0 0;font-size:14px"><b>Watching:</b> ${b.watches.map(w=>`<span class="${w.scout===auth.user?"chip own":"chip"}">${esc(w.team)} · ${esc(nm(w.scout))}</span>`).join(" ")}</p>`:""}</section>`).join(""):(ev?`<div class="empty">No matches scheduled yet.${admin?" Tap “Schedule matches” to start.":""}</div>`:"");
+}
+function schFormHtml(b){
+  const w=(b.watches&&b.watches.length?b.watches:[{team:"",scout:""}]);
+  return `<section class="card" id="schF"><h2 class="tm" style="margin:0 0 8px;font-size:22px">${b.id?"Edit":"Schedule"} matches</h2>
+  <div class="form2"><div class="f"><label for="sFrom">From match</label><input id="sFrom" inputmode="numeric" value="${esc(b.from||"")}"></div><div class="f"><label for="sTo">To match (optional)</label><input id="sTo" inputmode="numeric" value="${esc(b.to&&b.to!==b.from?b.to:"")}"></div></div>
+  <div class="slotgrid">${SLOTS.map(([k,n])=>`<div class="sl ${k[0]==="R"?"r":"b"}"><small>${n}</small><select data-slot="${k}">${scoutOptions((b.slots||{})[k])}</select></div>`).join("")}</div>
+  <p class="msg" style="margin:12px 0 0">Scouts watching specific teams:</p>
+  <div id="wRows">${w.map(x=>`<div class="watch"><div class="f"><label>Team #</label><input class="wTeam" inputmode="numeric" value="${esc(x.team)}"></div><div class="f" style="flex:1"><label>Scout</label><select class="wScout">${scoutOptions(x.scout)}</select></div></div>`).join("")}</div>
+  <div class="addrow" style="margin:8px 0"><button id="wAdd">+ Another team</button></div>
+  <div class="f"><label for="sNote">Note (optional)</label><input id="sNote" value="${esc(b.note||"")}" placeholder="e.g. Meet at section 112"></div>
+  <div class="uacts"><button class="pri" id="schSave">Save</button><button id="schCancel">Cancel</button></div><p class="msg" id="sfMsg" style="color:var(--orD);font-weight:600"></p></section>`;
+}
+async function saveSched(blocks,msg){
+  try{const d=await api("POST","/api/schedule",{blocks},"?event="+encodeURIComponent($("sEv").value));sched.blocks=d.blocks;$("sMsg").textContent=msg;if($("sEv").value===curEv){mySched={ev:curEv,blocks:d.blocks};store.set("mySched",mySched);updateAssign()}return true}
+  catch(e){$("sMsg").textContent=e.error||"Couldn't save.";return false}
+}
+$("schOwner").addEventListener("change",async e=>{
+  if(e.target.id!=="schOn")return;
+  try{const d=await api("POST","/api/admin",{action:"scheduleTab",on:e.target.checked});sched.on=e.target.checked;auth.scheduleOn=sched.on;store.set("auth",auth);setWho();$("sMsg").textContent=d.message;renderSchedule()}
+  catch(err){$("sMsg").textContent=err.error||"Couldn't change that.";e.target.checked=!e.target.checked}
+});
+$("schForm").addEventListener("click",async e=>{
+  const id=e.target.id;
+  if(id==="schNew"){const last=(sched.blocks||[]).slice(-1)[0];schEdit=last?{from:last.to+1,slots:{...last.slots},watches:(last.watches||[]).map(w=>({...w}))}:{};renderSchedule();$("sFrom").focus();return}
+  if(id==="schCancel"){schEdit=null;renderSchedule();return}
+  if(id==="wAdd"){const d=document.createElement("div");d.className="watch";d.innerHTML=`<div class="f"><label>Team #</label><input class="wTeam" inputmode="numeric"></div><div class="f" style="flex:1"><label>Scout</label><select class="wScout">${scoutOptions("")}</select></div>`;$("wRows").appendChild(d);return}
+  if(id==="schSave"){
+    const from=parseInt($("sFrom").value),to=parseInt($("sTo").value)||from;
+    const bad=m=>{$("sfMsg").textContent=m};
+    if(!(from>0))return bad("Enter a starting match number.");
+    if(to<from)return bad("The last match can't be before the first.");
+    const slotsSel={};document.querySelectorAll("#schF [data-slot]").forEach(s=>{if(s.value)slotsSel[s.dataset.slot]=s.value});
+    const watches=[...document.querySelectorAll("#schF .watch")].map(r=>({team:r.querySelector(".wTeam").value.replace(/\D/g,""),scout:r.querySelector(".wScout").value})).filter(w=>w.team&&w.scout);
+    if(!Object.keys(slotsSel).length&&!watches.length)return bad("Pick at least one scout for a spot or a team.");
+    const blk={id:schEdit.id||newId(),from,to,slots:slotsSel,watches,note:$("sNote").value.trim()};
+    const overlap=(sched.blocks||[]).find(b=>b.id!==blk.id&&!(to<b.from||from>b.to));
+    if(overlap)return bad(`That overlaps ${rangeTxt(overlap)}. Edit that one or pick different matches.`);
+    const list=(sched.blocks||[]).filter(b=>b.id!==blk.id).concat(blk);
+    if(await saveSched(list,`Saved ${rangeTxt(blk)}.`)){schEdit=null;renderSchedule()}
+  }
+});
+$("schList").addEventListener("click",async e=>{
+  const ed=e.target.closest("[data-se]"),dl=e.target.closest("[data-sd]");
+  if(ed){schEdit=JSON.parse(JSON.stringify(sched.blocks.find(b=>b.id===ed.dataset.se)));renderSchedule();window.scrollTo({top:$("schForm").offsetTop-80,behavior:"smooth"});return}
+  if(dl){if(dl.dataset.armed!=="1"){dl.dataset.armed="1";dl.textContent="Tap again";setTimeout(()=>{dl.dataset.armed="";dl.textContent="Delete"},3000);return}
+    const b=sched.blocks.find(x=>x.id===dl.dataset.sd);await saveSched(sched.blocks.filter(x=>x.id!==dl.dataset.sd),`Deleted ${rangeTxt(b)}.`);renderSchedule()}
+});
+
+/* ---------- match lists (pasted in on the event's Edit page) ---------- */
+let matchCache=store.get("matches",{});
+const evOf=id=>events.find(e=>e.id===id);
+const matchText=id=>matchesOf(id).map(m=>[m.n,...m.red,...m.blue,...(played(m)?[m.rs,m.bs]:[])].join(" ")).join("\n");
+const matchesOf=ev=>((matchCache[ev]||{}).matches)||[];
+const teamAt=(ev,n,slot)=>{const m=matchesOf(ev).find(x=>x.n===n);return m?((slot[0]==="R"?m.red:m.blue)[+slot[1]-1]||""):""};
+const played=m=>m.rs!=null&&m.bs!=null;
+const fmtT=t=>t?new Date(t*1000).toLocaleString([],{weekday:"short",hour:"numeric",minute:"2-digit"}):"";
+async function loadMatches(ev,force){
+  if(!ev||!(evOf(ev)||{}).sched)return matchCache[ev]||null;
+  try{
+    const d=await api("GET","/api/matches",null,"?event="+encodeURIComponent(ev)+(force?"&refresh=1":""));
+    matchCache[ev]=d;store.set("matches",matchCache);
+    // TBA can add teams to the event; show them right away
+    const e=evOf(ev),seen=new Set(e.teams);let add=false;
+    d.matches.forEach(m=>[...m.red,...m.blue].forEach(t=>{if(t&&!seen.has(t)){seen.add(t);add=true}}));
+    if(add){e.teams=[...seen];store.set("events",events)}
+  }catch(e){if(matchCache[ev])matchCache[ev]={...matchCache[ev],offline:true}}
+  return matchCache[ev]||null;
+}
+setInterval(async()=>{
+  if(!auth||!auth.token)return;
+  if(curEv&&(evOf(curEv)||{}).sched){await loadMatches(curEv);updateAssign()}
+  if(location.hash==="#schedule"&&useGrid()){await loadMatches($("sEv").value);if(!document.querySelector("#schGrid select:focus"))renderGrid()}
+},120000);
+
+/* ---------- schedule, match by match ---------- */
+let grid=null,gTimer=null,gState="";let hidePlayed=store.get("hidePlayed",true);
+// Each spot an admin changes is kept on this phone (pendSched) until the server has it, so nothing is lost
+// to a dropped connection, switching events or closing the app. Only the changed spots are sent, and the
+// server merges them, so two admins editing at once don't undo each other.
+let pendSched=store.get("pendSched",[]);
+const useGrid=()=>!!(evOf($("sEv").value)||{}).sched;
+function gridFromBlocks(ev,blocks){
+  const assign={},extra={};
+  (blocks||[]).forEach(b=>{for(let n=b.from;n<=b.to&&n<=999;n++){assign[n]={...(assign[n]||{}),...b.slots};if((b.watches||[]).length||b.note)extra[n]={watches:b.watches||[],note:b.note||""}}});
+  pendSched.filter(c=>mineOnly(c)&&c.ev===ev).forEach(c=>{const a=assign[c.n]||(assign[c.n]={});if(c.v)a[c.k]=c.v;else delete a[c.k]}); // my unsent changes on top
+  return {ev,assign,extra};
+}
+function setSpot(n,k,v){
+  const a=grid.assign[n]||(grid.assign[n]={});if(v)a[k]=v;else delete a[k];
+  pendSched=pendSched.filter(c=>!(mineOnly(c)&&c.ev===grid.ev&&c.n===n&&c.k===k)).concat({u:myU(),ev:grid.ev,n,k,v});
+}
+function dupes(g){const out=[];Object.entries(g.assign).forEach(([n,a])=>{const seen={};Object.values(a).forEach(u=>{if(!u)return;if(seen[u])out.push({n,u});seen[u]=1})});return out}
+function renderGridBar(){
+  const bar=$("gBar");if(!auth.admin||!grid||!useGrid()){bar.hidden=true;return}
+  const d=dupes(grid);
+  const txt=d.length?`${nm(d[0].u)} is in two spots in match ${d[0].n}.`:"";
+  const st=gState==="saving"?"Saving…":gState==="offline"?"No connection. Changes are kept on this phone and will save when you're back online.":gState==="error"?"Couldn't save. Trying again soon.":gState==="saved"?"Saved.":"";
+  bar.hidden=!(txt||st);bar.className="savebar"+(d.length||gState==="offline"||gState==="error"?" warn":"");bar.textContent=[txt,st].filter(Boolean).join(" ");
+}
+let gSaving=false;
+async function saveGrid(){
+  clearTimeout(gTimer);
+  if(!auth||!pendSched.some(mineOnly))return;
+  if(gSaving){gTimer=setTimeout(saveGrid,600);return} // one save at a time
+  gSaving=true;gState="saving";if(grid)renderGridBar();
+  const batch=pendSched.filter(mineOnly),evs=[...new Set(batch.map(c=>c.ev))];let failed=false;
+  for(const ev of evs){
+    const mine=batch.filter(c=>c.ev===ev);
+    try{
+      const d=await api("POST","/api/schedule",{changes:mine.map(({n,k,v})=>({n,k,u:v}))},"?event="+encodeURIComponent(ev));
+      pendSched=pendSched.filter(c=>!mine.includes(c));store.set("pendSched",pendSched); // changes made since then stay waiting
+      const cached=store.get("sched-"+ev,null);if(cached){cached.blocks=d.blocks;store.set("sched-"+ev,cached)}
+      if(grid&&grid.ev===ev&&$("sEv").value===ev){sched.blocks=d.blocks;grid=gridFromBlocks(ev,d.blocks)}
+      if(ev===curEv){mySched={ev:curEv,blocks:d.blocks};store.set("mySched",mySched);updateAssign()}
+    }catch(e){
+      failed=true;gState=e.status?"error":"offline";
+      if(e.status&&e.status<500){pendSched=pendSched.filter(c=>!mine.includes(c));store.set("pendSched",pendSched);$("sMsg").textContent=e.error}
+    }
+  }
+  gSaving=false;
+  if(!failed)gState=pendSched.some(mineOnly)?"":"saved";
+  if(pendSched.some(mineOnly))gTimer=setTimeout(saveGrid,failed?20000:300);
+  if(grid&&location.hash==="#schedule"&&!document.querySelector("#schGrid select:focus"))renderGrid();else if(grid)renderGridBar();
+  if(gState==="saved")setTimeout(()=>{if(gState==="saved"){gState="";if(grid)renderGridBar()}},2000);
+}
+function gridChanged(){store.set("pendSched",pendSched);gState="";renderGridBar();clearTimeout(gTimer);gTimer=setTimeout(saveGrid,800)}
+window.addEventListener("online",()=>{if(pendSched.some(mineOnly))saveGrid()});
+// See other admins' changes while the Schedule tab is open.
+async function pollSchedule(){
+  if(location.hash!=="#schedule"||!auth||!useGrid()||gSaving||document.querySelector("#schGrid select:focus"))return;
+  const ev=$("sEv").value;
+  try{const d=await api("GET","/api/schedule",null,"?event="+encodeURIComponent(ev));
+    if($("sEv").value!==ev||gSaving||document.querySelector("#schGrid select:focus"))return;
+    if(JSON.stringify(d.blocks)!==JSON.stringify(sched.blocks)){sched=d;store.set("sched-"+ev,sched);grid=gridFromBlocks(ev,d.blocks);renderGrid()}
+  }catch(e){}
+}
+// Who's scouting at this event: each scout's spots, with runs of matches in the same spot shown as a range.
+function whoHtml(assign,ms){
+  const by={},nums=Object.keys(assign).map(Number).sort((a,b)=>a-b);
+  nums.forEach(n=>SLOTS.forEach(([k])=>{const u=(assign[n]||{})[k];if(u)(by[u]||(by[u]=[])).push({n,k})}));
+  const runs=list=>{const out=[];list.forEach(x=>{const r=out[out.length-1];if(r&&r.k===x.k&&x.n===r.to+1)r.to=x.n;else out.push({k:x.k,from:x.n,to:x.n})});return out};
+  const left=(ms||[]).filter(m=>!played(m)),total=left.length*6,filled=left.reduce((c,m)=>c+SLOTS.filter(([k])=>(assign[m.n]||{})[k]).length,0);
+  const people=Object.keys(by).sort((a,b)=>by[b].length-by[a].length||nm(a).localeCompare(nm(b)));
+  const unsched=Object.keys(sched.names||{}).filter(u=>!by[u]).map(nm).sort((a,b)=>a.localeCompare(b));
+  const sub=[people.length?`${people.length} scout${people.length===1?"":"s"} on the schedule`:"",total?(filled===total?"every upcoming spot is filled":`${total-filled} of ${total} upcoming spots still open`):(ms&&ms.length?"every match has been played":"")].filter(Boolean).join(" · ");
+  return `<section class="card"><h2 class="tm" style="margin:0 0 2px;font-size:22px">Who's scouting</h2>${sub?`<p class="msg" style="margin:0 0 8px">${esc(sub)}</p>`:""}
+    ${people.length?`<table class="mtable whot"><thead><tr><th>Scout</th><th>Matches</th><th>Spots</th></tr></thead><tbody>${people.map(u=>`<tr${u===auth.user?' class="me"':""}><td><b>${esc(nm(u))}</b></td><td>${new Set(by[u].map(x=>x.n)).size}</td><td>${runs(by[u].slice().sort((a,b)=>a.k.localeCompare(b.k)||a.n-b.n)).map(r=>`<span class="sl ${r.k[0]==="R"?"r":"b"} mini">${esc(slotName(r.k))}: ${r.from===r.to?r.from:`${r.from}–${r.to}`}</span>`).join(" ")}</td></tr>`).join("")}</tbody></table>`:`<p class="msg" style="margin:0">Nobody's on the schedule yet.</p>`}
+    ${unsched.length&&people.length?`<p class="msg" style="margin:8px 0 0">Not scheduled: ${esc(unsched.join(", "))}</p>`:""}</section>`;
+}
+function renderGrid(){
+  const ev=$("sEv").value,admin=auth.admin,mc=matchCache[ev]||{matches:[],fetched:null,error:""};
+  if(!grid||grid.ev!==ev)grid=gridFromBlocks(ev,sched.blocks);
+  const ms=mc.matches||[],nextN=(ms.find(m=>!played(m))||{}).n;
+  const upd=mc.fetched?"updated "+new Date(mc.fetched).toLocaleTimeString([],{hour:"numeric",minute:"2-digit"}):"";
+  $("schMine").innerHTML=whoHtml(grid.assign,ms);
+  const head=`<section class="card"><div class="qhd" style="margin:0"><span class="msg" style="margin:0">${mc.tba&&mc.tba!=="manual"?"Match list from The Blue Alliance"+(upd?" · "+upd:""):"Match list"+(upd?" · "+upd.replace("updated","pasted"):"")}</span>${admin?`<button id="gRef">${mc.tba&&mc.tba!=="manual"?"Event settings":"Edit match list"}</button>`:""}</div>${mc.error?`<p class="msg" style="color:var(--orD);font-weight:600">${esc(mc.error)}</p>`:""}${ms.length?`<label class="chk" style="margin-top:10px"><input type="checkbox" id="gHide" ${hidePlayed?"checked":""}> Hide matches already played</label>`:""}</section>`;
+  if(!ms.length){$("schGrid").innerHTML=head+`<div class="empty">The qualification schedule isn't posted yet. It usually comes out the night before qualifications start. It shows up here by itself if the event has a Blue Alliance code, or a lead can paste it in on the event's Edit page.</div>`;renderGridBar();return}
+  const show=ms.filter(m=>!hidePlayed||!played(m));
+  const rows=show.map(m=>{
+    const a=grid.assign[m.n]||{},ex=grid.extra[m.n];
+    const cells=SLOTS.map(([k,nmS])=>{const team=(k[0]==="R"?m.red:m.blue)[+k[1]-1]||"?",u=a[k]||"";
+      return `<div class="gcell ${k[0]==="R"?"r":"b"} ${u&&u===auth.user?"me":""}"><span class="gt">${esc(team)}</span>${admin?`<select data-m="${m.n}" data-k="${k}" aria-label="Match ${m.n}, ${nmS}, team ${esc(team)}">${scoutOptions(u)}</select>`:`<span>${esc(nm(u))||"—"}</span>`}</div>`}).join("");
+    const when=played(m)?`Played · Red ${m.rs}, Blue ${m.bs}`:[m.n===nextN?"Up next":"",fmtT(m.time)].filter(Boolean).join(" · ");
+    const extra=ex&&(ex.watches.length||ex.note)?`<p class="msg" style="margin:6px 0 0">${ex.watches.map(w=>`Team ${esc(w.team)}: ${esc(nm(w.scout))}`).join(", ")}${ex.note?(ex.watches.length?" · ":"")+esc(ex.note):""}</p>`:"";
+    return `<div class="qcard ${played(m)?"done":""} ${m.n===nextN?"next":""}" id="mc${m.n}"><div class="qhd"><b>Match ${m.n}</b><span class="when">${esc(when)}</span>${admin?`<button data-fill="${m.n}">Copy to later matches</button>`:""}</div><div class="ggrid">${cells}</div>${extra}</div>`;
+  }).join("");
+  $("schGrid").innerHTML=head+(admin?`<p class="msg" style="margin:0 0 8px">Pick a scout for each spot. Changes save by themselves. “Copy to later matches” puts the same scouts in the same spots in every later match where that spot is still empty.</p>`:"")+(rows||`<div class="empty">Every match has been played.</div>`);
+  renderGridBar();
+}
+$("schGrid").addEventListener("change",e=>{
+  if(e.target.id==="gHide"){hidePlayed=e.target.checked;store.set("hidePlayed",hidePlayed);renderGrid();return}
+  const s=e.target.closest("select[data-m]");if(!s||!auth.admin)return;
+  const n=+s.dataset.m,k=s.dataset.k;
+  setSpot(n,k,s.value);
+  s.closest(".gcell").classList.toggle("me",s.value===auth.user);
+  $("schMine").innerHTML=whoHtml(grid.assign,matchesOf(grid.ev));
+  gridChanged();
+});
+$("schGrid").addEventListener("click",async e=>{
+  if(e.target.id==="gRef"){const ev0=evOf($("sEv").value);if(ev0){evEdit={...ev0};location.hash="#events"}return}
+  const f=e.target.closest("[data-fill]");if(!f||!auth.admin)return;
+  const from=+f.dataset.fill,src=grid.assign[from]||{};
+  if(!Object.keys(src).length){$("sMsg").textContent=`Match ${from} has nobody in it yet, so there's nothing to copy.`;return}
+  let filled=0;matchesOf(grid.ev).filter(m=>m.n>from).forEach(m=>{const a=grid.assign[m.n]||{};Object.entries(src).forEach(([k,u])=>{if(!a[k]){setSpot(m.n,k,u);filled++}})});
+  $("sMsg").textContent=filled?`Filled ${filled} empty spot${filled===1?"":"s"} after match ${from}.`:"Every later spot already has someone.";
+  const y=f.getBoundingClientRect().top;renderGrid();const c=$("mc"+from);if(c)window.scrollBy(0,c.getBoundingClientRect().top-y);
+  if(filled)gridChanged();
+});
+
+/* ---------- picklist ---------- */
+let pk=null,pkCache=store.get("pick",{}),pendOps=store.get("pendOps",[]),pendVotes=store.get("pendVotes",[]),pkTimer=null,pkLoaded=0,drag=null;
+async function openPicklist(quiet){
+  fillEventSelects();
+  const ev=$("pEv").value;if(!quiet)$("pkMsg").textContent="";
+  if(!ev){$("pkAdmin").innerHTML="";$("pkList").innerHTML=`<div class="empty">Add an event first.</div>`;return}
+  if(!quiet||!pk||pk.ev!==ev){pk=pkCache[ev]?{...pkCache[ev],ev}:null;if(pk)renderPick();else{$("pkAdmin").innerHTML="";$("pkList").innerHTML=`<p class="msg">Loading…</p>`}}
+  if(!quiet&&evOf(ev)&&evOf(ev).sched)loadMatches(ev); // fills in the team list
+  try{
+    const d=await api("GET","/api/picklist",null,"?event="+encodeURIComponent(ev));
+    if($("pEv").value!==ev||drag)return;
+    pk={...d,ev,mine:d.mine||{}};pkLoaded=Date.now();
+    pendOps.filter(o=>mineOnly(o)&&o.ev===ev).forEach(o=>pk.order=moved(pk.order,o.team,o.to)); // moves not sent yet
+    pendVotes.filter(v=>mineOnly(v)&&v.ev===ev).forEach(v=>{if(v.v)pk.mine[v.team]=v.v;else delete pk.mine[v.team]});
+    pkCache[ev]=pk;store.set("pick",pkCache);
+    auth.pickView=!!d.view;auth.pickVote=!!d.vote;auth.pickMove=!!d.move;store.set("auth",auth);setWho();
+  }catch(e){
+    if(!pk){$("pkList").innerHTML=`<div class="empty">Couldn't load the picklist. Check your connection.</div>`;return}
+    if(!quiet)$("pkMsg").textContent="Offline · showing the last copy on this phone.";
+  }
+  renderPick();
+}
+$("pEv").addEventListener("change",()=>openPicklist());
+const moved=(order,team,to)=>{const o=(order||[]).filter(x=>x!==team);if(to>=0)o.splice(Math.min(to,o.length),0,team);return o};
+function renderPick(){
+  const ev=pk.ev,admin=auth.admin,canSee=admin||pk.view,canVote=!admin&&!auth.preview&&pk.vote,canMove=admin||(pk.move&&!auth.preview); // "See as scout" never casts real votes
+  $("pkAdmin").innerHTML=admin?`<section class="card">
+    <label class="chk"><input type="checkbox" id="pkView" ${pk.view?"checked":""}> Let scouts see the picklist</label>
+    <label class="chk" style="margin-top:10px"><input type="checkbox" id="pkVote" ${pk.vote?"checked":""}> Let scouts vote on teams</label>
+    <label class="chk" style="margin-top:10px"><input type="checkbox" id="pkMove" ${pk.move?"checked":""}> Let scouts move teams on the list</label>
+    <p class="msg" style="margin:8px 0 0">These switches apply to every event. Each works on its own, except that moving also lets scouts see the list. Scouts never see who voted for what, and only admins can add or take teams off.</p></section>`:"";
+  const e=evOf(ev),by=teamsSummary(ev);
+  const all=[...new Set([...(e?e.teams:[]),...Object.keys(by)])];
+  const order=(pk.order||[]).filter(Boolean),tally=pk.tally||{};
+  const score=t=>{const r=tally[t];return r?r.up.length-r.down.length:0};
+  const l1=t=>{const a=by[t];const tags=a?Object.entries(a.tags).sort((x,y)=>y[1]-x[1]).slice(0,3).map(([x])=>x).join(", "):"";return `${a&&a.notes.length?`${a.notes.length} note${a.notes.length>1?"s":""}`:"No notes yet"}${tags?" · "+esc(tags):""}`};
+  const votes=t=>{if(!admin)return "";const r=tally[t]||{up:[],down:[]};
+    const parts=[r.up.length?`<span class="u">Pick ${r.up.length}</span> (${esc(r.up.join(", "))})`:"",r.down.length?`<span class="d">Don't pick ${r.down.length}</span> (${esc(r.down.join(", "))})`:""].filter(Boolean);
+    return `<div class="vt">${parts.length?parts.join(" · "):"No votes"}</div>`};
+  const row=(t,i)=>{
+    const ranked=i!=null,btns=[];
+    if(canVote)btns.push(`<button class="vote up" data-v="1" data-t="${esc(t)}" aria-pressed="${pk.mine[t]===1}">Pick</button><button class="vote down" data-v="-1" data-t="${esc(t)}" aria-pressed="${pk.mine[t]===-1}">Don't pick</button>`);
+    if(ranked&&canMove)btns.push(`<button class="ib" data-mv="up" data-t="${esc(t)}" aria-label="Move ${esc(t)} up" title="Move up" ${i===0?"disabled":""}>↑</button><button class="ib" data-mv="down" data-t="${esc(t)}" aria-label="Move ${esc(t)} down" title="Move down" ${i===order.length-1?"disabled":""}>↓</button>`);
+    if(ranked&&admin)btns.push(`<button class="ib" data-mv="out" data-t="${esc(t)}" aria-label="Take ${esc(t)} off the list" title="Take off the list">✕</button>`);
+    if(!ranked&&admin)btns.push(`<button data-mv="add" data-t="${esc(t)}">Add</button>`);
+    return `<div class="pk ${homeCls(t)} ${canVote?"wrap":""} ${ranked&&canMove?"":"off"}" data-team="${esc(t)}">${ranked&&canMove?`<button class="grip" data-grip="${esc(t)}" aria-label="Drag to move team ${esc(t)}" title="Drag to move">⠿</button>`:""}${ranked?`<span class="rk">${i+1}</span>`:""}<a class="tn" href="#team-${esc(t)}">${esc(t)}</a><div class="pinfo"><div class="l1">${tname(t)?`<b>${esc(tname(t))}</b> · `:""}${l1(t)}</div>${votes(t)}</div><div class="pbtns">${btns.join("")}</div></div>`;
+  };
+  let html="";
+  if(canSee){
+    html+=`<div class="pkh"><h2 class="tm">Picklist</h2></div>`+(canMove&&order.length>1?`<p class="pkhelp">Drag ⠿ or use the arrows to move a team. Everyone sees the new order.</p>`:"")
+      +(order.length?`<div id="pkRanked">${order.map((t,i)=>row(t,i)).join("")}</div>`:`<div class="empty">${admin?"Nobody's on the list yet. Tap Add on a team below.":"The leads haven't ranked any teams yet."}</div>`);
+  }else if(canVote){
+    html+=`<p class="msg" style="margin:0 0 4px">Tap Pick or Don't pick on any team. Your votes help the leads build the picklist. Only leads can see the votes.</p>`;
+  }
+  const rest=all.filter(t=>!order.includes(t)||!canSee).sort((a,b)=>admin?(score(b)-score(a))||(+a-+b):(+a-+b));
+  if(admin)html+=`<div class="pkh"><h2 class="tm">Not on the list yet</h2>${rest.length?`<button data-mv="addall">Add all, most votes first</button>`:""}</div>`+(rest.length?rest.map(t=>row(t,null)).join(""):`<div class="empty">${all.length?"Every team is on the list.":"No teams at this event yet. Add them on the Events tab, or add a Blue Alliance code."}</div>`);
+  else if(canVote)html+=`<div class="pkh"><h2 class="tm">${canSee?"Other teams":"Vote on teams"}</h2></div>`+(rest.length?rest.map(t=>row(t,null)).join(""):`<div class="empty">No teams to vote on yet.</div>`);
+  if(!canSee&&!canVote)html=`<div class="empty">The picklist is turned off right now.</div>`;
+  $("pkList").innerHTML=html;
+}
+function doMove(team,to,focusSel){
+  pk.order=moved(pk.order,team,to);pkCache[pk.ev]=pk;store.set("pick",pkCache);
+  pendOps.push({u:myU(),ev:pk.ev,team,to});store.set("pendOps",pendOps);
+  renderPick();if(focusSel){const f=document.querySelector(focusSel);if(f&&!f.disabled)f.focus()}
+  $("pkMsg").textContent="Saving…";clearTimeout(pkTimer);pkTimer=setTimeout(flushOps,300);
+}
+let opsBusy=false;
+async function flushOps(){
+  if(opsBusy)return;opsBusy=true; // one sender at a time, so no move is sent twice or skipped
+  try{while(pendOps.some(mineOnly)){
+    const o=pendOps.find(mineOnly),say=t=>{if(pk&&pk.ev===o.ev&&location.hash==="#picklist")$("pkMsg").textContent=t};
+    try{const d=await api("POST","/api/picklist",{action:"move",team:o.team,to:o.to},"?event="+encodeURIComponent(o.ev));pendOps.splice(pendOps.indexOf(o),1);
+      if(!pendOps.some(x=>x.ev===o.ev)&&pk&&pk.ev===o.ev&&!drag){pk.order=d.order;pkCache[o.ev]=pk;store.set("pick",pkCache);renderPick()}say("Saved.")}
+    catch(e){if(e.status&&e.status<500){pendOps.splice(pendOps.indexOf(o),1);say(e.error);openPicklist(true)}else{say("No connection. Your changes are kept on this phone and will save when you're back online.");break}}
+    store.set("pendOps",pendOps);
+  }}finally{opsBusy=false}
+  store.set("pendOps",pendOps);
+  if(pendOps.some(mineOnly)&&navigator.onLine)pkTimer=setTimeout(flushOps,5000);
+}
+let votesBusy=false;
+async function flushVotes(){
+  if(votesBusy)return;votesBusy=true;
+  const batch=pendVotes.filter(mineOnly),sent=[];
+  for(const x of batch){
+    try{await api("POST","/api/picklist",{action:"vote",team:x.team,v:x.v},"?event="+encodeURIComponent(x.ev));sent.push(x)}
+    catch(e){if(e.status&&e.status<500){sent.push(x);if(pk&&pk.ev===x.ev)$("pkMsg").textContent=e.error}}
+  }
+  pendVotes=pendVotes.filter(x=>!sent.includes(x));store.set("pendVotes",pendVotes);votesBusy=false;
+  if(sent.length&&pendVotes.some(x=>!batch.includes(x)))flushVotes(); // votes tapped while sending
+  if(pendVotes.some(mineOnly)&&pk&&location.hash==="#picklist")$("pkMsg").textContent="No connection. Your votes are kept on this phone and will send when you're back online.";
+}
+function castVote(t,v){
+  const nv=pk.mine[t]===v?0:v;
+  if(nv)pk.mine[t]=nv;else delete pk.mine[t];
+  pkCache[pk.ev]=pk;store.set("pick",pkCache);
+  pendVotes=pendVotes.filter(x=>!(mineOnly(x)&&x.ev===pk.ev&&x.team===t)).concat({u:myU(),ev:pk.ev,team:t,v:nv});store.set("pendVotes",pendVotes);
+  renderPick();flushVotes();
+}
+$("pkList").addEventListener("click",e=>{
+  const v=e.target.closest(".vote");if(v){castVote(v.dataset.t,+v.dataset.v);return}
+  const b=e.target.closest("[data-mv]");if(!b)return;
+  const t=b.dataset.t,o=pk.order||[],i=o.indexOf(t),mv=b.dataset.mv,canMove=auth.admin||(pk.move&&!auth.preview);
+  const sel=`#pkList [data-mv="${mv}"][data-t="${CSS.escape(t||"")}"]`;
+  if(mv==="up"&&canMove&&i>0)doMove(t,i-1,sel);
+  else if(mv==="down"&&canMove&&i>=0&&i<o.length-1)doMove(t,i+1,sel);
+  else if(mv==="out"&&auth.admin&&i>=0)doMove(t,-1);
+  else if(mv==="add"&&auth.admin&&i<0)doMove(t,o.length);
+  else if(mv==="addall"&&auth.admin){const tally=pk.tally||{},sc=x=>{const r=tally[x];return r?r.up.length-r.down.length:0};const e2=evOf(pk.ev);
+    [...new Set([...(e2?e2.teams:[]),...Object.keys(teamsSummary(pk.ev))])].filter(x=>!o.includes(x)).sort((a,c)=>(sc(c)-sc(a))||(+a-+c)).forEach(x=>doMove(x,(pk.order||[]).length))}
+});
+// drag a team by its handle (mouse or finger)
+$("pkList").addEventListener("pointerdown",e=>{
+  const g=e.target.closest("[data-grip]");if(!g||!(auth.admin||(pk.move&&!auth.preview)))return;
+  e.preventDefault();const row=g.closest(".pk"),list=row.parentElement;
+  drag={row,list,team:g.dataset.grip,from:[...list.children].indexOf(row)};
+  row.classList.add("dragging");g.setPointerCapture(e.pointerId);
+});
+$("pkList").addEventListener("pointermove",e=>{
+  if(!drag)return;const y=e.clientY;
+  const after=[...drag.list.children].find(r=>r!==drag.row&&r.getBoundingClientRect().top+r.offsetHeight/2>y);
+  if(after!==drag.row.nextElementSibling)drag.list.insertBefore(drag.row,after||null);
+  if(y<70)window.scrollBy(0,-14);else if(y>innerHeight-70)window.scrollBy(0,14);
+});
+function endDrag(){
+  if(!drag)return;const d=drag;drag=null;d.row.classList.remove("dragging");
+  const to=[...d.list.children].indexOf(d.row);
+  if(to!==d.from)doMove(d.team,to);else renderPick();
+}
+$("pkList").addEventListener("pointerup",endDrag);$("pkList").addEventListener("pointercancel",endDrag);
+$("pkAdmin").addEventListener("change",async e=>{
+  const key={pkView:"view",pkVote:"vote",pkMove:"move"}[e.target.id];if(!key)return;
+  const body={action:"settings"};body[key]=e.target.checked;
+  try{const d=await api("POST","/api/picklist",body,"?event="+encodeURIComponent(pk.ev));pk.view=d.view;pk.vote=d.vote;pk.move=d.move;auth.pickView=d.view;auth.pickVote=d.vote;auth.pickMove=d.move;store.set("auth",auth);setWho();
+    $("pkMsg").textContent={view:d.view?"Scouts can now see the picklist.":"The picklist is hidden from scouts.",vote:d.vote?"Scouts can now vote on teams.":"Voting is off.",move:d.move?"Scouts can now move teams on the list.":"Only admins can move teams now."}[key];renderPick()}
+  catch(err){e.target.checked=!e.target.checked;$("pkMsg").textContent=err.error||"Couldn't change that. Check your connection."}
+});
+
+/* ---------- team spaces: bumpers, sign-in preview, asking for a space ---------- */
+function paintTeams(){ // one CSS rule per team: its bumper and number colors
+  const all=[...DIR,...((auth&&auth.space&&auth.space.teams)||[])];
+  $("tcVars").textContent=all.filter(x=>/^\d{1,6}$/.test(x.num)&&okColor(x.bg)&&okColor(x.fg)).map(x=>`.tc-${x.num}{--tb:${x.bg};--tf:${x.fg}}`).join("");
+}
+async function loadDir(){try{const d=await api("GET","/api/directory");DIR=d.teams||[];store.set("dir",DIR);SPACES=d.spaces||[];store.set("spaces",SPACES);paintJoined();paintTeams();if(!$("auth").hidden)authBumpers();if(auth)renderAll()}catch(e){}}
+const bumperHtml=list=>list.map(t=>`<div class="bumper tc" style="--tb:${okColor(t.bg)?t.bg:"#555b66"};--tf:${okColor(t.fg)?t.fg:"#ffffff"}"><span class="num">${esc(t.num||"?")}</span><span class="who2">${esc(t.name||"")}</span></div>`).join("");
+// The sign-in screen shows the bumpers of the team number typed in (or The R.O.C.K.'s).
+function authBumpers(){
+  const n=SINGLE?"":$("aTeam").value.replace(/\D/g,""); // R.O.C.K. Scout Notes always shows 144 and 325
+  const group=num=>{const hit=DIR.find(x=>x.num===num);return hit?DIR.filter(x=>(x.sid||x.space)===(hit.sid||hit.space)):null};
+  let list=group("144")||ROCK;
+  if(mode==="in"&&n)list=group(n)||[{num:n,name:"",bg:"#555b66",fg:"#ffffff"}];
+  $("authBumpers").innerHTML=bumperHtml(list);
+}
+$("aTeam").addEventListener("input",authBumpers);
+/* Each team's space uses its own bumper colors: header, buttons, highlights and the robot.
+   Colors are lightened or darkened just enough that text on them stays readable. */
+const hexRgb=h=>{h=h.replace("#","");if(h.length===3)h=[...h].map(c=>c+c).join("");return [0,2,4].map(i=>parseInt(h.slice(i,i+2),16))};
+const rgbHex=a=>"#"+a.map(v=>Math.round(Math.max(0,Math.min(255,v))).toString(16).padStart(2,"0")).join("");
+const lum=a=>{const c=a.map(v=>{v/=255;return v<=.03928?v/12.92:((v+.055)/1.055)**2.4});return .2126*c[0]+.7152*c[1]+.0722*c[2]};
+const contrast=(a,b)=>{const x=lum(a),y=lum(b);return (Math.max(x,y)+.05)/(Math.min(x,y)+.05)};
+const mixC=(a,b,t)=>a.map((v,i)=>v+(b[i]-v)*t);
+const WHITE=[255,255,255],INK=[20,20,20];
+const lightFor=c=>{for(let t=0;t<=1;t+=.05){const m=mixC(c,WHITE,t);if(contrast(m,INK)>=4.5)return m}return WHITE};
+const darkFor=c=>{for(let t=0;t<=1;t+=.05){const m=mixC(c,[0,0,0],t);if(contrast(m,WHITE)>=4.5)return m}return [0,0,0]};
+const THEME_VARS=["--or","--orD","--on","--blue","--blueD","--bon","--b1","--b2","--s1","--s2"];
+function applyTheme(teams){
+  const r=document.documentElement.style;THEME_VARS.forEach(k=>r.removeProperty(k));
+  const ts=(teams||[]).filter(t=>okColor(t.bg));if(!ts.length)return;
+  const a=ts[0],z=ts[ts.length-1];
+  if(a.bg.toLowerCase()==="#ff6a13"&&z.bg.toLowerCase()==="#1e6fe8")return; // The R.O.C.K.'s own look
+  const second=ts.length>1?z.bg:(okColor(a.fg)&&!/^#f{3,6}$/i.test(a.fg)?a.fg:a.bg);
+  const c1=hexRgb(a.bg),c2=hexRgb(second);
+  const set=(k,v)=>r.setProperty(k,typeof v==="string"?v:rgbHex(v));
+  set("--s1",a.bg);set("--s2",second);set("--b1",c1);set("--b2",c2);
+  set("--or",lightFor(c1));set("--orD",darkFor(c1));set("--on",mixC(c1,WHITE,.9));
+  set("--blue",darkFor(c2));set("--blueD",darkFor(mixC(c2,[0,0,0],.15)));set("--bon",mixC(c2,WHITE,.88));
+}
+function setSpace(sx){
+  auth.space=sx;HOME=(sx.teams||[]).map(t=>t.num);store.set("auth",auth);
+  if(!SINGLE&&sx.id&&sx.id!=="rock"&&HOME[0]){store.set("lastTeam",HOME[0]);if($("aTeam"))$("aTeam").value=HOME[0]} // so they can sign back in
+  applyTheme(sx.teams); // the whole app in this team's own colors
+  $("hdName").textContent=`${sx.name} · Alpha Scouting`;document.title=`${sx.name} · Alpha Scouting`;
+  $("hdTeams").innerHTML=(sx.teams||[]).map(t=>`<a class="tb tc tc-${esc(t.num)}" href="#team-${esc(t.num)}"><b>${esc(t.num)}</b>${esc(t.name)}</a>`).join("");
+  paintTeams();
+}
+// A row per team number: number, name, bumper color, number color.
+function teamRowsHtml(list,pre){return list.map((t,i)=>`<div class="trow" data-i="${i}">
+  <div class="f"><label for="${pre}n${i}">Team #</label><input id="${pre}n${i}" data-k="num" inputmode="numeric" maxlength="6" value="${esc(t.num)}"></div>
+  <div class="f"><label for="${pre}m${i}">Team name</label><input id="${pre}m${i}" data-k="name" maxlength="40" value="${esc(t.name)}"></div>
+  <div class="f cl"><label for="${pre}b${i}">Bumper</label><input id="${pre}b${i}" data-k="bg" type="color" value="${okColor(t.bg)?t.bg:"#555b66"}"></div>
+  <div class="f cl"><label for="${pre}f${i}" title="The color of the numbers on your bumpers">Text</label><input id="${pre}f${i}" data-k="fg" type="color" value="${okColor(t.fg)?t.fg:"#ffffff"}"></div>
+  ${list.length>1?`<button class="rm" data-rm="${i}" aria-label="Remove team row ${i+1}" title="Remove">✕</button>`:"<span></span>"}</div>`).join("")}
+function teamEditor(boxId,previewId,addId,list,canAdd=true){
+  const ed={list};
+  ed.preview=()=>{$(previewId).innerHTML=bumperHtml(ed.list.filter(t=>t.num||t.name))};
+  ed.render=()=>{$(boxId).innerHTML=teamRowsHtml(ed.list,boxId);ed.preview();$(addId).hidden=!canAdd||ed.list.length>=6};
+  $(boxId).addEventListener("input",e=>{
+    const r=e.target.closest(".trow"),k=e.target.dataset.k;if(!r||!k)return;
+    let v=e.target.value;if(k==="num"){v=v.replace(/\D/g,"");if(e.target.value!==v)e.target.value=v}
+    ed.list[+r.dataset.i][k]=v;ed.preview();
+  });
+  $(boxId).addEventListener("click",e=>{const b=e.target.closest("[data-rm]");if(b){ed.list.splice(+b.dataset.rm,1);ed.render()}});
+  $(addId).addEventListener("click",()=>{if(ed.list.length<6){ed.list.push({num:"",name:"",bg:"#555b66",fg:"#ffffff"});ed.render()}});
+  return ed;
+}
+const jEd=teamEditor("jTeams","jPreview","jAddTeam",[{num:"",name:"",bg:"#1e6fe8",fg:"#ffffff"}]);
+function showJoin(on){
+  if(on&&$("jGo").hidden){ // a request was already sent from this screen: start a fresh form
+    ["jName","jSite","jUser","jPw","jContact","jEmail","jNote"].forEach(id=>$(id).value="");$("jAgree").checked=false;$("jGo").hidden=false;$("jGo").disabled=false;
+    jEd.list.splice(0,jEd.list.length,{num:"",name:"",bg:"#1e6fe8",fg:"#ffffff"});
+  }
+  $("signBox").hidden=on;$("joinBox").hidden=!on;$("authBumpers").hidden=on;$("jMsg").textContent="";if(on){jEd.render();$("jName").focus()}else authBumpers()}
+$("joinOpen").addEventListener("click",()=>showJoin(true));
+$("joinBack").addEventListener("click",()=>showJoin(false));
+$("jGo").addEventListener("click",async()=>{
+  const teams=jEd.list.filter(t=>t.num||t.name);
+  const say=t=>{$("jMsg").textContent=t};
+  if($("jName").value.trim().length<2)return say("Give your team a name.");
+  if(!teams.length||teams.some(t=>!t.num||!t.name))return say("Fill in each team's number and name.");
+  if(!$("jUser").value.trim()||$("jPw").value.length<8)return say("Pick an owner username and a password with at least 8 characters.");
+  if(!$("jAgree").checked)return say("Check the box to confirm your team's mentor OKs this and you agree to the terms.");
+  say("Sending…");$("jGo").disabled=true;
+  try{
+    const d=await api("POST","/api/space-request",{name:$("jName").value.trim(),site:$("jSite").value.trim(),teams,agree:true,owner:{username:$("jUser").value.trim(),password:$("jPw").value},contact:{name:$("jContact").value.trim(),email:$("jEmail").value.trim(),note:$("jNote").value.trim()}});
+    $("jPw").value="";say(d.message);$("jGo").hidden=true;store.set("lastTeam",teams[0].num);$("aTeam").value=teams[0].num;
+  }catch(e){say(e.status?e.error:"Can't connect. Check your internet and try again.");$("jGo").disabled=false}
+});
+
+/* ---------- Accounts tab: your team's settings ---------- */
+async function loadSpaceBox(){
+  if(!auth||!auth.admin){$("spaceBox").innerHTML="";return}
+  try{renderSpaceBox(await api("GET","/api/space"))}catch(e){}
+}
+function renderSpaceBox(d){
+  const sx=d.space,owner=auth.owner;
+  $("spaceBox").innerHTML=`<section class="card"><h2 class="tm" style="margin:0 0 6px;font-size:22px">Your team</h2>
+    <div class="bumpers" id="sbPreview" aria-hidden="true"></div>
+    <p style="margin:0">New scouts join with this <b>team code</b>:</p>
+    <div><span class="codebox">${esc(d.code||"Not set yet")}</span> ${owner?`<button id="sbCode">Make a new code</button>`:""}</div>
+    ${owner&&!SINGLE?`<details style="margin-top:6px"><summary style="cursor:pointer;font-weight:700;min-height:36px">Change team name, numbers and bumper colors</summary>
+      <div class="f" style="margin-top:10px"><label for="sbName">Team name</label><input id="sbName" maxlength="40" value="${esc(sx.name)}"></div>
+      <div class="f multi"><label for="sbSite">Team website (optional)</label><input id="sbSite" type="url" inputmode="url" maxlength="200" autocapitalize="off" spellcheck="false" placeholder="https://yourteam.org" value="${esc(sx.site||"")}"></div>
+      <div id="sbTeams" style="margin-top:10px"></div>
+      <div class="addrow" style="margin:0 0 10px"><button id="sbAdd">+ Add another team number</button></div>
+      ${spaceId()==="rock"?"":`<p class="msg" style="margin:0 0 10px">So no team can take another team's number or look, changes here go to the person who runs the site. They change once it's approved.</p>`}
+      <button class="pri" id="sbSave">${spaceId()==="rock"?"Save team settings":"Ask to change"}</button></details>`:owner?"":`<p class="msg" style="margin:4px 0 0">Only your team's owner can change the team settings or code.</p>`}
+    ${owner&&d.change?`<div class="upanel" style="display:block"><p style="margin:0 0 6px"><b>Waiting for approval</b> (asked ${esc(shortDate(d.change.asked))}): ${esc(d.change.name)}</p><div class="bumpers">${bumperHtml(d.change.teams)}</div><button id="sbCancel">Cancel this request</button></div>`:""}
+    <p class="msg" id="sbMsg"></p></section>`;
+  if(owner&&d.change)$("sbCancel").addEventListener("click",async()=>{try{const r=await api("POST","/api/space",{action:"cancelChange"});await loadSpaceBox();$("sbMsg").textContent=r.message}catch(e){$("sbMsg").textContent=e.error||"Couldn't cancel. Check your connection."}});
+  if(!owner||SINGLE){if($("sbPreview"))$("sbPreview").innerHTML=bumperHtml(sx.teams);return}
+  const ed=teamEditor("sbTeams","sbPreview","sbAdd",sx.teams.map(t=>({...t})),true);ed.render();
+  $("sbSave").addEventListener("click",async()=>{
+    const teams=ed.list.filter(t=>t.num||t.name);
+    if(!teams.length||teams.some(t=>!t.num||!t.name)){$("sbMsg").textContent="Fill in each team's number and name.";return}
+    $("sbMsg").textContent="Saving…";
+    try{const r=await api("POST","/api/space",{action:"save",name:$("sbName").value.trim(),site:$("sbSite").value.trim(),teams});
+      if(r.pending){await loadSpaceBox();$("sbMsg").textContent=r.message;return}
+      setSpace(r.space);$("sbMsg").textContent=r.message;loadDir();renderAll()}
+    catch(e){$("sbMsg").textContent=e.status?e.error:"Couldn't save. Check your connection."}
+  });
+  let armed=false;
+  $("sbCode").addEventListener("click",async()=>{
+    if(!armed){armed=true;$("sbCode").textContent="Tap again: the old code stops working";setTimeout(()=>{armed=false;if($("sbCode"))$("sbCode").textContent="Make a new code"},5000);return}
+    try{const r=await api("POST","/api/space",{action:"newCode"});$("sbMsg").textContent=r.message;loadSpaceBox()}catch(e){$("sbMsg").textContent=e.error||"Couldn't change it. Check your connection."}
+  });
+}
+
+/* ---------- Accounts tab: team spaces (only for the site's owner) ---------- */
+async function loadSiteBox(){
+  if(!auth||!auth.siteAdmin||auth.preview){$("siteBox").innerHTML="";return}
+  try{const list=(await api("GET","/api/spaces")).spaces;saveSiteTeams(list);renderSiteBox(list)}catch(e){$("siteBox").innerHTML=""}
+}
+const shortDate=t=>t?new Date(t).toLocaleDateString([],{month:"short",day:"numeric",year:"numeric"}):"";
+function renderSiteBox(list){
+  const chg=list.filter(x=>x.change),wait=list.filter(x=>x.status==="pending"),live=list.filter(x=>x.id!=="rock"&&["approved","suspended"].includes(x.status)),no=list.filter(x=>["rejected","expired"].includes(x.status));
+  const label={pending:["wait","Waiting"],approved:["ok","On"],suspended:["off","Turned off"],rejected:["off","Turned down"],expired:["off","Too old"]};
+  const siteLink=u=>u&&/^https?:\/\//.test(u)?`<a class="evlink" href="${esc(u)}" target="_blank" rel="noopener noreferrer">${esc(u.replace(/^https?:\/\//,""))}</a>`:"none";
+  const card=x=>`<div class="spcard"><h3>${esc(x.name)} <span class="badge ${label[x.status][0]}">${label[x.status][1]}</span></h3>
+    <div class="bumpers">${bumperHtml(x.teams)}</div>${x.site?`<p class="msg" style="margin:0 0 4px">Website: ${siteLink(x.site)}</p>`:""}
+    <p class="msg" style="margin:0">${x.status==="pending"?`Asked ${shortDate(x.created)} · owner login: <b>${esc(x.owner||"")}</b>`:`${x.members} account${x.members===1?"":"s"} · ${x.status==="rejected"?"turned down":x.status==="expired"?"asked":"since"} ${shortDate(x.decided||x.created)}`}${x.contact&&(x.contact.name||x.contact.email)?` · contact: ${esc([x.contact.name,x.contact.email].filter(Boolean).join(", "))}`:""}</p>
+    ${x.contact&&x.contact.note?`<p style="margin:6px 0 0">“${esc(x.contact.note)}”</p>`:""}
+    <div class="uacts" style="margin-top:8px">${x.status==="pending"?`<button class="pri" data-sa="approve" data-id="${esc(x.id)}">Approve</button><button data-sa="reject" data-id="${esc(x.id)}">Turn down</button>`:x.status==="approved"?`<button data-sa="suspend" data-id="${esc(x.id)}">Turn off</button>${x.teams.length<6?`<button data-sa="addTeam" data-id="${esc(x.id)}">Add a team number</button>`:""}${x.teams.length>1?`<button data-sa="removeNum" data-id="${esc(x.id)}" data-nums="${esc(x.teams.map(t=>t.num).join(","))}">Remove a number</button>`:""}`:x.status==="suspended"?`<button data-sa="restore" data-id="${esc(x.id)}">Turn back on</button>`:""}${x.id!=="rock"&&x.status!=="pending"?`<button data-sa="remove" data-id="${esc(x.id)}" data-num="${esc((x.teams[0]||{}).num||"")}">Remove team</button>`:""}</div></div>`;
+  $("siteBox").innerHTML=`<section class="card"><h2 class="tm" style="margin:0 0 4px;font-size:22px">Team spaces</h2>
+    <p class="msg" style="margin:0 0 10px">Only you see this, because you run the site. ${wait.length||chg.length?`<b>${wait.length+chg.length} waiting for approval.</b>`:"No requests waiting."}</p>
+    ${chg.map(x=>`<div class="spcard"><h3>${esc(x.name)} wants to change <span class="badge wait">Waiting</span></h3>
+      <p class="msg" style="margin:0 0 4px">Now:</p><div class="bumpers">${bumperHtml(x.teams)}</div>
+      <p class="msg" style="margin:6px 0 4px">Asked ${esc(shortDate(x.change.asked))} to become <b>${esc(x.change.name)}</b>:</p><div class="bumpers">${bumperHtml(x.change.teams)}</div>${x.change.site!==undefined&&x.change.site!==(x.site||"")?`<p class="msg" style="margin:4px 0 0">Website: ${siteLink(x.change.site)}</p>`:""}
+      <div class="uacts" style="margin-top:8px"><button class="pri" data-sa="approveChange" data-id="${esc(x.id)}">Approve change</button><button data-sa="rejectChange" data-id="${esc(x.id)}">Turn down</button></div></div>`).join("")}
+    ${wait.map(card).join("")}
+    ${wait.length>1?`<div class="uacts"><button data-sa="rejectAll">Turn down all ${wait.length}</button></div>`:""}
+    <div id="addBox" hidden style="margin-top:10px"><div class="f"><label for="addNum">Team number to add</label><input id="addNum" inputmode="numeric" maxlength="6"></div><div class="f"><label for="addName">Its team name</label><input id="addName" maxlength="40"></div><div class="uacts"><button class="pri" id="addGo">Add it</button><button id="addCancel">Cancel</button></div></div>
+    ${live.length?`<h3 style="margin:14px 0 6px">Teams using the app (${live.length})</h3>${live.map(card).join("")}`:""}
+    ${no.length?`<details><summary style="cursor:pointer;min-height:36px">Turned down or too old (${no.length})</summary><p class="msg">Requests nobody answers in 14 days get too old and stop holding their team numbers.</p>${no.map(card).join("")}</details>`:""}
+    <p class="msg" id="saMsg"></p></section>`;
+}
+$("siteBox").addEventListener("click",async e=>{
+  const b=e.target.closest("[data-sa]");if(!b)return;
+  const act=b.dataset.sa;
+  if(act==="cancelBox"){await loadSiteBox();return}
+  if(act==="removeNum"){
+    const box=b.closest(".uacts").querySelector(".rnBox");
+    if(!box){const nums=b.dataset.nums.split(",");b.parentElement.querySelectorAll("button").forEach(x=>x.hidden=true);b.parentElement.insertAdjacentHTML("beforeend",`<span class="rnBox" style="flex:1 1 100%;display:flex;gap:8px;align-items:end;flex-wrap:wrap;margin-top:6px"><span class="f" style="flex:0 1 180px"><label class="msg" style="display:block;margin:0 0 4px">Number to remove</label><select class="rnSel">${nums.map(n=>`<option>${esc(n)}</option>`).join("")}</select></span><button class="pri" data-sa="removeNum" data-id="${esc(b.dataset.id)}" data-go="1">Remove this number</button><button data-sa="cancelBox">Cancel</button></span>`);return}
+    if(!b.dataset.go)return;
+    const num=box.querySelector(".rnSel").value;b.disabled=true;
+    try{const r=await api("POST","/api/spaces",{action:"removeNum",id:b.dataset.id,num});await loadSiteBox();$("saMsg").textContent=r.message;loadDir()}
+    catch(err){b.disabled=false;$("saMsg").textContent=err.error||"Couldn't do that. Check your connection."}
+    return;
+  }
+  if(act==="addTeam"){$("addBox").hidden=false;$("addBox").dataset.id=b.dataset.id;$("addBox").scrollIntoView({block:"center"});$("addNum").focus();return}
+  if(act==="remove"){
+    const box=b.closest(".uacts").querySelector(".rmBox");
+    if(!box){b.parentElement.querySelectorAll("button").forEach(x=>x.hidden=true);b.parentElement.insertAdjacentHTML("beforeend",`<span class="rmBox" style="flex:1 1 100%;display:flex;gap:8px;align-items:end;flex-wrap:wrap"><label class="msg" style="display:block;flex:1 1 100%;margin:6px 0 0">This deletes the team's space, all its accounts and notes, for good. Type <b>${esc(b.dataset.num)}</b> to confirm:</label><input class="rmIn" inputmode="numeric" autocomplete="off" style="max-width:160px"><button class="pri" data-sa="remove" data-id="${esc(b.dataset.id)}" data-num="${esc(b.dataset.num)}">Delete for good</button><button data-sa="cancelBox">Cancel</button></span>`);b.parentElement.querySelector(".rmIn").focus();return}
+    if(box.querySelector(".rmIn").value.trim()!==b.dataset.num){$("saMsg").textContent=`Type ${b.dataset.num} in the box to confirm.`;return}
+  }
+  else if(act!=="approve"&&act!=="restore"&&act!=="approveChange"&&!b.dataset.armed){b.dataset.armed="1";b.textContent=act==="remove"?"Tap again to delete this team, its accounts and notes":act==="reject"||act==="rejectChange"?"Tap again to turn down":act==="rejectAll"?"Tap again to turn them all down":"Tap again to turn off";return}
+  b.disabled=true;
+  try{const r=await api("POST","/api/spaces",{action:act,id:b.dataset.id});await loadSiteBox();$("saMsg").textContent=r.message;loadDir()}
+  catch(err){b.disabled=false;$("saMsg").textContent=err.error||"Couldn't do that. Check your connection."}
+});
+
+$("siteBox").addEventListener("click",async e=>{
+  if(e.target.id==="addCancel"){$("addBox").hidden=true;return}
+  if(e.target.id!=="addGo")return;
+  const g=e.target;g.disabled=true;
+  try{const r=await api("POST","/api/spaces",{action:"addTeam",id:$("addBox").dataset.id,num:$("addNum").value.trim(),name:$("addName").value.trim()});await loadSiteBox();$("saMsg").textContent=r.message;loadDir()}
+  catch(err){g.disabled=false;$("saMsg").textContent=err.error||"Couldn't do that. Check your connection."}
+});
+
+/* ---------- join alerts ---------- */
+let lastJoins=[],lastResets=[];
+const resetLine=r=>r.kind==="used"?`${r.name} used a reset code to pick a new password`:r.kind==="code"?`${r.by} made a reset code for ${r.name}`:`${r.by} reset ${r.name}'s password`;
+function showJoins(js){lastJoins=js||[];$("joinBar").hidden=true;renderNotifs()}
+function showResets(rs){lastResets=rs||[];renderNotifs()}
+function markJoinsSeen(){}
+function notifItems(){
+  const me=auth&&auth.user;
+  return lastJoins.filter(j=>j.user!==me&&j.self!==false).map(j=>({at:j.created,text:`${j.name} made an account`}))
+    .concat(lastResets.filter(r=>r.by!==me).map(r=>({at:r.at,text:resetLine(r)})))
+    .sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,30);
+}
+function renderNotifs(opening){
+  const show=!!(auth&&auth.owner);$("navNot").hidden=!show;
+  if(!show){$("notBub").hidden=true;return}
+  const items=notifItems();
+  let seen=store.get("notifSeen",null);
+  if(seen===null){seen=new Date(Date.now()-7*864e5).toISOString();store.set("notifSeen",seen)} // first time on this phone: the last week counts as new
+  const fresh=items.filter(i=>i.at>seen).length;
+  if(opening||location.hash==="#notifs"){
+    $("notList").innerHTML=items.length?items.map(i=>`<div class="notif${i.at>seen?" new":""}"><b>${esc(i.text)}</b><p class="msg">${esc(new Date(i.at).toLocaleString([],{month:"short",day:"numeric",hour:"numeric",minute:"2-digit"}))}</p></div>`).join(""):`<div class="empty">Nothing yet.</div>`;
+    if(items[0])store.set("notifSeen",items[0].at);
+    $("notBub").hidden=true;return;
+  }
+  $("notBub").textContent=fresh>9?"9+":String(fresh);$("notBub").hidden=!fresh;
+  $("notBub").setAttribute("aria-label",fresh+" unread");
+}
+setInterval(()=>{if(auth&&auth.token)api("GET","/api/me").then(d=>{auth.scheduleOn=!!d.scheduleOn;auth.pickView=!!d.pickView;auth.pickVote=!!d.pickVote;auth.pickMove=!!d.pickMove;store.set("auth",auth);setWho();if(auth.admin)showJoins(d.joins||[]);showResets(d.resets||[]);renderNotifs()}).catch(()=>{})},60000);
+
+const b64u=s=>{const p="=".repeat((4-s.length%4)%4);const b=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from([...b].map(c=>c.charCodeAt(0)))};
+const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent);
+const standalone=()=>matchMedia("(display-mode: standalone)").matches||navigator.standalone===true;
+async function pushState(){
+  if(!("serviceWorker" in navigator)||!("PushManager" in window)||!("Notification" in window))return isIOS()&&!standalone()?"needs-install":"unsupported";
+  const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();
+  if(Notification.permission==="denied")return "blocked";
+  return sub?"on":"off";
+}
+async function renderAlerts(){
+  const el=$("alertCard");if(!el)return;
+  const st=await pushState().catch(()=>"unsupported");
+  const msg={on:"Join alerts are on for this phone. You'll get a notification whenever someone makes an account.",off:"Get a notification on this phone whenever someone makes an account, even when the app is closed.","needs-install":"On iPhone, add the app to your Home Screen first (Share → Add to Home Screen), then open it from that icon and turn alerts on here.",blocked:"Notifications are blocked for this app. Turn them on in your phone's settings for this site, then come back.",unsupported:"This browser can't do phone alerts. Try Chrome on Android, or the Home Screen app on iPhone."}[st];
+  el.innerHTML=`<h2 class="tm" style="margin:0 0 4px;font-size:22px">Join alerts</h2><p class="msg" style="margin:0 0 10px">${msg}</p><div class="uacts" style="margin:0">${st==="off"?`<button class="pri" id="alOn">Turn on join alerts</button>`:""}${st==="on"?`<button id="alTest">Send a test alert</button><button id="alOff">Turn off on this phone</button>`:""}</div><p class="msg" id="alMsg" style="margin:8px 0 0"></p>`;
+}
+document.addEventListener("click",async e=>{
+  const id=e.target.id;if(!["alOn","alOff","alTest"].includes(id))return;
+  const say=t=>{const m=$("alMsg");if(m)m.textContent=t};
+  try{
+    if(id==="alOn"){
+      const perm=await Notification.requestPermission();
+      if(perm!=="granted"){say("You'll need to allow notifications to turn this on.");return renderAlerts()}
+      const {key}=await api("GET","/api/push");
+      const reg=await navigator.serviceWorker.ready;
+      const sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:b64u(key)});
+      await api("POST","/api/push",{action:"subscribe",endpoint:sub.endpoint});
+      shareToken();await renderAlerts();say("Done! Tap “Send a test alert” to check it works.");
+    }
+    if(id==="alOff"){const reg=await navigator.serviceWorker.ready;const sub=await reg.pushManager.getSubscription();if(sub){await api("POST","/api/push",{action:"unsubscribe",endpoint:sub.endpoint}).catch(()=>{});await sub.unsubscribe()}await renderAlerts();say("Join alerts are off on this phone.")}
+    if(id==="alTest"){const d=await api("POST","/api/push",{action:"test"});say(d.sent?"Test sent. It should pop up in a few seconds.":"Couldn't reach this phone. Turn alerts off and on again.")}
+  }catch(err){say(err.error||"That didn't work. Try again in a moment.")}
+});
+
+/* ---------- site owner: switch between The R.O.C.K.'s owner and each team's owner ---------- */
+function saveSiteTeams(list){store.set("siteTeams",list.filter(x=>x.id!=="rock"&&x.status==="approved").map(x=>({id:x.id,name:x.name})));renderActBar()}
+function renderActBar(){
+  const home=store.get("siteAuth",null),bar=$("actBar");
+  bar.hidden=true;
+  if(home&&auth&&auth.actAs){switchAuth(home);return} // left over from an old version: go back to your own account
+  return;
+  bar.innerHTML=`<span class="lbl">Signed in as owner of:</span><button data-as="rock" aria-pressed="${cur==="rock"}">The R.O.C.K.</button>${teams.map(t=>`<button data-as="${esc(t.id)}" aria-pressed="${cur===t.id}">${esc(t.name)}</button>`).join("")}`;
+}
+async function switchAuth(a){
+  store.set("auth",a);store.set("preview",false);
+  ["cachedNotes","events","curEv","matches","pick","mySched","draft","joinSeen"].forEach(k=>store.del(k));
+  Object.keys(localStorage).filter(k=>k.startsWith("sched-")).forEach(k=>store.del(k));
+  for(let i=0;i<60&&LOCAL.saving();i++)await new Promise(r=>setTimeout(r,100)); // let saving finish first
+  location.hash="#scout";location.reload();
+}
+async function actAs(id){
+  const home=store.get("siteAuth",null);if(!home)throw {error:"Sign in as The R.O.C.K.'s owner first."};
+  if(id==="rock")return switchAuth(home);
+  const r=await fetch("/api/spaces",{method:"POST",headers:{"content-type":"application/json",authorization:"Bearer "+home.token},body:JSON.stringify({action:"actAs",id})});
+  const d=await r.json().catch(()=>({}));if(!r.ok)throw {error:d.error||"Couldn't sign in as their owner."};
+  return switchAuth({token:d.token,user:d.user,name:d.name,realAdmin:true,realOwner:true,actAs:id});
+}
+$("actBar").addEventListener("click",async e=>{const b=e.target.closest("[data-as]");if(!b||b.getAttribute("aria-pressed")==="true")return;b.disabled=true;try{await actAs(b.dataset.as)}catch(err){b.disabled=false;alertMsg(err.error)}});
+const alertMsg=t=>{const m=$("msg");if(m)m.textContent=t||"Couldn't switch."};
+
+/* ---------- using a reset code ---------- */
+function showReset(on){
+  $("signBox").hidden=on;$("rBox").hidden=!on;$("rMsg").textContent="";
+  if(on){$("rTeam").value=$("aTeam").value.trim()||store.get("lastTeam","")||"";$("rUser").value=$("aUser").value.trim();$("rUser").focus()}
+}
+$("rOpen").addEventListener("click",()=>showReset(true));
+$("rBack").addEventListener("click",()=>showReset(false));
+async function useCode(){
+  const t=SINGLE?"":$("rTeam").value.replace(/\D/g,""),u=$("rUser").value.trim(),c=$("rCode").value.trim(),p=$("rPw").value;
+  if(!u||!c||!p){$("rMsg").textContent="Fill in your username, the code and a new password.";return}
+  $("rGo").disabled=true;$("rMsg").textContent="Saving…";
+  try{const d=await api("POST","/api/resetpw",{team:t,username:u,code:c,password:p});
+    ["rCode","rPw"].forEach(id=>$(id).value="");showReset(false);store.set("lastTeam",t);
+    auth={token:d.token,user:d.user,name:d.name,realAdmin:!!d.admin,realOwner:!!d.owner};store.set("preview",false);applyRoles();start();
+  }catch(e){$("rMsg").textContent=e.status?e.error:"Something went wrong. Try again."}
+  $("rGo").disabled=false;
+}
+$("rGo").addEventListener("click",useCode);
+["rTeam","rUser","rCode","rPw"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter")useCode()}));
+
+/* ---------- picking your own password after a lead set one ---------- */
+async function savePw(){
+  const a=$("pgPw").value,b2=$("pgPw2").value;
+  if(a.length<8){$("pgMsg").textContent="Use at least 8 characters.";return}
+  if(a!==b2){$("pgMsg").textContent="The two passwords don't match.";return}
+  $("pgGo").disabled=true;$("pgMsg").textContent="Saving…";
+  try{const d=await api("POST","/api/account",{action:"setpw",newPassword:a});
+    auth.token=d.token;auth.needPw=false;store.set("auth",auth);shareToken&&shareToken();
+    $("pgPw").value=$("pgPw2").value="";$("pgMsg").textContent="";location.hash="#scout";route();
+  }catch(e){$("pgMsg").textContent=e.status?e.error:"Can't connect. Check your internet and try again."}
+  $("pgGo").disabled=false;
+}
+$("pgGo").addEventListener("click",savePw);
+["pgPw","pgPw2"].forEach(id=>$(id).addEventListener("keydown",e=>{if(e.key==="Enter")savePw()}));
+
+/* ---------- agreeing to the privacy page ---------- */
+const PRIVACY_VERSION="2026-12";
+$("gGo").addEventListener("click",async()=>{
+  if(!$("gAgree").checked){$("gMsg").textContent="Tick the box first.";return}
+  $("gGo").disabled=true;$("gMsg").textContent="Saving…";
+  try{await api("POST","/api/agree",{version:PRIVACY_VERSION});auth.needAgree=false;store.set("auth",auth);$("gMsg").textContent="";$("gAgree").checked=false;location.hash="#scout";route()}
+  catch(e){$("gMsg").textContent=e.status?e.error:"Can't connect. Check your internet and try again."}
+  $("gGo").disabled=false;
+});
+$("gOut").addEventListener("click",e=>{e.preventDefault();$("agreeGate").hidden=true;$("out").click()});
+
+/* ---------- privacy + delete my account ---------- */
+function showPrivacy(){
+  const signed=!!(auth&&auth.token);
+  $("meCard").hidden=!signed;$("delPanel").hidden=true;$("delMsg").textContent="";
+  if(signed)$("meName").textContent=auth.name;
+  $("privBack").setAttribute("href",signed?"#scout":"#");
+}
+$("delOpen").addEventListener("click",()=>{$("delPanel").hidden=!$("delPanel").hidden;if(!$("delPanel").hidden)$("delPw").focus()});
+$("delGo").addEventListener("click",async()=>{
+  const pw=$("delPw").value;if(!pw){$("delMsg").textContent="Type your password first.";return}
+  $("delGo").disabled=true;$("delMsg").textContent="Deleting…";
+  try{
+    await api("POST","/api/account",{action:"delete",password:pw,withNotes:$("delNotes").checked});
+    ["auth","cachedNotes","pendingBatches","draft","events","mySched","matches","pick","pendOps","pendVotes","pendSched"].forEach(k=>store.del(k));
+    auth=null;shareToken();$("delPw").value="";$("delGo").disabled=false;$("delPanel").hidden=true;$("delMsg").textContent="";location.hash="";
+    store.del("lastTeam");$("aTeam").value="";HOME=ROCK.map(t=>t.num);$("hdName").textContent="Alpha Scouting";document.title="Alpha Scouting";$("hdTeams").innerHTML=HD_TEAMS;applyTheme(null);
+    setMode("in");showAuth("Your account was deleted.");
+  }catch(e){$("delMsg").textContent=e.error||"That didn't work. Try again.";$("delGo").disabled=false}
+});
+
+/* ---------- team crew ---------- */
+const initials=n=>String(n).split(/[\s_]+/).filter(Boolean).slice(0,2).map(w=>w[0].toUpperCase()).join("")||"?";
+const ROLE_LABEL={owner:"Owner",admin:"Admin",scout:"Scout"};
+async function loadCrew(){
+  if(!$("crewList").innerHTML)$("crewList").innerHTML=`<p class="msg">Loading the crew…</p>`;
+  try{
+    const {members}=await api("GET","/api/team");
+    const rank={owner:0,admin:1,scout:2};
+    members.sort((a,b)=>(b.notes-a.notes)||a.name.localeCompare(b.name));
+    const total=members.reduce((s,m)=>s+m.notes,0);
+    const top=members.filter(m=>m.notes>0).sort((a,b)=>b.notes-a.notes)[0];
+    $("crewSub").textContent=`${members.length} scout${members.length===1?"":"s"}, ${total} notes so far`;
+    $("crewStats").hidden=true;if(0)$("crewStats").innerHTML=`<div class="cstat"><b>${members.length}</b><span>members</span></div><div class="cstat"><b>${total}</b><span>notes written</span></div><div class="cstat"><b>${top?esc(top.name):"—"}</b><span>top scout</span></div>`;
+    $("crewList").innerHTML=`<table class="mtable crewt"><thead><tr><th>Scout</th><th>Role</th><th>Notes</th><th>Joined</th></tr></thead><tbody>${members.map(m=>`<tr${m.me?' class="me"':""}><td><b>${esc(m.name)}</b>${m.me?" (you)":""}</td><td>${ROLE_LABEL[m.role]}</td><td>${m.notes}</td><td>${esc(new Date(m.joined).toLocaleDateString([], {month:"short",day:"numeric"}))}</td></tr>`).join("")}</tbody></table>`;if(0)$("crewList").innerHTML=`<div class="crewgrid">${members.map((m,i)=>`<div class="mcard ${m.me?"me":""}"><div class="av ${i%2?"b":"o"}">${esc(initials(m.name))}</div><div class="minfo"><b>${esc(m.name)}${m.me?` <span class="msg">(you)</span>`:""}</b><div class="meta"><span class="chip ${m.role==="owner"?"own":m.role==="admin"?"good":""}">${ROLE_LABEL[m.role]}</span><span>${m.notes} note${m.notes===1?"":"s"}</span><span>Joined ${esc(new Date(m.joined).toLocaleDateString([], {month:"short",day:"numeric"}))}</span></div></div></div>`).join("")}</div>`;
+  }catch(e){$("crewList").innerHTML=`<div class="empty">Couldn't load the team. Check your connection.</div>`}
+}
+
+/* ---------- my schedule ---------- */
+async function loadMine(){
+  if(!$("myList").innerHTML)$("myList").innerHTML=`<p class="msg">Loading…</p>`;
+  try{
+    const d=await api("GET","/api/myschedule");
+    for(const e of d.events||[])if(!matchCache[e.id]&&(evOf(e.id)||{}).sched){try{matchCache[e.id]=await api("GET","/api/matches",null,"?event="+encodeURIComponent(e.id))}catch(err){}}
+    const teamAt=(evId,n,k)=>{const m=((matchCache[evId]||{}).matches||[]).find(x=>x.n===n);if(!m)return "";const side=k[0]==="R"?m.red:m.blue;return side?side[(+k.slice(-1)||1)-1]||"":""};
+    const watch=(e,b)=>{if(!b.slots||!b.slots.length||b.from==null)return "";const out=[];for(let n=b.from;n<=(b.to??b.from)&&out.length<12;n++)for(const k of b.slots){const t=teamAt(e.id,n,k);if(t)out.push(`${b.slots.length>1?slotName(k)+" ":""}M${n}: ${t}`)}return out.length?`<p class="msg" style="margin:4px 0 0">Teams to watch: ${esc(out.join(" · "))}</p>`:""};
+    const evs=(d.events||[]).sort((a,b)=>(b.current-a.current)||String(a.start).localeCompare(String(b.start)));
+    $("myList").innerHTML=evs.length?evs.map(e=>`<section class="card"><div class="slothd" style="align-items:center"><a class="uname evlink" style="font-size:22px;text-decoration:none" href="#event-${esc(e.id)}">${esc(e.name)}</a>${e.current?`<span class="chip own" style="margin-left:auto">Current</span>`:""}</div>
+      <p class="msg" style="margin:0 0 8px">${esc([evDates(e),e.location].filter(Boolean).join(" · "))}</p>
+      ${e.blocks.map(b=>`<div class="mine"><b>${esc(rangeTxt(b))}</b><div class="chips">${b.slots.map(s=>`<span class="sl ${s[0]==="R"?"r":"b"} mini">${esc(slotName(s))}${b.slotTeams&&b.slotTeams[s]?` · team ${esc(b.slotTeams[s])}`:""}</span>`).join("")}${b.teams.map(t=>`<a class="chip own" href="#team-${esc(t)}">Team ${esc(t)}</a>`).join("")}</div>${watch(e,b)}${b.note?`<p class="msg" style="margin:4px 0 0">${esc(b.note)}</p>`:""}</div>`).join("")}</section>`).join("")
+      :`<div class="empty">You're not scheduled for anything yet.${d.on===false?"":" When your scouting lead puts you on the schedule, it shows up here."}</div>`;
+  }catch(e){$("myList").innerHTML=`<div class="empty">Couldn't load your schedule. Check your connection.</div>`}
+}
+
+/* ---------- routing ---------- */
+const UPDATES=[
+ {v:"2.1.3",date:"2026-12-11",title:"Simpler update list",items:["Each update just shows its version number and date."]},
+ {v:"2.1.2",date:"2026-12-11",title:"Tidier version numbers",items:["Version numbers now start from R.O.C.K. Scout Notes 1.0.0."]},
+ {v:"2.1.1",kind:"Minor",date:"2026-12-11",title:"Dark mode and What's new",items:["Dark mode: tap the Dark mode button at the top of any screen. Each phone remembers its own choice.","This What's new page, so everyone can see what changed."]},
+ {v:"2.1.0",kind:"Major",date:"2026-12-11",title:"Match schedules from The Blue Alliance",items:["Add an event's Blue Alliance code and its match schedule and team list fill in by themselves.","Pasting a match list still works for events without a code."]},
+ {v:"2.0.2",kind:"Minor",date:"2026-12-11",title:"Team websites on the sign-in page",items:["The sign-in page lists the teams using Alpha Scouting, with links to their websites.","Teams can add their website when they ask for a space, or later in team settings."]},
+ {v:"2.0.1",kind:"Minor",date:"2026-12-11",title:"Notifications and safer password resets",items:["Team owners get a Notifications tab for new accounts and password resets, with a count of unread ones.","Leads can't set anyone's password anymore. They send a one-time reset code so only you know your password.","Passwords need at least 8 characters."]},
+ {v:"2.0.0",kind:"Major",date:"2026-12-11",title:"R.O.C.K. Scout Notes is now Alpha Scouting",items:["New name and logo.","Other FRC teams can ask for their own private space. The R.O.C.K.'s notes and accounts carried over."]},
+ {v:"1.0.0",kind:"Major",date:"2026-11-24",title:"R.O.C.K. Scout Notes",items:["Scouting notes for Team 144 and Team 325: quick tags and notes for every robot, events, a picklist and a scouting schedule."]},
+];
+const APP_VERSION=UPDATES[0].v;
+function showUpdates(){
+  
+  const day=d=>new Date(d+"T12:00:00").toLocaleDateString([],{month:"short",day:"numeric",year:"numeric"});
+  $("updList").innerHTML=UPDATES.map(u=>`<section class="card prose"><p class="msg" style="margin:0 0 2px">Version ${esc(u.v)} · ${esc(day(u.date))}</p><h2 class="tm" style="margin:0 0 6px;font-size:20px">${esc(u.title)}</h2><ul style="margin:0">${u.items.map(i=>`<li>${esc(i)}</li>`).join("")}</ul></section>`).join("");
+  try{localStorage.setItem("alphaSeenVersion",APP_VERSION)}catch(e){}
+  paintUpdDot();
+}
+function paintUpdDot(){let seen="";try{seen=localStorage.getItem("alphaSeenVersion")||""}catch(e){}const d=$("updDot");if(d)d.hidden=seen===APP_VERSION;const n=$("appVer");if(n)n.textContent="Version "+APP_VERSION}
+function paintDark(){const on=document.documentElement.classList.contains("dark");const b=$("darkBtn");if(b){b.innerHTML=on?'<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><circle cx="12" cy="12" r="4.5" fill="currentColor"/><path d="M12 2v3M12 19v3M2 12h3M19 12h3M4.9 4.9l2.1 2.1M17 17l2.1 2.1M4.9 19.1 7 17M17 7l2.1-2.1" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg><span>Light mode</span>':'<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M20 14.5A8.5 8.5 0 0 1 9.5 4a8.5 8.5 0 1 0 10.5 10.5z" fill="currentColor"/></svg><span>Dark mode</span>';b.setAttribute("aria-pressed",String(on));b.title=on?"Switch to light mode":"Switch to dark mode"}}
+document.addEventListener("click",e=>{if(!e.target.closest||!e.target.closest("#darkBtn"))return;const on=document.documentElement.classList.toggle("dark");try{localStorage.setItem("alphaDark",on?"1":"0")}catch(err){}paintDark()});
+setTimeout(()=>{paintDark();paintUpdDot()});
+function route(){
+  const h=location.hash.slice(1);
+  let v=h.startsWith("team-")?"team":h.startsWith("event-")?"event":["teams","accounts","events","schedule","myschedule","crew","privacy","picklist","notifs","updates"].includes(h)?h:"scout";
+  if(!(auth&&auth.token)){ // signed out: only the sign-in screen or the privacy page
+    $("v-privacy").hidden=v!=="privacy";$("v-updates").hidden=v!=="updates";$("auth").hidden=v==="privacy"||v==="updates";paintJoined();if(v==="privacy"){showPrivacy();window.scrollTo(0,0)}if(v==="updates"){showUpdates();window.scrollTo(0,0)}return;
+  }
+  $("pwGate").hidden=!auth.needPw;
+  if(auth.needPw){$("app").hidden=true;$("nav").hidden=true;$("agreeGate").hidden=true;return} // pick a password first
+  $("agreeGate").hidden=!(auth.needAgree&&v!=="privacy"&&v!=="updates");
+  if(auth.needAgree){ // hasn't agreed to the privacy page yet: only the gate, the privacy page or What's new
+    $("app").hidden=v!=="privacy"&&v!=="updates";$("nav").hidden=true;
+    if(v!=="privacy"&&v!=="updates")return;
+  }else{$("app").hidden=false;$("nav").hidden=false}
+  if(v==="myschedule"&&!(auth&&(auth.admin||auth.scheduleOn)))v="scout";
+  if(v==="accounts"&&!(auth&&auth.admin))v="scout";
+  if(v==="notifs"&&!(auth&&auth.owner))v="scout";
+  if(v==="schedule"&&!(auth&&(auth.admin||auth.scheduleOn)))v="scout";
+  if(v==="picklist"&&!(auth&&(auth.admin||auth.pickView||auth.pickVote||auth.pickMove)))v="scout";
+  if(v!=="schedule"&&pendSched.some(mineOnly))saveGrid();
+  ["scout","teams","team","accounts","events","event","schedule","myschedule","crew","privacy","picklist","notifs","updates"].forEach(x=>$("v-"+x).hidden=v!==x);
+  if(v==="picklist")openPicklist();
+  if(v==="myschedule")loadMine();
+  if(v==="crew")loadCrew();
+  if(v==="privacy")showPrivacy();
+  if(v==="updates")showUpdates();
+  if(v==="notifs")renderNotifs(true);
+  if(v==="schedule")openSchedule();
+  if(v==="events"){$("eMsg").textContent="";renderEvForm()}
+  if(v==="accounts"){$("uMsg").textContent="";loadUsers();markJoinsSeen();loadSpaceBox();loadSiteBox()}
+  document.querySelectorAll("nav a").forEach(a=>a.classList.toggle("on",a.dataset.v===v||(v==="team"&&a.dataset.v==="teams")||(v==="event"&&a.dataset.v==="events")));
+  renderAll();if(v!=="scout")window.scrollTo(0,0);
+}
+function renderAll(){const h=location.hash.slice(1);if(h==="teams")renderTeams();else if(h.startsWith("team-"))renderTeam(h.slice(5).replace(/\D/g,""));else if(h==="events")renderEvents();else if(h.startsWith("event-"))renderEvent(h.slice(6))}
+window.addEventListener("hashchange",route);
+
+/* ---------- install ---------- */
+let deferred=null;
+window.addEventListener("beforeinstallprompt",e=>{e.preventDefault();deferred=e;installHint()});
+function installHint(){
+  const standalone=matchMedia("(display-mode: standalone)").matches||navigator.standalone;
+  if(standalone||store.get("hintDone",false)||$("app").hidden)return;
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent);
+  if(deferred){$("hintText").textContent="Install Alpha Scouting on this phone for quick access.";$("hintX").textContent="Install"}
+  else if(ios){$("hintText").textContent="To install: tap Share, then “Add to Home Screen”.";$("hintX").textContent="Got it"}
+  else return;
+  $("hint").hidden=false;
+}
+$("hintX").addEventListener("click",async()=>{if(deferred){deferred.prompt();deferred=null}store.set("hintDone",true);$("hint").hidden=true});
+window.addEventListener("online",refresh);
+
+/* one sign-in button; a small link switches to "create account" */
+(()=>{const sw=document.createElement("button");sw.type="button";sw.className="switchMode";
+  const label=()=>{sw.textContent=$("tUp").getAttribute("aria-pressed")==="true"?"Already have an account? Sign in":"New scout? Create an account"};
+  sw.addEventListener("click",()=>{$($("tUp").getAttribute("aria-pressed")==="true"?"tIn":"tUp").click();label()});
+  $("aMsg").after(sw);label()})();
+if("serviceWorker" in navigator)navigator.serviceWorker.register("/sw.js").catch(()=>{});
+
+/* ---------- auto-update ---------- */
+let updating=false;
+const draftWho=()=>auth&&auth.token?(auth.token.split(".").length===5?auth.token.split(".")[0]:"rock")+"|"+auth.user:"";
+function saveDraft(){try{if(draftWho())store.set("draft",{who:draftWho(),match:$("match").value,slots,at:Date.now()})}catch(e){}}
+let draftT=null;const draftSoon=()=>{clearTimeout(draftT);draftT=setTimeout(()=>{if(auth)saveDraft()},400)};
+["input","click","change"].forEach(t=>$("v-scout").addEventListener(t,draftSoon));
+addEventListener("pagehide",()=>{if(auth)saveDraft()});
+function restoreDraft(){
+  const d=store.get("draft",null);store.del("draft");
+  if(!d||Date.now()-d.at>12*3600e3||!d.who||d.who!==draftWho())return;
+  if(Array.isArray(d.slots)&&d.slots.some(s=>s.team||s.text||(s.tags||[]).length)){slots=d.slots;renderSlots()}
+  if(d.match)$("match").value=d.match;
+}
+async function doUpdate(why){
+  if(updating)return;
+  // stop a reload loop if the new version can't be fetched
+  const tries=store.get("updTries",{v:"",n:0});const key=why+":"+APP_V;
+  if(tries.v===key&&tries.n>=2)return;
+  store.set("updTries",{v:key,n:tries.v===key?tries.n+1:1});
+  updating=true;saveDraft();
+  $("upBar").hidden=false;
+  try{const r=await navigator.serviceWorker?.getRegistration();await r?.update()}catch(e){}
+  setTimeout(()=>location.reload(),900);
+}
+async function checkVersion(){
+  try{const r=await fetch("/version.json?t="+Date.now(),{cache:"no-store"});const d=await r.json();
+    if(d.v&&d.v!==APP_V)doUpdate("v"+d.v);else store.del("updTries")}catch(e){}
+}
+function checkForce(tok){
+  if(typeof tok!=="string")return;
+  const seen=store.get("forceSeen",null);
+  store.set("forceSeen",tok);
+  if(seen!==null&&tok&&tok!==seen)doUpdate("f"+tok);
+}
+setInterval(checkVersion,60000);
+document.addEventListener("visibilitychange",()=>{if(document.visibilityState==="visible"){checkVersion();if(auth)refresh()}});
+checkVersion();
+if(SINGLE)store.del("lastTeam");$("aTeam").value=SINGLE?"":store.get("lastTeam","");paintTeams();
+resetSlots();restoreDraft();setMode("in");
+function instRow(){$("instBtn").hidden=true;$("instTxt").textContent=matchMedia("(pointer:coarse)").matches?"On your phone: Share → Add to Home Screen.":""}
+instRow();
+$("aGo").disabled=true;$("aMsg").textContent="Loading…";
+LOCAL.ready.then(()=>{
+  $("aGo").disabled=false;$("aMsg").textContent="";
+  if(!auth)loadDir();
+  if(LOCAL.empty()){ // first time: the first account is The R.O.C.K.'s owner and needs no team code
+    if(auth){auth=null;store.del("auth")}
+    setMode("up");$("codeF").hidden=true;$("aMsg").textContent="First time here: make your account. You'll be the owner.";
+  }
+  if(auth&&auth.token)start();else{showAuth();route()}
+  LOCAL.onChange(()=>{if(auth&&auth.token)refresh();else if(!LOCAL.empty()&&$("codeF").hidden&&mode==="up")setMode("in")});
+});
+}
+</script>
+<style id="darkCss">
+html.dark{color-scheme:dark;--bg:#121417;--card:#1c1f24;--ink:#ece9e2;--mute:#aaa59c;--line:#343840;--board:#0d0f12;--on:#3a2616;--bon:#16243a}
+html.dark body{background:var(--board);color:var(--ink)}
+html.dark input,html.dark select,html.dark textarea{background:#15181c;color:var(--ink);border-color:#3a3e46}
+html.dark main a:not(.back):not(.pri){color:#8fb8ff}
+.modeBtn{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 14px;border-radius:10px;border:1px solid rgba(255,255,255,.35);background:rgba(255,255,255,.1);color:#fff;font:600 14px/1 var(--fb);cursor:pointer;flex-shrink:0;white-space:nowrap}
+.modeBtn:hover{background:rgba(255,255,255,.2)}.modeBtn:focus-visible{outline:2px solid #fff;outline-offset:2px}
+@media(max-width:600px){.modeBtn{min-height:34px;padding:0 10px;font-size:13px}}
+.linkish{background:none;border:0;padding:0;font:inherit;color:inherit;text-decoration:underline;cursor:pointer;min-height:0}
+.udot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--or);margin-left:4px;vertical-align:middle}
+html.dark .tb b{color:#ece9e2}
+html.dark .tags button[aria-pressed=true]{color:#ece9e2}
+html.dark .save{color:#ece9e2}
+html.dark nav a.on{color:#ece9e2}
+html.dark .seg2 button[aria-pressed=true]{color:#ece9e2}
+html.dark .chip.warn{background:#3a1f1f}
+html.dark .chip.own{color:#ece9e2}
+html.dark .pri{color:#ece9e2}
+html.dark a.mailbtn{color:#ece9e2}
+html.dark .pvbar{color:#ece9e2}
+html.dark .sl.r{background:#3a1f1f}
+html.dark .sl.b{background:#16243a}
+html.dark .bumper.o .who2{color:#ece9e2}
+html.dark input,html.dark textarea,html.dark select{background:#1c1f24}
+html.dark button{background:#1c1f24}
+html.dark .save,html.dark .pri{color:#ece9e2 !important}
+html.dark .tags button[aria-pressed=true]{color:#ece9e2}
+html.dark .chip.own{color:#ece9e2}
+html.dark .slot .slothd label{color:#ece9e2}
+html.dark .tags button{background:#1c1f24}
+html.dark .chip.warn{background:#3a1f1f}
+html.dark .chip.own{color:#ece9e2}
+html.dark .slot .slothd input.tnum{background:#1c1f24}
+html.dark .slot .slothd .rm{background:#1c1f24}
+html.dark .addrow button,html.dark #eNew{background:#1c1f24}
+html.dark .mtable{background:#1c1f24}
+html.dark .slot .slothd input.tnum{background:#1c1f24}
+html.dark .teams2 .tb.o{color:#ece9e2}
+html.dark .mt{background:#1c1f24}
+html.dark .mt.bad{background:#3a1f1f}
+html.dark .tags button[data-tag="Pick them"][aria-pressed=true]{color:#ece9e2}
+html.dark .note{background:#1c1f24 !important}
+html.dark .thead #copyTeam{background:#1c1f24}
+html.dark .thead.home:not(.t325) h2 small{color:#ece9e2}
+html.dark .badge.off{background:#3a1f1f}
+html.dark .gcell.r{background:#3a1f1f}
+html.dark .gcell.b{background:#16243a}
+html.dark .gcell select{background:#1c1f24}
+html.dark .demobar button{background:#1c1f24;color:#ece9e2}
+</style>
+</body>
+</html>
