@@ -2,3 +2,4 @@
 User-agent: *
 Allow: /
 Disallow: /api/
+Sitemap: https://alpha-scouting.netlify.app/sitemap.xml
