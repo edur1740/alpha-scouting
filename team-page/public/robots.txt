@@ -1,6 +1,0 @@
-# Search engines may list the sign-in page. Everything else needs an account.
-User-agent: *
-Allow: /
-Disallow: /api/
-
-Sitemap: https://rock-scout-notes.netlify.app/sitemap.xml
