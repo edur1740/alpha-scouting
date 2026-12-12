@@ -79,6 +79,21 @@ async function logReset(by, user, name, kind) {
     list: [{ by, user, name: String(name || user).slice(0, 20), kind, at: new Date().toISOString() }, ...(Array.isArray(cur?.list) ? cur.list : [])].slice(0, 30),
   })).catch((e) => console.error(e));
 }
+// The site owner hears when a team asks for a space or an account is made on another team (team name only, no usernames).
+async function logSite(kind, team) {
+  if (window.SINGLE_TEAM) return;
+  await spaceCtx.run(LEGACY, () => updateJSON(configStore(), "site-log", (cur) => ({
+    list: [{ kind, team: String(team || "a team").slice(0, 40), at: new Date().toISOString() }, ...(Array.isArray(cur?.list) ? cur.list : [])].slice(0, 50),
+  }))).catch((e) => console.error(e));
+}
+async function recentSite() {
+  const r = await spaceCtx.run(LEGACY, () => configStore().get("site-log", { type: "json" }));
+  return Array.isArray(r?.list) ? r.list.slice(0, 30) : [];
+}
+async function logAccountMade() {
+  if (sp() === LEGACY) return; // the owner already sees their own team's joins
+  await logSite("account", (await getSpace(sp()))?.name);
+}
 async function recentResets() {
   const r = await configStore().get("resets", { type: "json" });
   return Array.isArray(r?.list) ? r.list.slice(0, 15) : [];
@@ -731,6 +746,7 @@ async function signupIn(req         , context         , body     ) {
     await forget(newTry.t);
     return json({ error: "That username is taken" }, 409);
   }
+  await logAccountMade();
   const owner = await getOwner();
   const alert = notifyAdminsOfJoin().catch((e) => console.error(e));
   if (typeof (context       )?.waitUntil === "function") (context       ).waitUntil(alert);
@@ -1033,6 +1049,7 @@ async function adminAction(req         , me        , owner        ) {
     await setPw(rec, pw);
     const { modified } = await usersStore().setJSON(user, rec, { onlyIfNew: true });
     if (!modified) return json({ error: "That username is taken" }, 409);
+    await logAccountMade();
     return json({ ok: true, password: pw, message: `Created ${name}. Their password is ${pw}. Give it to them now: it won't be shown again. They'll pick their own the first time they sign in.` });
   }
 
@@ -1167,6 +1184,7 @@ async function spaceRequest(req         , context         ) {
     pendingOwner: po,
   };
   await spacesStore().setJSON(`space-${id}`, rec, { onlyIfNew: true });
+  await logSite("request", name);
   return json({ ok: true, message: `Thanks! Your request for ${name} is in. Once it's approved, sign in with team number ${teams[0].num} and the owner login you just made.` });
 }
 const spaceView = async (x       ) => ({
@@ -1380,7 +1398,7 @@ async function inSpace(req         , context         , path        ) {
 
     if (path === "/api/me") {
       const st = await getSettings();
-      return json({ user, name: rec.name || user, admin, owner: user === owner, scheduleOn: st.scheduleOn, pickView: st.pickView, pickVote: st.pickVote, pickMove: st.pickMove, joins: admin ? await recentJoins() : [], resets: user === owner ? await recentResets() : [],
+      return json({ user, name: rec.name || user, admin, owner: user === owner, scheduleOn: st.scheduleOn, pickView: st.pickView, pickVote: st.pickVote, pickMove: st.pickMove, joins: admin ? await recentJoins() : [], resets: user === owner ? await recentResets() : [], site: !window.SINGLE_TEAM && sp() === LEGACY && user === owner ? await recentSite() : [],
         space: publicSpace(sx), siteAdmin: !window.SINGLE_TEAM && sp() === LEGACY && user === owner, privacyOk: rec.privacyOk === PRIVACY_VERSION, mustChange: !!rec.mustChange || !!rec.assigned });
     }
     if (path === "/api/agree" && req.method === "POST") {

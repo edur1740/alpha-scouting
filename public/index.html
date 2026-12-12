@@ -655,7 +655,7 @@ header .hd,header nav{max-width:720px;box-sizing:border-box;padding-left:max(4vw
     <!-- TEAM -->
     <div id="v-notifs" hidden>
       <section class="card"><h2 class="tm" style="margin:0 0 4px;font-size:22px">Notifications</h2>
-      <p class="msg" style="margin:0 0 8px">New people joining and every password reset. Only you see this, because you're the owner.</p>
+      <p class="msg" style="margin:0 0 8px">New people joining and every password reset.<span class="multi"> If you run the site, you also see when a team asks for a space or someone makes an account on another team.</span> Only you see this, because you're the owner.</p>
       <div id="notList"></div></section>
     </div>
     <div id="v-crew" hidden>
@@ -747,7 +747,7 @@ header .hd,header nav{max-width:720px;box-sizing:border-box;padding-left:max(4vw
         <li class="single"><b>The app's owner</b> can see everything leads can, and can download a backup of all notes and accounts.</li>
         <li class="single"><b>Outside the app:</b> whoever runs the app can open the saved data directly in Netlify, where the site stores it. Passwords are stored scrambled (hashed), so nobody can read them there either.</li>
         <li class="multi"><b>Other teams</b> using the app only ever see your team numbers, names and bumper colors. Never your notes, schedule, picklist or accounts.</li>
-        <li class="multi"><b>The person who runs the site</b> sees, for every team: its name, team numbers, colors and website, how many accounts it has, when it joined, and the contact name, email and message from its request (plus the owner username while a request is waiting). They can approve, turn off or remove team spaces. The app doesn't show them any team's notes, accounts, schedule or picklist.</li>
+        <li class="multi"><b>The person who runs the site</b> sees, for every team: its name, team numbers, colors and website, how many accounts it has (with a note each time a new one is made, without the person's name), when it joined, and the contact name, email and message from its request (plus the owner username while a request is waiting). They can approve, turn off or remove team spaces. The app doesn't show them any team's notes, accounts, schedule or picklist.</li>
         <li class="multi"><b>Outside the app:</b> because they run the site, the person who runs it can open any saved data directly in Netlify, where the site stores it. Passwords are stored scrambled (hashed), so nobody can read them there either.</li>
       </ul>
       <p class="single">Everything is saved privately in the app owner's own storage, so it syncs between the owner's computer and phone. Nobody else can open it unless the owner shares it. Each device also remembers who's signed in and small settings.</p>
@@ -888,7 +888,7 @@ function start(){
   $("auth").hidden=true;$("app").hidden=false;$("nav").hidden=false;$("who").hidden=false;$("joinedTeams").hidden=true;
   applyRoles();setWho();if(auth.space)setSpace(auth.space);
   shareToken();loadDir();
-  reRoute=true;api("GET","/api/me").then(d=>{if(d.space)setSpace(d.space);auth.siteAdmin=!!d.siteAdmin;auth.realAdmin=!!d.admin;auth.realOwner=!!d.owner;auth.scheduleOn=!!d.scheduleOn;auth.pickView=!!d.pickView;auth.pickVote=!!d.pickVote;auth.pickMove=!!d.pickMove;auth.name=d.name;auth.needAgree=d.privacyOk===false;auth.needPw=!!d.mustChange;if(d.siteAdmin&&!auth.actAs){store.set("siteAuth",{token:auth.token,user:auth.user,name:d.name,realAdmin:true,realOwner:!!d.owner});api("GET","/api/spaces").then(r=>saveSiteTeams(r.spaces)).catch(()=>{})}applyRoles();renderActBar();loadEvents();setWho();showJoins(d.joins||[]);showResets(d.resets||[]);if(auth.needAgree)route();
+  reRoute=true;api("GET","/api/me").then(d=>{if(d.space)setSpace(d.space);auth.siteAdmin=!!d.siteAdmin;auth.realAdmin=!!d.admin;auth.realOwner=!!d.owner;auth.scheduleOn=!!d.scheduleOn;auth.pickView=!!d.pickView;auth.pickVote=!!d.pickVote;auth.pickMove=!!d.pickMove;auth.name=d.name;auth.needAgree=d.privacyOk===false;auth.needPw=!!d.mustChange;if(d.siteAdmin&&!auth.actAs){store.set("siteAuth",{token:auth.token,user:auth.user,name:d.name,realAdmin:true,realOwner:!!d.owner});api("GET","/api/spaces").then(r=>saveSiteTeams(r.spaces)).catch(()=>{})}applyRoles();renderActBar();loadEvents();setWho();showJoins(d.joins||[]);showResets(d.resets||[],d.site||[]);if(auth.needAgree)route();
     if(["#picklist","#schedule","#myschedule","#accounts"].includes(location.hash))route();if(!auth.admin&&location.hash==="#accounts")location.hash="#scout"}).catch(()=>{});
   fillEventSelects();evBanner();
   route();showPending();refresh();
@@ -1780,15 +1780,16 @@ $("siteBox").addEventListener("click",async e=>{
 });
 
 /* ---------- join alerts ---------- */
-let lastJoins=[],lastResets=[];
+let lastJoins=[],lastResets=[],lastSite=[];
 const resetLine=r=>r.kind==="used"?`${r.name} used a reset code to pick a new password`:r.kind==="code"?`${r.by} made a reset code for ${r.name}`:`${r.by} reset ${r.name}'s password`;
 function showJoins(js){lastJoins=js||[];$("joinBar").hidden=true;renderNotifs()}
-function showResets(rs){lastResets=rs||[];renderNotifs()}
+function showResets(rs,site){lastResets=rs||[];lastSite=site||[];renderNotifs()}
 function markJoinsSeen(){}
 function notifItems(){
   const me=auth&&auth.user;
   return lastJoins.filter(j=>j.user!==me&&j.self!==false).map(j=>({at:j.created,text:`${j.name} made an account`}))
     .concat(lastResets.filter(r=>r.by!==me).map(r=>({at:r.at,text:resetLine(r)})))
+    .concat(lastSite.map(x=>({at:x.at,text:x.kind==="request"?`${x.team} asked for a team space`:`Someone made an account on ${x.team}`})))
     .sort((a,b)=>String(b.at).localeCompare(String(a.at))).slice(0,30);
 }
 function renderNotifs(opening){
@@ -1806,7 +1807,7 @@ function renderNotifs(opening){
   $("notBub").textContent=fresh>9?"9+":String(fresh);$("notBub").hidden=!fresh;
   $("notBub").setAttribute("aria-label",fresh+" unread");
 }
-setInterval(()=>{if(auth&&auth.token)api("GET","/api/me").then(d=>{auth.scheduleOn=!!d.scheduleOn;auth.pickView=!!d.pickView;auth.pickVote=!!d.pickVote;auth.pickMove=!!d.pickMove;store.set("auth",auth);setWho();if(auth.admin)showJoins(d.joins||[]);showResets(d.resets||[]);renderNotifs()}).catch(()=>{})},60000);
+setInterval(()=>{if(auth&&auth.token)api("GET","/api/me").then(d=>{auth.scheduleOn=!!d.scheduleOn;auth.pickView=!!d.pickView;auth.pickVote=!!d.pickVote;auth.pickMove=!!d.pickMove;store.set("auth",auth);setWho();if(auth.admin)showJoins(d.joins||[]);showResets(d.resets||[],d.site||[]);renderNotifs()}).catch(()=>{})},60000);
 
 const b64u=s=>{const p="=".repeat((4-s.length%4)%4);const b=atob((s+p).replace(/-/g,"+").replace(/_/g,"/"));return Uint8Array.from([...b].map(c=>c.charCodeAt(0)))};
 const isIOS=()=>/iphone|ipad|ipod/i.test(navigator.userAgent);
@@ -1968,6 +1969,7 @@ async function loadMine(){
 
 /* ---------- routing ---------- */
 const UPDATES=[
+ {v:"2.1.9",date:"2026-12-11",title:"Site-wide notifications",items:["The person who runs the site gets a notification when a team asks for a space or someone makes an account on any team. It shows the team name only, not who joined."]},
  {v:"2.1.8",date:"2026-12-11",title:"Practice team",items:["Anyone can try Alpha Scouting with a made-up team before starting their own. The link is at the bottom of the sign-in page. Nothing done there is saved anywhere."]},
  {v:"2.1.7",date:"2026-12-11",title:"Google sign-up fixed",items:["Alpha Scouting is now set up correctly with Google so it can show up in search."]},
  {v:"2.1.6",date:"2026-12-11",title:"Easier to find on Google",items:["Search engines can now find the Alpha Scouting sign-in page. Notes and accounts stay private."]},
