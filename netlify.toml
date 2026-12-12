@@ -27,3 +27,19 @@
   for = "/index.html"
   [headers.values]
     Cache-Control = "no-cache"
+
+# The font and icons never change under the same name, so phones can keep them.
+[[headers]]
+  for = "/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/demo/fonts/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "/icon-*"
+  [headers.values]
+    Cache-Control = "public, max-age=604800"
