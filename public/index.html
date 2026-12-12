@@ -581,6 +581,7 @@ html.dark .gcell.b{background:#16243a}
 html.dark .gcell select{background:#1c1f24}
 html.dark .demobar button{background:#1c1f24;color:#ece9e2}
 </style>
+<script>window.PUSH_OK=true</script>
 </head>
 <body>
 <header>
@@ -1884,9 +1885,10 @@ async function pushState(){
 }
 async function renderAlerts(){
   const el=$("alertCard");if(!el)return;
-  const st=await pushState().catch(()=>"unsupported");
+  if(!window.PUSH_OK){el.hidden=true;return} // phone alerts only work on the real site
+  const st=await Promise.race([pushState(),new Promise(r=>setTimeout(()=>r("unsupported"),5000))]).catch(()=>"unsupported");
   const msg={on:"Join alerts are on for this phone. You'll get a notification whenever someone makes an account.",off:"Get a notification on this phone whenever someone makes an account, even when the app is closed.","needs-install":"On iPhone, add the app to your Home Screen first (Share → Add to Home Screen), then open it from that icon and turn alerts on here.",blocked:"Notifications are blocked for this app. Turn them on in your phone's settings for this site, then come back.",unsupported:"This browser can't do phone alerts. Try Chrome on Android, or the Home Screen app on iPhone."}[st];
-  el.innerHTML=`<h2 class="tm" style="margin:0 0 4px;font-size:22px">Join alerts</h2><p class="msg" style="margin:0 0 10px">${msg}</p><div class="uacts" style="margin:0">${st==="off"?`<button class="pri" id="alOn">Turn on join alerts</button>`:""}${st==="on"?`<button id="alTest">Send a test alert</button><button id="alOff">Turn off on this phone</button>`:""}</div><p class="msg" id="alMsg" style="margin:8px 0 0"></p>`;
+  el.innerHTML=`<h2 class="tm" style="margin:0 0 4px;font-size:22px">Join alerts</h2><p class="msg" style="margin:0 0 10px">${msg}</p><div class="uacts" style="margin:0">${st==="off"?`<button class="pri" id="alOn">Turn on join alerts</button>`:""}${st==="on"?`<button id="alTest">Send a test alert</button><button id="alOff">Turn off on this phone</button>`:""}</div><p class="msg" id="alMsg" style="margin:8px 0 0"></p>`;el.hidden=false;
 }
 document.addEventListener("click",async e=>{
   const id=e.target.id;if(!["alOn","alOff","alTest"].includes(id))return;
@@ -2033,6 +2035,7 @@ async function loadMine(){
 
 /* ---------- routing ---------- */
 const UPDATES=[
+ {v:"2.1.11",date:"2026-12-12",title:"Join alerts are back",items:["Leads can turn on phone alerts for new accounts again. It's the Join alerts card in Accounts. It had been hidden by mistake."]},
  {v:"2.1.10",date:"2026-12-11",title:"Faster, steadier sign-in page",items:["The sign-in page no longer jumps around while it loads.","Team numbers in the team list are easier to read on bright team colors."]},
  {v:"2.1.9",date:"2026-12-11",title:"Site-wide notifications",items:["The person who runs the site gets a notification when a team asks for a space or someone makes an account on any team. It shows the team name only, not who joined."]},
  {v:"2.1.8",date:"2026-12-11",title:"Practice team",items:["Anyone can try Alpha Scouting with a made-up team before starting their own. The link is at the bottom of the sign-in page. Nothing done there is saved anywhere."]},
