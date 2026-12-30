@@ -393,7 +393,7 @@ html.dark{--h5:#0c8342;--h4:#0a6b36;--h3:#12562f;--h2:#174a2e;--h1:#1d3f2c;--hd:
 .note>p:not(.mtags){margin:8px 0 0;font-size:18px;line-height:1.4;overflow-wrap:anywhere;white-space:pre-line}
 .note .mtags{margin-top:10px}.note .ft{display:flex;align-items:center;justify-content:space-between;gap:10px;margin:4px 0 -6px;min-height:44px}
 .note .del{background:none;color:var(--stop);padding:0 10px;margin:0 -10px 0 auto;font-size:15px}
-/* picklist: the first three are a podium. Size comes from the place in the list, so it follows a drag */
+/* picklist: one straight list, 1 at the top. Every row is the same size, so the order is easy to read */
 #pkSet{background:var(--sf);flex:none;padding:0 14px}#pkSet[aria-expanded=true]{background:var(--ink);color:var(--bg)}
 #pkMsg{min-height:21px;margin:0 0 6px;font-size:14.5px;font-weight:600;line-height:21px}#pkMsg.quiet{min-height:0}
 #pkRanked,.pkrest{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:6px}
@@ -409,26 +409,17 @@ html.dark{--h5:#0c8342;--h4:#0a6b36;--h3:#12562f;--h2:#174a2e;--h1:#1d3f2c;--hd:
 .pk .pbtns{grid-area:btns;display:flex}
 .pk .ib,.pk .grip{color:inherit}.pk .ib{background:none;width:44px;min-height:48px;padding:0;display:grid;place-items:center}
 .pk .add{background:var(--ink);color:var(--bg);min-width:68px;min-height:48px;margin:0 4px 0 0}
-.pk:not(:nth-child(-n+3)) .votes,.pkrest .votes{margin-top:0}.pk .vt{margin-top:3px}.pk .vt .u,.pk .vt .d{font-weight:800;color:var(--ink)}
+.pk .vt{margin-top:3px}.pk .vt .u,.pk .vt .d{font-weight:800;color:var(--ink)}
 .pk button{scroll-margin:90px 0 calc(var(--nav-h,0px) + 90px)}
 .pk .votes{grid-area:votes;display:grid;grid-template-columns:1fr 1fr;gap:6px;background:var(--sf);margin:8px -4px -8px -12px;padding:8px}
 .vote{min-height:58px;padding:2px 6px;font-size:17px;display:flex;align-items:center;justify-content:center;gap:6px;background:var(--gt);color:var(--gi)}
 .vote.down{background:var(--bt);color:var(--bi)}.vote[aria-pressed=true]{background:var(--good);color:#fff}.vote.down[aria-pressed=true]{background:var(--bad);color:#12171b}
-#pkRanked .pk:nth-child(-n+3){background:var(--h4);color:#fff;align-content:start}
-#pkRanked .pk:nth-child(-n+3) :is(.pinfo,.pinfo b,.vt span){color:#fff}
-#pkRanked .pk:nth-child(-n+3) .gb:not(.b){background:#fff;color:#07512a}
-#pkRanked .pk:nth-child(-n+3) .grip{margin:0;justify-self:end}
-#pkRanked .pk:nth-child(-n+3) .rk{font-size:26px;min-width:0;line-height:44px}
-#pkRanked .pk:nth-child(1){background:var(--h5);grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"rk grip" "num btns" "info info" "votes votes"}
-#pkRanked .pk:nth-child(1) .tn{font-size:92px;padding:0;margin:-8px 0 4px}#pkRanked .pk:nth-child(1) .tn.l5{font-size:74px}
-#pkRanked .pk:nth-child(1) .pinfo{font-size:15px}
-#pkRanked .pk:nth-child(2),#pkRanked .pk:nth-child(3){grid-column:auto;grid-template-columns:minmax(0,1fr) auto;grid-template-rows:auto auto 1fr;grid-template-areas:"rk grip" "num num" "info info" "btns btns" "votes votes"}
-#pkRanked .pk:nth-child(2) .pinfo,#pkRanked .pk:nth-child(3) .pinfo{align-self:start}
-#pkRanked .pk:nth-child(2) .tn,#pkRanked .pk:nth-child(3) .tn{font-size:58px;padding:0;margin:-6px 0 6px}
-#pkRanked .pk:nth-child(2) .pbtns,#pkRanked .pk:nth-child(3) .pbtns{margin:0 0 -6px -10px}
-#pkRanked .pk:nth-child(2) .votes,#pkRanked .pk:nth-child(3) .votes{grid-template-columns:1fr}
-#pkRanked .pk.home:nth-child(-n+3) .tn{padding:3px 10px 5px;margin:0 0 6px}
-#pkRanked .pk.home:nth-child(1) .tn{font-size:80px}#pkRanked .pk.home:nth-child(1) .tn.l5{font-size:62px}#pkRanked .pk.home:nth-child(2) .tn.l5,#pkRanked .pk.home:nth-child(3) .tn.l5{font-size:46px}
+#pkRanked{grid-template-columns:minmax(0,1fr)}
+#pkRanked .pk{grid-template-columns:52px auto minmax(0,1fr) auto;grid-template-areas:"rk grip num btns" "rk info info info" "votes votes votes votes";column-gap:0;padding:0 4px 0 0}
+#pkRanked .pk .rk{align-self:stretch;display:grid;place-items:center;min-width:0;padding:0;background:var(--rb);color:#fff;font-size:38px}
+#pkRanked .pk .grip{margin:0}#pkRanked .pk .tn{font-size:42px;min-height:44px;display:flex;align-items:center}#pkRanked .pk .tn.l5{font-size:36px}
+#pkRanked .pk .tn:nth-child(2){margin-left:12px}
+#pkRanked .pk .pinfo{padding:0 8px 9px 12px}#pkRanked .pk .votes{margin:0 -4px 0 0}
 .pkdrag,.pkdrag *{user-select:none;-webkit-user-select:none;cursor:grabbing!important}
 .pk.dragging{box-shadow:inset 0 0 0 4px var(--focus);opacity:.9}
 .pkrest .pk{padding-left:12px;grid-template-columns:auto minmax(0,1fr) auto;grid-template-areas:"num num btns" "info info info" "votes votes votes"}
@@ -436,7 +427,7 @@ html.dark{--h5:#0c8342;--h4:#0a6b36;--h3:#12562f;--h2:#174a2e;--h1:#1d3f2c;--hd:
 .pkh button{font-size:15px;color:var(--ink);text-align:right}
 .pkhelp{font-size:14px;font-weight:600;color:var(--mute);margin:8px 0 0}
 #pkAdmin .card{display:grid;gap:2px}#pkAdmin .chk{min-height:50px}
-@media(max-width:374px){.ht .n{font-size:36px}.ht .n.l5{font-size:30px}.ht.top .n{font-size:88px}.ht.top .n.l5{font-size:72px}.bot1{font-size:76px;padding:4px 9px}.vhd h1.tm{font-size:32px}.pk .tn.l5{font-size:33px}#pkRanked .pk:nth-child(1) .tn{font-size:82px}#pkRanked .pk:nth-child(1) .tn.l5{font-size:66px}}
+@media(max-width:374px){.ht .n{font-size:36px}.ht .n.l5{font-size:30px}.ht.top .n{font-size:88px}.ht.top .n.l5{font-size:72px}.bot1{font-size:76px;padding:4px 9px}.vhd h1.tm{font-size:32px}.pk .tn.l5{font-size:33px}#pkRanked .pk{grid-template-columns:46px auto minmax(0,1fr) auto}#pkRanked .pk .tn{font-size:38px}#pkRanked .pk .tn.l5{font-size:31px}#pkRanked .pk .ib{width:40px}}
 @media(min-width:600px){.hm{grid-template-columns:repeat(auto-fill,minmax(128px,1fr))}.vhd{gap:16px}
 #ftags{display:flex;flex-wrap:wrap}#ftags button{padding:4px 14px;min-height:46px}#fBtn{display:none}
 .bot1{font-size:120px;min-height:180px;padding:4px 22px}.bot1.l5{font-size:100px}}
@@ -1751,7 +1742,7 @@ function paintPkSet(){$("pkSet").hidden=!auth.admin;$("pkSet").setAttribute("ari
 $("pkSet").addEventListener("click",()=>{pkSetOpen=!pkSetOpen;paintPkSet()});
 const pkScore=t=>{const r=(pk.tally||{})[t];return r?r.up.length-r.down.length:0};
 const pkOrder=by=>(a,b)=>(pkScore(b)-pkScore(a))||bestFirst(by[a]||{team:a,tags:{}},by[b]||{team:b,tags:{}}); // most votes, then best robots
-const pkRank=(i,el)=>{const x=i?String(i+1):"1st pick";if(el&&el.textContent!==x)el.textContent=x;return x};
+const pkRank=(i,el)=>{const x=String(i+1);if(el&&el.textContent!==x)el.textContent=x;return x};
 function renderPick(){
   const ev=pk.ev,admin=auth.admin,canSee=admin||pk.view,canVote=!admin&&!auth.preview&&pk.vote,canMove=admin||(pk.move&&!auth.preview); // "See as scout" never casts real votes
   const on=document.activeElement,had=on&&(on.closest("#pkList")||on.closest("#pkAdmin"))?on.id?"#"+on.id:["data-mv","data-v","data-grip","data-t","href"].filter(k=>on.hasAttribute(k)).map(k=>`[${k}="${CSS.escape(on.getAttribute(k))}"]`).join(""):""; // the button in use keeps the focus
@@ -1836,7 +1827,7 @@ $("pkList").addEventListener("click",e=>{
     [...new Set([...(e2?e2.teams:[]),...Object.keys(by)])].filter(x=>!o.includes(x)).sort(pkOrder(by)).forEach(x=>doMove(x,(pk.order||[]).length))}
 });
 // Drag a team by its handle (mouse or finger). Places keep their size and spot on the page, so the
-// place under the finger is where the team goes, side by side or stacked.
+// place under the finger is where the team goes.
 $("pkList").addEventListener("pointerdown",e=>{
   const g=e.target.closest("[data-grip]");if(!g||drag||e.button>0||!(auth.admin||(pk.move&&!auth.preview)))return;
   e.preventDefault();const row=g.closest(".pk"),list=row.parentElement;
@@ -1857,7 +1848,7 @@ function dragPlace(){
 }
 function dragTick(){
   if(!drag)return;
-  const end=innerHeight-(parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--nav-h"))||0),low=end-70;
+  const end=innerHeight-(getComputedStyle($("nav")).position==="fixed"?$("nav").offsetHeight:0),low=end-70;
   const by=drag.y<Math.min(80,Math.max(drag.y0-8,20))?-9:drag.y>Math.max(low,Math.min(drag.y0+8,end-20))?9:0; // a handle picked up near the edge only scrolls once it's pulled that way
   if(by&&(by<0?scrollY>0:drag.list.getBoundingClientRect().bottom>low)){window.scrollBy(0,by);dragPlace()}
   requestAnimationFrame(dragTick);
@@ -2321,6 +2312,7 @@ document.addEventListener("visibilitychange",freshMine);setInterval(freshMine,60
 
 /* ---------- routing ---------- */
 const UPDATES=[
+ {v:"2.1.13",date:"2026-12-30",title:"Picklist in order",items:["The picklist is one straight list again, 1 at the top and down from there, with a big number next to each team.","On phones, dragging a team down a long list now scrolls the page."]},
  {v:"2.1.12",date:"2026-12-30",title:"A whole new look",items:["Scout shows your match as a field. Tap a robot, tap what it did, tap Save. If you're on the schedule, your next match and robot are already picked.","Saved something by mistake? Tap Undo.","Teams are greener the better they do, and yellow stripes mean something went wrong. The best robot is the biggest.","The picklist comes first, with your top 3 on a podium. Its switches are under Settings.","On phones, the main tabs are at the bottom where your thumb is. Everything else is under More.","My schedule starts with your next match.","Opens faster on slow wifi."]},
  {v:"2.1.11",date:"2026-12-12",title:"Join alerts are back",items:["Leads can turn on phone alerts for new accounts again. It's the Join alerts card in Accounts. It had been hidden by mistake."]},
  {v:"2.1.10",date:"2026-12-11",title:"Faster, steadier sign-in page",items:["The sign-in page no longer jumps around while it loads.","Team numbers in the team list are easier to read on bright team colors."]},
