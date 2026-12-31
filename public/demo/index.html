@@ -210,6 +210,8 @@ html:not(.hasnav) #sheet{position:absolute;top:50px;bottom:auto}
 @media(max-width:899.9px){
 html.hasnav{--bar:calc(64px + env(safe-area-inset-bottom));--nav-h:var(--bar)}
 html.hasnav.typing{--nav-h:0px}
+/* the host's badge sits at the end of the page on phones, not on top of the tabs */
+@media(max-width:899.9px){html.hasnav #nl-badge-frame{position:static!important;display:block!important;margin:0 auto calc(var(--bar) + 8px)!important}}
 html.hasnav body{padding-bottom:var(--bar)}
 #nav{position:fixed;left:0;right:0;bottom:0;height:var(--bar);padding-bottom:env(safe-area-inset-bottom);background:var(--rb);display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr)}
 html.typing #nav{display:none}
@@ -2332,6 +2334,7 @@ document.addEventListener("visibilitychange",freshMine);setInterval(freshMine,60
 
 /* ---------- routing ---------- */
 const UPDATES=[
+ {v:"2.1.14",date:"2026-12-31",title:"Tabs are clear again",items:["Nothing sits on top of the tabs on phones anymore."]},
  {v:"2.1.13",date:"2026-12-30",title:"Picklist in order",items:["The picklist is one straight list again, 1 at the top and down from there, with a big number next to each team.","On phones, dragging a team down a long list now scrolls the page."]},
  {v:"2.1.12",date:"2026-12-30",title:"A whole new look",items:["Scout shows your match as a field. Tap a robot, tap what it did, tap Save. If you're on the schedule, your next match and robot are already picked.","Saved something by mistake? Tap Undo.","Teams are greener the better they do, and yellow stripes mean something went wrong. The best robot is the biggest.","The picklist comes first, with your top 3 on a podium. Its switches are under Settings.","On phones, the main tabs are at the bottom where your thumb is. Everything else is under More.","My schedule starts with your next match.","Opens faster on slow wifi."]},
  {v:"2.1.11",date:"2026-12-12",title:"Join alerts are back",items:["Leads can turn on phone alerts for new accounts again. It's the Join alerts card in Accounts. It had been hidden by mistake."]},
